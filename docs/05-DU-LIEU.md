@@ -177,7 +177,7 @@ Cột "Ai ghi": **lead** = tài nguyên tĩnh do lead soạn; **qa** = `scripts/
 | `id` | UUID | duy nhất | Cũng là tên file | AppModel |
 | `name` | String | 1–40 ký tự, không trùng giữa các âm nhập | Tên hiển thị | AppModel |
 | `fileName` | String | `<UUID>.<đuôi>`, đuôi thuộc `mp3`, `m4a`, `wav`, `aif`, `aiff`, `caf` (chữ thường) | File trong `Imported/` | AppModel |
-| `durationSeconds` | Double | ≥ 3 | Thời lượng thật của file (vòng lặp dùng tối đa 600 giây đầu) | AppModel |
+| `durationSeconds` | Double | ≥ 4 | Thời lượng thật của file (vòng lặp dùng tối đa 600 giây đầu) | AppModel |
 | `addedAt` | Date | | Lúc nhập | AppModel |
 
 ### AppSettings

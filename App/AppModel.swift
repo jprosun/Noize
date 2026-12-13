@@ -32,6 +32,8 @@ final class AppModel: ObservableObject {
     @Published private(set) var isHeadphoneRoute = false
     /// Nhãn của thao tác hoàn tác được (chuỗi toast.sceneApplied, toast.mixCleared, toast.eqReset, toast.savedDeleted trong docs/01). nil = không có gì để hoàn tác.
     @Published private(set) var undoLabel: String?
+    /// Tăng mỗi lần có thao tác hoàn tác được mới, kể cả khi nhãn trùng lần trước (để toast Hoàn tác hiện lại).
+    @Published private(set) var undoToken = 0
     @Published var toast: String?
     @Published var isSleepScreenPresented = false
     #if DEBUG
@@ -65,6 +67,14 @@ final class AppModel: ObservableObject {
 
     /// Dùng trong SwiftUI Preview. noize-ui-system có thể thêm dữ liệu mẫu trong App/Preview/.
     static func preview() -> AppModel { live() }
+
+    #if DEBUG
+    /// Chỉ cho Preview và gallery: đặt dữ liệu mẫu mà bình thường chỉ AppModel được ghi.
+    func loadPreviewState(importedSounds: [ImportedSound]? = nil, mixTitle: String? = nil) {
+        if let importedSounds { self.importedSounds = importedSounds }
+        if let mixTitle { mix.title = mixTitle }
+    }
+    #endif
 
     // MARK: - Phát
 
@@ -462,6 +472,7 @@ final class AppModel: ObservableObject {
     private func captureUndo(label: String) {
         undoSnapshot = (mix, savedMixes)
         undoLabel = label
+        undoToken &+= 1
     }
 
     private func mixChanged(edited: Bool, applyToEngine: Bool = true) {
