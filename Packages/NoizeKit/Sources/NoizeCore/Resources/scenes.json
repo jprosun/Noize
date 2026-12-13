@@ -1,0 +1,1943 @@
+{
+ "schemaVersion": 1,
+ "scenes": [
+  {
+   "id": "sleep_deep",
+   "name": "Ngủ sâu",
+   "purpose": "sleep",
+   "symbol": "moon.zzz",
+   "fallbackSymbol": "moon",
+   "gradient": [
+    "#4F55DE",
+    "#8C5CF2"
+   ],
+   "layers": [
+    {
+     "sound": "brown",
+     "volume": 0.8
+    },
+    {
+     "sound": "rain_light",
+     "volume": 0.4
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 1200,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 60,
+    "fadeOutSeconds": 60
+   },
+   "note": null
+  },
+  {
+   "id": "sleep_tin_roof",
+   "name": "Mưa mái tôn",
+   "purpose": "sleep",
+   "symbol": "house",
+   "fallbackSymbol": "house",
+   "gradient": [
+    "#1E3A8A",
+    "#3B82F6"
+   ],
+   "layers": [
+    {
+     "sound": "rain_tin_roof",
+     "volume": 0.7
+    },
+    {
+     "sound": "thunder_distant",
+     "volume": 0.3
+    },
+    {
+     "sound": "brown",
+     "volume": 0.25
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 6000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 60,
+    "fadeOutSeconds": 90
+   },
+   "note": null
+  },
+  {
+   "id": "sleep_countryside",
+   "name": "Đêm đồng quê",
+   "purpose": "sleep",
+   "symbol": "moon.stars",
+   "fallbackSymbol": "moon",
+   "gradient": [
+    "#14532D",
+    "#22C55E"
+   ],
+   "layers": [
+    {
+     "sound": "crickets",
+     "volume": 0.45,
+     "pan": -0.3
+    },
+    {
+     "sound": "frogs",
+     "volume": 0.4,
+     "pan": 0.3
+    },
+    {
+     "sound": "wind_soft",
+     "volume": 0.3
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 45,
+    "fadeOutSeconds": 60
+   },
+   "note": null
+  },
+  {
+   "id": "sleep_ocean",
+   "name": "Biển đêm",
+   "purpose": "sleep",
+   "symbol": "water.waves",
+   "fallbackSymbol": "wave.3.right",
+   "gradient": [
+    "#0C4A6E",
+    "#0EA5E9"
+   ],
+   "layers": [
+    {
+     "sound": "ocean_waves",
+     "volume": 0.7
+    },
+    {
+     "sound": "wind_soft",
+     "volume": 0.2
+    },
+    {
+     "sound": "deep",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 8000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 60,
+    "fadeOutSeconds": 120
+   },
+   "note": null
+  },
+  {
+   "id": "sleep_ceiling_fan",
+   "name": "Quạt trần",
+   "purpose": "sleep",
+   "symbol": "fan.ceiling",
+   "fallbackSymbol": "wind",
+   "gradient": [
+    "#334155",
+    "#64748B"
+   ],
+   "layers": [
+    {
+     "sound": "ceiling_fan",
+     "volume": 0.7
+    },
+    {
+     "sound": "brown",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 90,
+    "fadeOutSeconds": 120
+   },
+   "note": null
+  },
+  {
+   "id": "sleep_night_train",
+   "name": "Tàu đêm",
+   "purpose": "sleep",
+   "symbol": "tram",
+   "fallbackSymbol": "tram",
+   "gradient": [
+    "#3F3F46",
+    "#71717A"
+   ],
+   "layers": [
+    {
+     "sound": "train",
+     "volume": 0.6
+    },
+    {
+     "sound": "rain_window",
+     "volume": 0.3
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 7000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 60,
+    "fadeOutSeconds": 90
+   },
+   "note": null
+  },
+  {
+   "id": "sleep_fireplace",
+   "name": "Lò sưởi mùa đông",
+   "purpose": "sleep",
+   "symbol": "flame",
+   "fallbackSymbol": "flame",
+   "gradient": [
+    "#7C2D12",
+    "#EA580C"
+   ],
+   "layers": [
+    {
+     "sound": "fireplace",
+     "volume": 0.6
+    },
+    {
+     "sound": "wind_strong",
+     "volume": 0.2,
+     "lowCutHz": 60
+    },
+    {
+     "sound": "rain_window",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 60,
+    "fadeOutSeconds": 90
+   },
+   "note": null
+  },
+  {
+   "id": "sleep_airplane",
+   "name": "Chuyến bay đêm",
+   "purpose": "sleep",
+   "symbol": "airplane",
+   "fallbackSymbol": "airplane",
+   "gradient": [
+    "#1E293B",
+    "#475569"
+   ],
+   "layers": [
+    {
+     "sound": "airplane",
+     "volume": 0.8
+    },
+    {
+     "sound": "deep",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 5000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 120,
+    "fadeOutSeconds": 180
+   },
+   "note": null
+  },
+  {
+   "id": "focus_cafe_rain",
+   "name": "Cà phê ngày mưa",
+   "purpose": "focus",
+   "symbol": "cup.and.saucer",
+   "fallbackSymbol": "cup.and.saucer",
+   "gradient": [
+    "#78350F",
+    "#D97706"
+   ],
+   "layers": [
+    {
+     "sound": "cafe",
+     "volume": 0.5
+    },
+    {
+     "sound": "rain_window",
+     "volume": 0.4
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "pomodoro",
+    "pomodoro": {
+     "focusMinutes": 25,
+     "shortBreakMinutes": 5,
+     "longBreakMinutes": 15,
+     "cyclesBeforeLongBreak": 4,
+     "totalCycles": 4,
+     "autoStartNext": true,
+     "breakSceneID": "relax_waterfall",
+     "chime": "chime"
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "focus_library",
+   "name": "Thư viện",
+   "purpose": "focus",
+   "symbol": "books.vertical",
+   "fallbackSymbol": "book",
+   "gradient": [
+    "#3730A3",
+    "#6366F1"
+   ],
+   "layers": [
+    {
+     "sound": "library",
+     "volume": 0.5
+    },
+    {
+     "sound": "clock",
+     "volume": 0.15
+    },
+    {
+     "sound": "pink",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "pomodoro",
+    "pomodoro": {
+     "focusMinutes": 25,
+     "shortBreakMinutes": 5,
+     "longBreakMinutes": 15,
+     "cyclesBeforeLongBreak": 4,
+     "totalCycles": 4,
+     "autoStartNext": true,
+     "breakSceneID": "relax_waterfall",
+     "chime": "chime"
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "focus_deep",
+   "name": "Tập trung sâu",
+   "purpose": "focus",
+   "symbol": "scope",
+   "fallbackSymbol": "circle",
+   "gradient": [
+    "#0D737A",
+    "#2BB09C"
+   ],
+   "layers": [
+    {
+     "sound": "pink",
+     "volume": 0.6
+    },
+    {
+     "sound": "binaural_beta",
+     "volume": 0.12
+    }
+   ],
+   "eq": {
+    "lowCutHz": 80,
+    "highCutHz": 6000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "pomodoro",
+    "pomodoro": {
+     "focusMinutes": 25,
+     "shortBreakMinutes": 5,
+     "longBreakMinutes": 15,
+     "cyclesBeforeLongBreak": 4,
+     "totalCycles": 4,
+     "autoStartNext": true,
+     "breakSceneID": "relax_waterfall",
+     "chime": "chime"
+    }
+   },
+   "note": "Binaural cần tai nghe."
+  },
+  {
+   "id": "focus_stream",
+   "name": "Suối rừng",
+   "purpose": "focus",
+   "symbol": "leaf",
+   "fallbackSymbol": "leaf",
+   "gradient": [
+    "#065F46",
+    "#10B981"
+   ],
+   "layers": [
+    {
+     "sound": "stream",
+     "volume": 0.6
+    },
+    {
+     "sound": "birds_forest",
+     "volume": 0.3
+    },
+    {
+     "sound": "wind_forest",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "pomodoro",
+    "pomodoro": {
+     "focusMinutes": 25,
+     "shortBreakMinutes": 5,
+     "longBreakMinutes": 15,
+     "cyclesBeforeLongBreak": 4,
+     "totalCycles": 4,
+     "autoStartNext": true,
+     "breakSceneID": "relax_waterfall",
+     "chime": "chime"
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "focus_typing_night",
+   "name": "Gõ phím đêm mưa",
+   "purpose": "focus",
+   "symbol": "keyboard",
+   "fallbackSymbol": "keyboard",
+   "gradient": [
+    "#312E81",
+    "#4338CA"
+   ],
+   "layers": [
+    {
+     "sound": "typing",
+     "volume": 0.3
+    },
+    {
+     "sound": "rain_light",
+     "volume": 0.4
+    },
+    {
+     "sound": "brown",
+     "volume": 0.3
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "pomodoro",
+    "pomodoro": {
+     "focusMinutes": 25,
+     "shortBreakMinutes": 5,
+     "longBreakMinutes": 15,
+     "cyclesBeforeLongBreak": 4,
+     "totalCycles": 4,
+     "autoStartNext": true,
+     "breakSceneID": "relax_waterfall",
+     "chime": "chime"
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "focus_spaceship",
+   "name": "Phi thuyền",
+   "purpose": "focus",
+   "symbol": "sparkles",
+   "fallbackSymbol": "sparkles",
+   "gradient": [
+    "#111827",
+    "#4B5563"
+   ],
+   "layers": [
+    {
+     "sound": "spaceship",
+     "volume": 0.6
+    },
+    {
+     "sound": "deep_drone",
+     "volume": 0.25
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "pomodoro",
+    "pomodoro": {
+     "focusMinutes": 25,
+     "shortBreakMinutes": 5,
+     "longBreakMinutes": 15,
+     "cyclesBeforeLongBreak": 4,
+     "totalCycles": 4,
+     "autoStartNext": true,
+     "breakSceneID": "relax_waterfall",
+     "chime": "chime"
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "relax_waterfall",
+   "name": "Thác nước",
+   "purpose": "relax",
+   "symbol": "drop",
+   "fallbackSymbol": "drop",
+   "gradient": [
+    "#0F766E",
+    "#14B8A6"
+   ],
+   "layers": [
+    {
+     "sound": "waterfall",
+     "volume": 0.5
+    },
+    {
+     "sound": "birds_morning",
+     "volume": 0.3
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": null,
+   "note": null
+  },
+  {
+   "id": "relax_chimes",
+   "name": "Chuông gió chiều",
+   "purpose": "relax",
+   "symbol": "bell",
+   "fallbackSymbol": "bell",
+   "gradient": [
+    "#92400E",
+    "#F59E0B"
+   ],
+   "layers": [
+    {
+     "sound": "wind_chimes",
+     "volume": 0.35
+    },
+    {
+     "sound": "wind_soft",
+     "volume": 0.4
+    },
+    {
+     "sound": "birds_forest",
+     "volume": 0.15
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": null,
+   "note": null
+  },
+  {
+   "id": "relax_rain_forest",
+   "name": "Mưa rừng",
+   "purpose": "relax",
+   "symbol": "cloud.rain",
+   "fallbackSymbol": "cloud.rain",
+   "gradient": [
+    "#14532D",
+    "#15803D"
+   ],
+   "layers": [
+    {
+     "sound": "rain_leaves",
+     "volume": 0.6
+    },
+    {
+     "sound": "thunder_distant",
+     "volume": 0.2
+    },
+    {
+     "sound": "wind_forest",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": null,
+   "note": null
+  },
+  {
+   "id": "relax_cat_fire",
+   "name": "Mèo và lửa",
+   "purpose": "relax",
+   "symbol": "pawprint",
+   "fallbackSymbol": "heart",
+   "gradient": [
+    "#9A3412",
+    "#FB923C"
+   ],
+   "layers": [
+    {
+     "sound": "cat_purr",
+     "volume": 0.55
+    },
+    {
+     "sound": "fireplace",
+     "volume": 0.3
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": null,
+   "note": null
+  },
+  {
+   "id": "relax_lake",
+   "name": "Hồ yên",
+   "purpose": "relax",
+   "symbol": "water.waves",
+   "fallbackSymbol": "wave.3.right",
+   "gradient": [
+    "#155E75",
+    "#22D3EE"
+   ],
+   "layers": [
+    {
+     "sound": "lake_lapping",
+     "volume": 0.6
+    },
+    {
+     "sound": "crickets",
+     "volume": 0.25
+    },
+    {
+     "sound": "wind_soft",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": null,
+   "note": null
+  },
+  {
+   "id": "relax_alpha",
+   "name": "Alpha thư giãn",
+   "purpose": "relax",
+   "symbol": "headphones",
+   "fallbackSymbol": "headphones",
+   "gradient": [
+    "#9D174D",
+    "#EC4899"
+   ],
+   "layers": [
+    {
+     "sound": "binaural_alpha",
+     "volume": 0.2
+    },
+    {
+     "sound": "rain_light",
+     "volume": 0.35
+    },
+    {
+     "sound": "warm_pad",
+     "volume": 0.25
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": null,
+   "note": "Binaural cần tai nghe."
+  },
+  {
+   "id": "meditate_temple",
+   "name": "Chuông chùa",
+   "purpose": "meditate",
+   "symbol": "bell",
+   "fallbackSymbol": "bell",
+   "gradient": [
+    "#713F12",
+    "#CA8A04"
+   ],
+   "layers": [
+    {
+     "sound": "temple_bell",
+     "volume": 0.45
+    },
+    {
+     "sound": "wind_forest",
+     "volume": 0.25
+    },
+    {
+     "sound": "birds_forest",
+     "volume": 0.1
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "meditation",
+    "meditation": {
+     "minutes": 15,
+     "warmupSeconds": 10,
+     "intervalMinutes": 0,
+     "bell": "temple_bell",
+     "startStrikes": 1,
+     "endStrikes": 3,
+     "keepMixPlaying": true
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "meditate_bowl",
+   "name": "Bát hát",
+   "purpose": "meditate",
+   "symbol": "circle.circle",
+   "fallbackSymbol": "circle",
+   "gradient": [
+    "#854D0E",
+    "#EAB308"
+   ],
+   "layers": [
+    {
+     "sound": "singing_bowl",
+     "volume": 0.5
+    },
+    {
+     "sound": "om_drone",
+     "volume": 0.3
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "meditation",
+    "meditation": {
+     "minutes": 15,
+     "warmupSeconds": 10,
+     "intervalMinutes": 0,
+     "bell": "singing_bowl",
+     "startStrikes": 1,
+     "endStrikes": 3,
+     "keepMixPlaying": true
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "meditate_tanpura",
+   "name": "Tanpura",
+   "purpose": "meditate",
+   "symbol": "guitars",
+   "fallbackSymbol": "music.note",
+   "gradient": [
+    "#7C2D12",
+    "#C2410C"
+   ],
+   "layers": [
+    {
+     "sound": "tanpura",
+     "volume": 0.55
+    },
+    {
+     "sound": "space_pad",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "meditation",
+    "meditation": {
+     "minutes": 20,
+     "warmupSeconds": 10,
+     "intervalMinutes": 0,
+     "bell": "singing_bowl",
+     "startStrikes": 1,
+     "endStrikes": 3,
+     "keepMixPlaying": true
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "meditate_theta",
+   "name": "Sóng Theta",
+   "purpose": "meditate",
+   "symbol": "headphones",
+   "fallbackSymbol": "headphones",
+   "gradient": [
+    "#581C87",
+    "#A855F7"
+   ],
+   "layers": [
+    {
+     "sound": "binaural_theta",
+     "volume": 0.2
+    },
+    {
+     "sound": "warm_pad",
+     "volume": 0.35
+    },
+    {
+     "sound": "ocean_waves",
+     "volume": 0.25
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "meditation",
+    "meditation": {
+     "minutes": 20,
+     "warmupSeconds": 10,
+     "intervalMinutes": 0,
+     "bell": "singing_bowl",
+     "startStrikes": 1,
+     "endStrikes": 3,
+     "keepMixPlaying": true
+    }
+   },
+   "note": "Binaural cần tai nghe."
+  },
+  {
+   "id": "meditate_space",
+   "name": "Không gian",
+   "purpose": "meditate",
+   "symbol": "sparkles",
+   "fallbackSymbol": "sparkles",
+   "gradient": [
+    "#1E1B4B",
+    "#4C1D95"
+   ],
+   "layers": [
+    {
+     "sound": "space_pad",
+     "volume": 0.45
+    },
+    {
+     "sound": "deep_drone",
+     "volume": 0.3
+    },
+    {
+     "sound": "cave_drips",
+     "volume": 0.15
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "meditation",
+    "meditation": {
+     "minutes": 15,
+     "warmupSeconds": 10,
+     "intervalMinutes": 0,
+     "bell": "gong",
+     "startStrikes": 1,
+     "endStrikes": 3,
+     "keepMixPlaying": true
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "meditate_cave",
+   "name": "Hang đá",
+   "purpose": "meditate",
+   "symbol": "drop.circle",
+   "fallbackSymbol": "drop",
+   "gradient": [
+    "#0F172A",
+    "#334155"
+   ],
+   "layers": [
+    {
+     "sound": "cave_drips",
+     "volume": 0.5
+    },
+    {
+     "sound": "underwater",
+     "volume": 0.2
+    },
+    {
+     "sound": "deep_drone",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "meditation",
+    "meditation": {
+     "minutes": 10,
+     "warmupSeconds": 10,
+     "intervalMinutes": 0,
+     "bell": "singing_bowl",
+     "startStrikes": 1,
+     "endStrikes": 3,
+     "keepMixPlaying": true
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "mask_speech",
+   "name": "Che tiếng nói",
+   "purpose": "mask",
+   "symbol": "person.wave.2",
+   "fallbackSymbol": "person.2",
+   "gradient": [
+    "#374151",
+    "#6B7280"
+   ],
+   "layers": [
+    {
+     "sound": "pink",
+     "volume": 0.8
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     2,
+     3,
+     3,
+     2,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": null,
+   "note": "Nhấn dải 250 Hz đến 2 kHz, nơi có nhiều năng lượng tiếng nói."
+  },
+  {
+   "id": "mask_traffic",
+   "name": "Che ồn xe cộ",
+   "purpose": "mask",
+   "symbol": "car",
+   "fallbackSymbol": "car",
+   "gradient": [
+    "#1F2937",
+    "#4B5563"
+   ],
+   "layers": [
+    {
+     "sound": "brown",
+     "volume": 0.7
+    },
+    {
+     "sound": "fan",
+     "volume": 0.4
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     2,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": null,
+   "note": null
+  },
+  {
+   "id": "mask_neighbors",
+   "name": "Che tiếng hàng xóm",
+   "purpose": "mask",
+   "symbol": "building.2",
+   "fallbackSymbol": "building.2",
+   "gradient": [
+    "#1E3A8A",
+    "#1D4ED8"
+   ],
+   "layers": [
+    {
+     "sound": "deep",
+     "volume": 0.6
+    },
+    {
+     "sound": "rain_heavy",
+     "volume": 0.4
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 90,
+    "fadeOutSeconds": 120
+   },
+   "note": null
+  },
+  {
+   "id": "mask_white",
+   "name": "Ồn trắng thuần",
+   "purpose": "mask",
+   "symbol": "waveform",
+   "fallbackSymbol": "waveform",
+   "gradient": [
+    "#475569",
+    "#94A3B8"
+   ],
+   "layers": [
+    {
+     "sound": "white",
+     "volume": 0.7
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": null,
+   "note": null
+  },
+  {
+   "id": "baby_womb",
+   "name": "Bụng mẹ",
+   "purpose": "baby",
+   "symbol": "heart.circle",
+   "fallbackSymbol": "heart",
+   "gradient": [
+    "#9F1239",
+    "#FB7185"
+   ],
+   "layers": [
+    {
+     "sound": "womb",
+     "volume": 0.7
+    },
+    {
+     "sound": "shush",
+     "volume": 0.2
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 4000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 60,
+    "fadeOutSeconds": 120
+   },
+   "note": null
+  },
+  {
+   "id": "baby_shush",
+   "name": "Suỵt ru",
+   "purpose": "baby",
+   "symbol": "mouth",
+   "fallbackSymbol": "speaker.wave.1",
+   "gradient": [
+    "#BE185D",
+    "#F472B6"
+   ],
+   "layers": [
+    {
+     "sound": "shush",
+     "volume": 0.6
+    },
+    {
+     "sound": "heartbeat",
+     "volume": 0.3
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 45,
+    "fadeOutSeconds": 90
+   },
+   "note": null
+  },
+  {
+   "id": "baby_music_box",
+   "name": "Hộp nhạc",
+   "purpose": "baby",
+   "symbol": "gift",
+   "fallbackSymbol": "gift",
+   "gradient": [
+    "#A21CAF",
+    "#E879F9"
+   ],
+   "layers": [
+    {
+     "sound": "music_box",
+     "volume": 0.35
+    },
+    {
+     "sound": "pink",
+     "volume": 0.3
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 8000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 30,
+    "fadeOutSeconds": 60
+   },
+   "note": null
+  },
+  {
+   "id": "baby_hair_dryer",
+   "name": "Máy sấy",
+   "purpose": "baby",
+   "symbol": "wind.circle",
+   "fallbackSymbol": "wind",
+   "gradient": [
+    "#6D28D9",
+    "#A78BFA"
+   ],
+   "layers": [
+    {
+     "sound": "hair_dryer",
+     "volume": 0.6
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 45,
+    "fadeOutSeconds": 90
+   },
+   "note": null
+  },
+  {
+   "id": "freq_432",
+   "name": "432 Hz",
+   "purpose": "frequency",
+   "symbol": "tuningfork",
+   "fallbackSymbol": "waveform.path.ecg",
+   "gradient": [
+    "#831843",
+    "#DB2777"
+   ],
+   "layers": [
+    {
+     "sound": "pure_tone",
+     "volume": 0.12,
+     "params": {
+      "carrierHz": 432
+     }
+    },
+    {
+     "sound": "warm_pad",
+     "volume": 0.35,
+     "params": {
+      "rootHz": 108
+     }
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "meditation",
+    "meditation": {
+     "minutes": 15,
+     "warmupSeconds": 10,
+     "intervalMinutes": 0,
+     "bell": "singing_bowl",
+     "startStrikes": 1,
+     "endStrikes": 3,
+     "keepMixPlaying": true
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "freq_528",
+   "name": "528 Hz",
+   "purpose": "frequency",
+   "symbol": "music.quarternote.3",
+   "fallbackSymbol": "music.note",
+   "gradient": [
+    "#9D174D",
+    "#F472B6"
+   ],
+   "layers": [
+    {
+     "sound": "solfeggio_528",
+     "volume": 0.12
+    },
+    {
+     "sound": "stream",
+     "volume": 0.4
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 20000,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "meditation",
+    "meditation": {
+     "minutes": 15,
+     "warmupSeconds": 10,
+     "intervalMinutes": 0,
+     "bell": "singing_bowl",
+     "startStrikes": 1,
+     "endStrikes": 3,
+     "keepMixPlaying": true
+    }
+   },
+   "note": null
+  },
+  {
+   "id": "freq_delta_sleep",
+   "name": "Delta ngủ sâu",
+   "purpose": "frequency",
+   "symbol": "headphones",
+   "fallbackSymbol": "headphones",
+   "gradient": [
+    "#312E81",
+    "#7C3AED"
+   ],
+   "layers": [
+    {
+     "sound": "binaural_delta",
+     "volume": 0.2
+    },
+    {
+     "sound": "brown",
+     "volume": 0.5
+    }
+   ],
+   "eq": {
+    "lowCutHz": 20,
+    "highCutHz": 1500,
+    "tilt": 0,
+    "bands": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "notch": {
+     "enabled": false,
+     "frequencyHz": 4000,
+     "widthOctaves": 1
+    }
+   },
+   "timer": {
+    "kind": "sleep",
+    "minutes": 90,
+    "fadeOutSeconds": 180
+   },
+   "note": "Binaural cần tai nghe."
+  }
+ ]
+}

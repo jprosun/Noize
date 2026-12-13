@@ -1,0 +1,74 @@
+# Cấu hình XcodeGen. Chủ sở hữu: lead. Tạo project: `xcodegen generate`.
+# Trước khi cài lên iPhone: đổi mọi chỗ `com.yourname` bên dưới thành tên của bạn (chữ thường, không dấu).
+name: Noize
+options:
+  bundleIdPrefix: com.yourname
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  developmentLanguage: vi
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""            # để trống rồi chọn Team trong Xcode, hoặc điền Team ID
+packages:
+  NoizeKit:
+    path: Packages/NoizeKit
+targets:
+  Noize:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    dependencies:
+      - package: NoizeKit
+        product: NoizeDSP
+      - package: NoizeKit
+        product: NoizeCore
+      - package: NoizeKit
+        product: NoizeAudio
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Noize
+        CFBundleDevelopmentRegion: vi
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIBackgroundModes: [audio]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yourname.noize
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+  NoizeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: Noize
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.yourname.noize.uitests
+schemes:
+  Noize:
+    build:
+      targets:
+        Noize: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - NoizeUITests

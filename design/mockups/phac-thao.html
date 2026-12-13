@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Phác thảo giao diện</title>
+<style>
+:root{--t:#EEF0FF;--m:#9AA3C7;--acc:#8C9BFF;--acc2:#6EE7D8;--noise:#A78BFA;--nature:#5EEAD4;--machine:#7DD3FC;--baby:#F9A8D4;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--t);-webkit-font-smoothing:antialiased;background:#E6E8F1}
+.row{display:flex;gap:56px;padding:44px 52px 36px;background:linear-gradient(180deg,#EEF0F7,#E2E5EF);width:max-content}
+.col{display:flex;flex-direction:column;align-items:center;gap:20px}
+.cap{text-align:center;color:#23283F}
+.cap b{display:block;font-size:19px;font-weight:650;letter-spacing:-.01em}
+.cap span{display:block;font-size:14px;color:#646A86;margin-top:4px}
+.phone{width:414px;height:868px;border-radius:66px;background:#07080F;padding:12px;box-shadow:0 36px 70px -20px rgba(22,26,64,.45),0 0 0 1.5px #3A3F5C inset}
+.scr{position:relative;width:390px;height:844px;border-radius:55px;overflow:hidden;background:radial-gradient(130% 55% at 50% -8%,rgba(92,96,220,.55) 0%,rgba(92,96,220,0) 62%),radial-gradient(80% 40% at 100% 100%,rgba(94,234,212,.10) 0%,rgba(94,234,212,0) 70%),linear-gradient(180deg,#0A0E1F 0%,#121836 60%,#151B38 100%)}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000;z-index:9}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 32px 0 46px;font-size:16px;font-weight:600;z-index:8}
+.sb .r{display:flex;gap:6px;align-items:center}
+.hi{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:138px;height:5px;border-radius:3px;background:rgba(255,255,255,.8);z-index:9}
+.c{position:absolute;top:54px;left:0;right:0;bottom:0;padding:0 20px}
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px}
+.eb{font-size:13px;color:var(--m);font-weight:500;letter-spacing:.01em}
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:2px}
+.rb{width:40px;height:40px;border-radius:50%;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center;color:var(--t);flex:none}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lbl{font-size:12px;font-weight:650;color:var(--m);letter-spacing:.08em;text-transform:uppercase;margin:20px 0 10px}
+.tab{position:absolute;left:18px;right:18px;bottom:24px;height:66px;border-radius:33px;background:rgba(30,35,70,.72);border:1px solid rgba(255,255,255,.10);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08);display:flex;padding:5px;backdrop-filter:blur(18px);z-index:7}
+.tab div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--m);border-radius:28px}
+.tab div.on{background:rgba(140,155,255,.16);color:var(--acc)}
+.tab svg.i{width:23px;height:23px}
+.float{position:absolute;left:14px;right:14px;bottom:102px;border-radius:26px;background:rgba(24,28,58,.88);border:1px solid rgba(255,255,255,.10);box-shadow:0 14px 40px rgba(0,0,0,.45);backdrop-filter:blur(20px);z-index:6}
+.sw{width:51px;height:31px;border-radius:16px;background:rgba(255,255,255,.14);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.badge{font-size:11px;font-weight:650;padding:3px 7px;border-radius:7px;background:rgba(255,184,107,.16);color:#FFB86B;margin-left:6px}
+/* screen 1 */
+.player{position:relative;width:236px;height:236px;margin:14px auto 0}
+.player svg{position:absolute;inset:0}
+.pbtn{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#B3BCFF 0%,#8391FF 38%,#5A4CE4 100%);box-shadow:0 0 0 10px rgba(140,155,255,.09),0 0 80px 12px rgba(110,120,255,.38),inset 0 2px 0 rgba(255,255,255,.35);display:grid;place-items:center}
+.pbtn svg{position:static;width:56px;height:56px;fill:#fff}
+.now{text-align:center;margin-top:12px}
+.now b{display:block;font-size:22px;font-weight:650;letter-spacing:-.01em}
+.now span{display:block;font-size:14px;color:var(--m);margin-top:4px;font-variant-numeric:tabular-nums}
+.layers{display:flex;gap:10px}
+.chip{flex:1;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--glass);border:1px solid var(--line)}
+.ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--g);background:color-mix(in srgb,var(--g) 16%,transparent);flex:none}
+.ico svg.i{width:19px;height:19px}
+.chip .tx{flex:1;min-width:0}
+.chip b{font-size:14px;font-weight:600;display:block}
+.bar{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--g);border-radius:2px}
+.chip .v{font-size:12px;color:var(--m);font-variant-numeric:tabular-nums}
+.presets{display:flex;gap:10px;margin:-4px -20px -4px -4px;padding:4px;overflow:hidden}
+.pc{flex:none;width:106px;height:84px;border-radius:20px;padding:12px;background:linear-gradient(140deg,var(--a),var(--b));display:flex;flex-direction:column;justify-content:space-between}
+.pc svg.i{width:22px;height:22px;color:#fff}
+.pc b{font-size:14px;font-weight:650}
+.pc.on{box-shadow:0 0 0 2px #0E1330,0 0 0 4px rgba(255,255,255,.85)}
+.ctl{display:flex;align-items:center;gap:12px;margin-top:20px}
+.rb.big{width:48px;height:48px}
+.vol{flex:1;height:48px;border-radius:24px;background:var(--glass);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--m)}
+.vol svg.i{width:18px;height:18px}
+.trk{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);position:relative}
+.trk s{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#6E7CFF,#A3AEFF)}
+.trk u{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+/* screen 2 */
+.pill{font-size:13px;font-weight:650;padding:8px 12px;border-radius:14px;background:rgba(110,231,216,.12);color:var(--acc2);border:1px solid rgba(110,231,216,.25);margin-top:22px}
+.filters{display:flex;gap:8px;margin:14px -20px 0 0;overflow:hidden}
+.filters span{flex:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:17px;background:var(--glass);border:1px solid var(--line);color:var(--m)}
+.filters span.on{background:var(--t);color:#141936;border-color:var(--t)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{height:92px;border-radius:20px;background:var(--glass);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font-size:14px;font-weight:550;color:#D9DDF5;position:relative}
+.tile svg.i{width:26px;height:26px;color:var(--m)}
+.tile.on{border:1.5px solid var(--g);background:color-mix(in srgb,var(--g) 13%,transparent);box-shadow:0 0 26px -6px color-mix(in srgb,var(--g) 70%,transparent);color:var(--t)}
+.tile.on svg.i{color:var(--g)}
+.tile .lv{position:absolute;left:16px;right:16px;bottom:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.12)}
+.tile .lv i{display:block;height:100%;border-radius:2px;background:var(--g)}
+.tile .eqb{position:absolute;top:10px;right:11px;display:flex;gap:2px;align-items:flex-end;height:11px}
+.tile .eqb i{width:2.5px;border-radius:1px;background:var(--g)}
+.tray{height:150px;padding:12px 14px}
+.th{display:flex;align-items:center;gap:8px;height:32px}
+.th b{font-size:15px;font-weight:650}.th span{font-size:13px;color:var(--m);flex:1}
+.mini{width:34px;height:34px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
+.mini svg{width:16px;height:16px;fill:#0E1330}
+.tr{display:flex;align-items:center;gap:10px;height:47px}
+.tr .nm{width:70px;font-size:14px;font-weight:600}
+.tr .v{width:34px;font-size:12px;color:var(--m);text-align:right;font-variant-numeric:tabular-nums}
+.tr .x{color:var(--m)}.tr .x svg.i{width:16px;height:16px}
+.sl{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12);position:relative}
+.sl s{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--g)}
+.sl u{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+/* screen 3 */
+.seg{display:flex;margin-top:14px;padding:3px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.seg span{flex:1;text-align:center;font-size:14px;font-weight:600;padding:7px 0;border-radius:10px;color:var(--m)}
+.seg span.on{background:rgba(140,155,255,.22);color:var(--t)}
+.card{border-radius:22px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.graph{margin-top:14px;overflow:hidden}
+.graph svg{display:block}
+.chips{display:flex;gap:8px;margin:14px -20px 0 0;overflow:hidden}
+.chips span{flex:none;font-size:13px;font-weight:600;padding:7px 12px;border-radius:15px;background:var(--glass);border:1px solid var(--line);color:var(--m)}
+.chips span.on{background:rgba(140,155,255,.18);border-color:rgba(140,155,255,.5);color:var(--t)}
+.tone{margin-top:14px;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.tone .l{flex:1}
+.hz{font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
+.hz small{font-size:16px;font-weight:500;color:var(--m);margin-left:4px}
+.tone .rb{width:44px;height:44px;font-size:22px;font-weight:400}
+.notch{margin-top:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:550}
+.mp{height:58px;display:flex;align-items:center;gap:12px;padding:0 12px 0 10px}
+.mp .tx{flex:1}.mp b{display:block;font-size:14px;font-weight:650}.mp span{display:block;font-size:12px;color:var(--m);margin-top:2px;font-variant-numeric:tabular-nums}
+.wav{display:flex;gap:3px;align-items:center;height:20px;margin-right:6px}.wav i{width:3px;border-radius:2px;background:var(--acc2)}
+/* screen 4 */
+.sleep{background:#000}
+.sleep .sb{color:rgba(255,255,255,.22)}
+.halo{position:absolute;left:50%;top:330px;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;border:1px solid rgba(255,107,74,.10);box-shadow:0 0 120px 10px rgba(255,107,74,.05) inset}
+.clock{position:absolute;top:262px;left:0;right:0;text-align:center;font-size:108px;font-weight:200;letter-spacing:-.04em;color:#FF6B4A;opacity:.58;font-variant-numeric:tabular-nums}
+.left{position:absolute;top:404px;left:0;right:0;text-align:center;font-size:17px;color:#FF6B4A;opacity:.42;font-variant-numeric:tabular-nums}
+.prog{position:absolute;top:440px;left:50%;width:150px;margin-left:-75px;height:2px;border-radius:1px;background:rgba(255,107,74,.15)}
+.prog i{display:block;width:70%;height:100%;background:rgba(255,107,74,.5);border-radius:1px}
+.hint{position:absolute;bottom:64px;left:0;right:0;text-align:center;font-size:13px;color:#FF6B4A;opacity:.28}
+.sleep .hi{background:rgba(255,255,255,.22)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><rect x="5.6" y="4.2" width="4.4" height="15.6" rx="1.6"/><rect x="14" y="4.2" width="4.4" height="15.6" rx="1.6"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z"/></symbol>
+ <symbol id="vlo" viewBox="0 0 24 24"><path d="M5 9.5h3l4-3.5v12l-4-3.5H5z"/></symbol>
+ <symbol id="vhi" viewBox="0 0 24 24"><path d="M3.5 9.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M14.5 9a4 4 0 0 1 0 6"/><path d="M17.4 6.4a7.6 7.6 0 0 1 0 11.2"/></symbol>
+ <symbol id="noise" viewBox="0 0 24 24"><path d="M2 12h1.8l1.6-5 2 10 2-13 2 15.4 2-11.4 2 8 1.6-4.4 1.4 2.4H22"/></symbol>
+ <symbol id="rain" viewBox="0 0 24 24"><path d="M7.4 14h9.2a3.5 3.5 0 0 0 .4-6.98A5.1 5.1 0 0 0 7.2 8.2 2.9 2.9 0 0 0 7.4 14z"/><path d="M8.6 17l-1 3M12.6 17l-1 3M16.6 17l-1 3"/></symbol>
+ <symbol id="wave" viewBox="0 0 24 24"><path d="M2 9.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/><path d="M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0 2 1 2 1"/></symbol>
+ <symbol id="drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.2 6 10.6a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z"/><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.6"/></symbol>
+ <symbol id="wind" viewBox="0 0 24 24"><path d="M3 8.5h10a2.6 2.6 0 1 0-2.6-2.6"/><path d="M3 12.5h15a2.6 2.6 0 1 1-2.6 2.6"/><path d="M3 16.5h7"/></symbol>
+ <symbol id="fire" viewBox="0 0 24 24"><path d="M12 21c3.9 0 6.5-2.6 6.5-6.2 0-2.6-1.4-4.6-3-6.3.1 1.9-.9 3.1-2 3.1-.6-2.9-1.8-5.6-4.4-7.6.4 3-3.6 5.5-3.6 10.8C5.5 18.4 8.1 21 12 21z"/></symbol>
+ <symbol id="storm" viewBox="0 0 24 24"><path d="M7.4 13.5h9.2a3.5 3.5 0 0 0 .4-6.98A5.1 5.1 0 0 0 7.2 7.7 2.9 2.9 0 0 0 7.4 13.5z"/><path d="M12.6 13.5l-2 3.8h3l-2 3.7"/></symbol>
+ <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20s-7.6-4.6-7.6-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.6 2.6C19.6 15.4 12 20 12 20z"/></symbol>
+ <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r=".6"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3.2l7.4 2.9v5.5c0 4.6-3.1 8-7.4 9.4-4.3-1.4-7.4-4.8-7.4-9.4V6.1z"/></symbol>
+ <symbol id="head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15.5A1.5 1.5 0 0 1 5.5 14H7v6H5.5A1.5 1.5 0 0 1 4 18.5zM20 15.5a1.5 1.5 0 0 0-1.5-1.5H17v6h1.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+ <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></symbol>
+ <symbol id="eq" viewBox="0 0 24 24"><path d="M6 4v6M6 14v6M12 4v2M12 10v10M18 4v10M18 18v2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="18" cy="16" r="2"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M6.6 3.6h10.8a1 1 0 0 1 1 1V20.6l-6.4-4.1-6.4 4.1V4.6a1 1 0 0 1 1-1z"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+ <symbol id="reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></symbol>
+</svg>
+
+<template id="sb"><div class="island"></div><div class="sb"><span>22:54</span><span class="r"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 11.6l2.4-2.7a3.4 3.4 0 0 0-4.8 0z" fill="currentColor"/><path d="M3.7 6.6a6.9 6.9 0 0 1 9.6 0M1 3.8a10.8 10.8 0 0 1 15 0" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.6" stroke="currentColor" stroke-opacity=".45" fill="none"/><rect x="2" y="2" width="15" height="9" rx="2" fill="currentColor"/><rect x="24.6" y="4.5" width="1.8" height="4" rx=".9" fill="currentColor" fill-opacity=".45"/></svg></span></div></template>
+
+<div class="row" id="rowA">
+ <div class="col"><div class="phone"><div class="scr" data-sb>
+  <div class="c">
+   <div class="hdr"><div><div class="eb">Chủ nhật, 13 tháng 12</div><h1>Chúc ngủ ngon</h1></div><div class="rb"><svg class="i"><use href="#gear"/></svg></div></div>
+   <div class="player">
+    <svg viewBox="0 0 236 236"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7D8"/><stop offset="1" stop-color="#8C9BFF"/></linearGradient></defs>
+     <circle cx="118" cy="118" r="110" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/>
+     <circle cx="118" cy="118" r="110" fill="none" stroke="url(#rg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="483.8 691.2" transform="rotate(-90 118 118)"/>
+     <circle cx="13.4" cy="152" r="7" fill="#fff" style="filter:drop-shadow(0 0 6px rgba(140,155,255,.9))"/>
+    </svg>
+    <div class="pbtn"><svg viewBox="0 0 24 24"><use href="#pause"/></svg></div>
+   </div>
+   <div class="now"><b>Ngủ sâu</b><span>Còn 42:18 · nhỏ dần 1 phút</span></div>
+   <div class="lbl">Đang phát</div>
+   <div class="layers">
+    <div class="chip" style="--g:var(--noise)"><div class="ico"><svg class="i"><use href="#noise"/></svg></div><div class="tx"><b>Nâu</b><span class="bar"><i style="width:80%"></i></span></div><span class="v">80%</span></div>
+    <div class="chip" style="--g:var(--nature)"><div class="ico"><svg class="i"><use href="#rain"/></svg></div><div class="tx"><b>Mưa nhẹ</b><span class="bar"><i style="width:40%"></i></span></div><span class="v">40%</span></div>
+   </div>
+   <div class="lbl">Bộ nhanh</div>
+   <div class="presets">
+    <div class="pc on" style="--a:#4F55DE;--b:#8C5CF2"><svg class="i"><use href="#moon"/></svg><b>Ngủ sâu</b></div>
+    <div class="pc" style="--a:#0D737A;--b:#2BB09C"><svg class="i"><use href="#target"/></svg><b>Tập trung</b></div>
+    <div class="pc" style="--a:#A8478A;--b:#E883B3"><svg class="i"><use href="#heart"/></svg><b>Ru bé</b></div>
+    <div class="pc" style="--a:#28508F;--b:#4A87D0"><svg class="i"><use href="#shield"/></svg><b>Che ồn</b></div>
+   </div>
+   <div class="ctl">
+    <div class="rb big"><svg class="i"><use href="#clock"/></svg></div>
+    <div class="vol"><svg class="i"><use href="#vlo"/></svg><div class="trk"><s style="width:38%"></s><u style="left:38%"></u></div><svg class="i"><use href="#vhi"/></svg></div>
+    <div class="rb big"><svg class="i"><use href="#moon"/></svg></div>
+   </div>
+  </div>
+  <div class="tab"><div class="on"><svg class="i"><use href="#head"/></svg>Nghe</div><div><svg class="i"><use href="#grid"/></svg>Âm thanh</div><div><svg class="i"><use href="#eq"/></svg>Tần số</div><div><svg class="i"><use href="#book"/></svg>Đã lưu</div></div>
+  <div class="hi"></div>
+ </div></div><div class="cap"><b>1. Nghe</b><span>Nút phát lớn, vòng đếm ngược hẹn giờ, bộ nhanh</span></div></div>
+
+ <div class="col"><div class="phone"><div class="scr" data-sb>
+  <div class="c">
+   <div class="hdr"><div><div class="eb">20 âm · trộn tối đa 4 lớp</div><h1>Âm thanh</h1></div><div class="pill">Trộn 2/4</div></div>
+   <div class="filters"><span class="on">Tất cả</span><span>Tiếng ồn</span><span>Thiên nhiên</span><span>Máy móc</span><span>Ru bé</span></div>
+   <div class="lbl">Tiếng ồn màu</div>
+   <div class="grid" style="--g:var(--noise)">
+    <div class="tile"><svg class="i"><use href="#noise"/></svg>Trắng</div>
+    <div class="tile"><svg class="i"><use href="#noise"/></svg>Hồng</div>
+    <div class="tile on"><span class="eqb"><i style="height:6px"></i><i style="height:11px"></i><i style="height:8px"></i></span><svg class="i"><use href="#noise"/></svg>Nâu<span class="lv"><i style="width:80%"></i></span></div>
+    <div class="tile"><svg class="i"><use href="#noise"/></svg>Xám</div>
+    <div class="tile"><svg class="i"><use href="#noise"/></svg>Xanh dương</div>
+    <div class="tile"><svg class="i"><use href="#noise"/></svg>Tím</div>
+   </div>
+   <div class="lbl">Thiên nhiên</div>
+   <div class="grid" style="--g:var(--nature)">
+    <div class="tile on"><span class="eqb"><i style="height:9px"></i><i style="height:5px"></i><i style="height:11px"></i></span><svg class="i"><use href="#rain"/></svg>Mưa nhẹ<span class="lv"><i style="width:40%"></i></span></div>
+    <div class="tile"><svg class="i"><use href="#wave"/></svg>Sóng biển</div>
+    <div class="tile"><svg class="i"><use href="#drop"/></svg>Suối</div>
+    <div class="tile"><svg class="i"><use href="#wind"/></svg>Gió</div>
+    <div class="tile"><svg class="i"><use href="#fire"/></svg>Lửa trại</div>
+    <div class="tile"><svg class="i"><use href="#storm"/></svg>Mưa giông</div>
+   </div>
+  </div>
+  <div class="float tray">
+   <div class="th"><b>Đang trộn</b><span>2/4 lớp</span><div class="mini"><svg viewBox="0 0 24 24"><use href="#pause"/></svg></div></div>
+   <div class="tr" style="--g:var(--noise)"><div class="ico"><svg class="i"><use href="#noise"/></svg></div><span class="nm">Nâu</span><div class="sl"><s style="width:80%"></s><u style="left:80%"></u></div><span class="v">80%</span><span class="x"><svg class="i"><use href="#x"/></svg></span></div>
+   <div class="tr" style="--g:var(--nature)"><div class="ico"><svg class="i"><use href="#rain"/></svg></div><span class="nm">Mưa nhẹ</span><div class="sl"><s style="width:40%"></s><u style="left:40%"></u></div><span class="v">40%</span><span class="x"><svg class="i"><use href="#x"/></svg></span></div>
+  </div>
+  <div class="tab"><div><svg class="i"><use href="#head"/></svg>Nghe</div><div class="on"><svg class="i"><use href="#grid"/></svg>Âm thanh</div><div><svg class="i"><use href="#eq"/></svg>Tần số</div><div><svg class="i"><use href="#book"/></svg>Đã lưu</div></div>
+  <div class="hi"></div>
+ </div></div><div class="cap"><b>2. Âm thanh</b><span>Lưới âm theo nhóm, khay trộn tối đa 4 lớp</span></div></div>
+</div>
+
+<div class="row" id="rowB">
+ <div class="col"><div class="phone"><div class="scr" data-sb>
+  <div class="c">
+   <div class="hdr"><div><div class="eb">Áp lên cả mix · Ngủ sâu</div><h1>Tần số</h1></div><div class="rb"><svg class="i"><use href="#reset"/></svg></div></div>
+   <div class="seg"><span>Đơn giản</span><span class="on">Nâng cao</span></div>
+   <div class="card graph"><svg id="eqsvg" width="350" height="238" viewBox="0 0 350 238"></svg></div>
+   <div class="chips"><span>Phẳng</span><span class="on">Trầm ấm</span><span>Che tiếng nói</span><span>Bớt ù</span><span>Sáng</span></div>
+   <div class="card tone"><div class="l"><div class="eb">Âm đơn tần</div><div class="hz">432<small>Hz</small></div></div><div class="rb">−</div><div class="rb">+</div><div class="sw"></div></div>
+   <div class="card notch"><span>Khoét ù tai<span class="badge">Bản 2</span></span><div class="sw"></div></div>
+  </div>
+  <div class="float mp"><div class="mini"><svg viewBox="0 0 24 24"><use href="#pause"/></svg></div><div class="tx"><b>Ngủ sâu</b><span>Còn 42:18 · Nâu + Mưa nhẹ</span></div><div class="wav"><i style="height:8px"></i><i style="height:16px"></i><i style="height:11px"></i><i style="height:18px"></i><i style="height:7px"></i></div></div>
+  <div class="tab"><div><svg class="i"><use href="#head"/></svg>Nghe</div><div><svg class="i"><use href="#grid"/></svg>Âm thanh</div><div class="on"><svg class="i"><use href="#eq"/></svg>Tần số</div><div><svg class="i"><use href="#book"/></svg>Đã lưu</div></div>
+  <div class="hi"></div>
+ </div></div><div class="cap"><b>3. Tần số</b><span>Kéo 10 dải trên đồ thị, cắt trầm và cắt chói</span></div></div>
+
+ <div class="col"><div class="phone"><div class="scr sleep" data-sb>
+  <div class="halo"></div>
+  <div class="clock">22:54</div>
+  <div class="left">Còn 42 phút · Ngủ sâu</div>
+  <div class="prog"><i></i></div>
+  <div class="hint">Chạm để hiện điều khiển</div>
+  <div class="hi"></div>
+ </div></div><div class="cap"><b>4. Màn hình ngủ</b><span>Nền đen, chữ đỏ cam mờ, nút tự ẩn</span></div></div>
+</div>
+
+<script>
+document.querySelectorAll('[data-sb]').forEach(s=>s.prepend(document.getElementById('sb').content.cloneNode(true)));
+const X0=40,W=296,Y0=36,K=7;
+const fx=f=>X0+W*Math.log10(f/20)/3, fy=d=>Y0+(6-d)*K;
+const bands=[31.5,63,125,250,500,1000,2000,4000,8000,16000], gains=[1,3,4,2,0,-2,-4,-6,-8,-10], fl=40, fh=10000;
+function cr(f){const o=Math.log2(f/31.5);if(o<=0)return gains[0];if(o>=9)return gains[9];const i=Math.floor(o),t=o-i;const p=k=>gains[Math.max(0,Math.min(9,k))];const p0=p(i-1),p1=p(i),p2=p(i+1),p3=p(i+2);return .5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)}
+const resp=f=>cr(f)-10*Math.log10(1+(fl/f)**8)-10*Math.log10(1+(f/fh)**8);
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+let h='<defs><linearGradient id="af" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C9BFF" stop-opacity=".30"/><stop offset="1" stop-color="#8C9BFF" stop-opacity="0"/></linearGradient><linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6EE7D8" stop-opacity=".34"/><stop offset="1" stop-color="#6EE7D8" stop-opacity=".04"/></linearGradient><clipPath id="pc"><rect x="'+X0+'" y="'+Y0+'" width="'+W+'" height="'+(24*K)+'"/></clipPath></defs>';
+[6,0,-6,-12,-18].forEach(d=>{h+=`<line x1="${X0}" x2="${X0+W}" y1="${fy(d)}" y2="${fy(d)}" stroke="rgba(255,255,255,${d===0?.16:.06})" ${d===0?'':'stroke-dasharray="2 4"'}/><text x="${X0-8}" y="${fy(d)+3.5}" text-anchor="end" font-size="10.5" fill="rgba(154,163,199,.85)">${d>0?'+'+d:String(d).replace('-','−')}</text>`});
+const lab=['31','63','125','250','500','1k','2k','4k','8k','16k'];
+bands.forEach((b,i)=>{h+=`<line x1="${fx(b)}" x2="${fx(b)}" y1="${Y0}" y2="${Y0+24*K}" stroke="rgba(255,255,255,.04)"/><text x="${fx(b)}" y="${Y0+24*K+18}" text-anchor="middle" font-size="10.5" fill="rgba(154,163,199,.85)">${lab[i]}</text>`});
+h+='<g clip-path="url(#pc)">';
+const N=58;for(let k=0;k<N;k++){const f=22*Math.pow(19000/22,k/(N-1));const lv=resp(f)-3.5+(rnd()*5-2.5);const x=fx(f)-1.9;const y=Math.max(fy(lv),Y0);h+=`<rect x="${x}" y="${y}" width="3.4" height="${Y0+24*K-y}" rx="1.2" fill="url(#bf)"/>`}
+let d='';for(let k=0;k<=160;k++){const f=20*Math.pow(1000,k/160);d+=(k?'L':'M')+fx(f).toFixed(1)+' '+fy(Math.max(-22,resp(f))).toFixed(1)}
+h+=`<path d="${d} L${X0+W} ${Y0+24*K} L${X0} ${Y0+24*K}Z" fill="url(#af)"/><path d="${d}" fill="none" stroke="#8C9BFF" stroke-width="8" stroke-opacity=".18" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#B4BDFF" stroke-width="2.4" stroke-linecap="round"/>`;
+h+=`<rect x="${X0}" y="${Y0}" width="${fx(fl)-X0}" height="${24*K}" fill="rgba(4,6,16,.55)"/><rect x="${fx(fh)}" y="${Y0}" width="${X0+W-fx(fh)}" height="${24*K}" fill="rgba(4,6,16,.55)"/></g>`;
+[[fl,'40 Hz'],[fh,'10 kHz']].forEach(([f,t])=>{const x=fx(f);h+=`<line x1="${x}" x2="${x}" y1="${Y0}" y2="${Y0+24*K}" stroke="#6EE7D8" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="3 3"/><rect x="${x-25}" y="${Y0+24*K-26}" width="50" height="20" rx="10" fill="#0E2A33" stroke="#6EE7D8" stroke-opacity=".8"/><text x="${x}" y="${Y0+24*K-12.5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#6EE7D8">${t}</text>`});
+bands.forEach((b,i)=>{if(i===2)return;const cut=b<fl||b>fh;h+=`<circle cx="${fx(b)}" cy="${fy(gains[i])}" r="5" fill="#141A3A" stroke="#B4BDFF" stroke-width="2" opacity="${cut?.35:1}"/>`});
+const sx=fx(125),sy=fy(4);
+h+=`<circle cx="${sx}" cy="${sy}" r="13" fill="#8C9BFF" fill-opacity=".22"/><circle cx="${sx}" cy="${sy}" r="7.5" fill="#8C9BFF" stroke="#fff" stroke-width="2"/><rect x="${sx-46}" y="${sy-38}" width="92" height="24" rx="12" fill="#EEF0FF"/><text x="${sx}" y="${sy-22}" text-anchor="middle" font-size="12" font-weight="650" fill="#141936">125 Hz · +4 dB</text>`;
+document.getElementById('eqsvg').innerHTML=h;
+</script>
+</body></html>

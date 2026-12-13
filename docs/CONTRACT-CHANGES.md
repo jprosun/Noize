@@ -1,0 +1,22 @@
+# Đề xuất sửa hợp đồng
+
+Agent ghi một dòng cho mỗi đề xuất; không tự sửa file hợp đồng. Lead điền cột Quyết định ở cổng và báo lại agent liên quan.
+
+| Ngày | Agent | File hợp đồng | Đề xuất | Lý do | Quyết định của lead |
+|---|---|---|---|---|---|
+| 13/12/2026 | soạn đặc tả (01) | Models.swift | `AppSettings.dismissedHints`, `lastSleepMinutes`, `lastSleepFadeSeconds`, `lastPomodoro`, `lastMeditation`, `lastBreathing` | Lời nhắc một lần, nhớ cấu hình phiên | Nhận, đã sửa |
+| 13/12/2026 | soạn đặc tả (01) | Models.swift | `MixState.sourceID`, `MixState.isEdited` | "(đã chỉnh)", "Lưu thay đổi" | Nhận, đã sửa |
+| 13/12/2026 | soạn đặc tả (01, 02) | AppModel.swift | `undoLabel`, `undo()`, `overwriteSaved(id:)`, `extendSession(byMinutes:)`, `skipSessionPhase()`, `handleScenePhase(_:)`, `shouldShowHint`, `dismissHint`, `resetHints`, `addLayer(soundID:params:) -> UUID?`, `replaceLayer(id:with:)`, `sessionSpec`, `previewBell(_:)`, `activeSceneID`, `isHeadphoneRoute` | Nhu cầu nghiệp vụ và màn hình | Nhận, đã sửa |
+| 13/12/2026 | soạn đặc tả (01) | Sessions.swift | `SessionMachine.skipPhase(at:)` | Bỏ qua pha Pomodoro | Nhận, đã sửa |
+| 13/12/2026 | soạn đặc tả (05) | Store.swift | `StoreError` | Phân biệt file hỏng và lỗi đĩa | Nhận, đã sửa |
+| 13/12/2026 | soạn đặc tả (05) | Models.swift | `ImportedSound.loopSeconds` | Hiện "dùng 10 phút đầu" | Không nhận: âm nhập đọc dần từ đĩa, cả file là vòng lặp |
+| 13/12/2026 | soạn đặc tả (01, 03) | AudioContracts.swift | `isHeadphoneRoute`, `EngineEvent.routeChanged(headphones:)`, `EngineEvent.otherAudioTookOver`, `setNowPlayingProgress(elapsedSeconds:totalSeconds:)`, `registerImported` trả `TimeInterval`; nghe thử hạ mix 10 dB | Cảnh báo binaural, thông báo đúng, màn hình khóa | Nhận, đã sửa |
+| 13/12/2026 | soạn đặc tả (03) | AudioContracts.swift | `remoteNextScene`, `remotePreviousScene` | Chuyển bộ âm từ màn hình khóa | Không nhận (R-F14-3); engine tắt hai nút |
+| 13/12/2026 | soạn đặc tả (03, 04) | SharedEngineState, LayerChain | `beginBlock(rawSampleTime:frameCount:)`, `currentSampleTime`, `currentFadeLevel`; đồng hồ liên tục | Lịch fade và chuông đúng sau khi engine khởi động lại | Nhận, stub đã có |
+| 13/12/2026 | soạn đặc tả (03) | Engines/BellVoice.swift | Stub BellVoice ở Đợt 0 | noize-engine biên dịch sớm | Nhận, thêm hằng `BellVoice.Kind`, `BellVoice.Cue` |
+| 13/12/2026 | soạn đặc tả (03) | Assets | Ảnh `NowPlayingArtwork` | Màn hình khóa | Nhận, đã thêm |
+| 13/12/2026 | soạn đặc tả (04) | Package.swift | Target C `CNoizeAtomics`; test target `NoizeToolsTests` (noize-qa) | Rào bộ nhớ không deprecated; test công cụ | Nhận, đã thêm |
+| 13/12/2026 | soạn đặc tả (04, 04a, 04b, 04c) | API bắt buộc trong 04-DSP | `fnv1a64`, `Rng.derive`, `SineOsc(phase:)`, `ExpDecay.release`, `PoissonClock.nextIntervalSamples`, `VelvetNoise.setDensity`, `SoftClip.ceiling`, `RenderHarness(sampleRate:onBlock:)`, hàm đo chung trong Analysis | Dùng chung giữa các agent | Nhận, API đã cập nhật |
+| 13/12/2026 | soạn đặc tả (04c) | API bắt buộc | Ngữ nghĩa `PartialBank.beatHz` = hai sine f ± beat/2 | Chuông xoay đập đúng | Nhận, 04-DSP đã sửa |
+| 13/12/2026 | soạn đặc tả (04c) | API bắt buộc | `KarplusStrong.pluckAdditive`, `PrecisionSineOsc` | | Không nhận; ToneEngine tự viết dao động pha Double |
+| 13/12/2026 | lead | 03, 04-DSP, 05 | Thống nhất seed của lớp: `fnv1a64(soundID) &+ UInt64(chỉ số lớp) &* 0x9E3779B97F4A7C15` | Các tài liệu nháp ghi khác nhau | Đã sửa |

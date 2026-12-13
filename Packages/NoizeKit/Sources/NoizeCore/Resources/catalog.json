@@ -1,0 +1,2725 @@
+{
+ "schemaVersion": 1,
+ "categories": [
+  {
+   "id": "noise",
+   "name": "Tiếng ồn màu",
+   "symbol": "waveform",
+   "fallbackSymbol": "waveform",
+   "colorHex": "#A78BFA"
+  },
+  {
+   "id": "rain",
+   "name": "Mưa",
+   "symbol": "cloud.rain",
+   "fallbackSymbol": "cloud.rain",
+   "colorHex": "#60A5FA"
+  },
+  {
+   "id": "water",
+   "name": "Nước",
+   "symbol": "drop",
+   "fallbackSymbol": "drop",
+   "colorHex": "#2DD4BF"
+  },
+  {
+   "id": "wind_fire",
+   "name": "Gió và lửa",
+   "symbol": "wind",
+   "fallbackSymbol": "wind",
+   "colorHex": "#FB923C"
+  },
+  {
+   "id": "nature",
+   "name": "Đêm và sinh vật",
+   "symbol": "moon.stars",
+   "fallbackSymbol": "moon",
+   "colorHex": "#4ADE80"
+  },
+  {
+   "id": "home",
+   "name": "Trong nhà",
+   "symbol": "house",
+   "fallbackSymbol": "house",
+   "colorHex": "#38BDF8"
+  },
+  {
+   "id": "travel",
+   "name": "Đi đường và phố",
+   "symbol": "car",
+   "fallbackSymbol": "car",
+   "colorHex": "#FACC15"
+  },
+  {
+   "id": "meditation",
+   "name": "Thiền và nhạc",
+   "symbol": "sparkles",
+   "fallbackSymbol": "sparkles",
+   "colorHex": "#E9C46A"
+  },
+  {
+   "id": "frequency",
+   "name": "Tần số",
+   "symbol": "waveform.path.ecg",
+   "fallbackSymbol": "waveform",
+   "colorHex": "#F472B6"
+  },
+  {
+   "id": "baby",
+   "name": "Ru bé",
+   "symbol": "heart",
+   "fallbackSymbol": "heart",
+   "colorHex": "#FDA4AF"
+  }
+ ],
+ "engines": {
+  "noise": {
+   "variants": [
+    "white",
+    "pink",
+    "brown",
+    "grey",
+    "blue",
+    "violet",
+    "green",
+    "deep",
+    "soft"
+   ],
+   "params": {
+    "stereoWidth": {
+     "min": 0,
+     "max": 1,
+     "default": 0.8,
+     "label": null,
+     "unit": null,
+     "step": null
+    }
+   },
+   "exposedOrder": []
+  },
+  "rain": {
+   "variants": [
+    "light",
+    "heavy",
+    "tin_roof",
+    "window",
+    "leaves",
+    "tent"
+   ],
+   "params": {
+    "intensity": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Độ nặng hạt",
+     "unit": "",
+     "step": 0.01
+    },
+    "distance": {
+     "min": 0,
+     "max": 1,
+     "default": 0.3,
+     "label": "Khoảng cách",
+     "unit": "",
+     "step": 0.01
+    },
+    "resonanceHz": {
+     "min": 0,
+     "max": 6000,
+     "default": 0,
+     "label": null,
+     "unit": null,
+     "step": null
+    }
+   },
+   "exposedOrder": [
+    "intensity",
+    "distance"
+   ]
+  },
+  "thunder": {
+   "variants": [
+    "distant"
+   ],
+   "params": {
+    "interval": {
+     "min": 15,
+     "max": 240,
+     "default": 60,
+     "label": "Khoảng giữa hai tiếng sấm",
+     "unit": "giây",
+     "step": 5
+    },
+    "intensity": {
+     "min": 0,
+     "max": 1,
+     "default": 0.6,
+     "label": "Độ mạnh",
+     "unit": "",
+     "step": 0.01
+    }
+   },
+   "exposedOrder": [
+    "interval",
+    "intensity"
+   ]
+  },
+  "water": {
+   "variants": [
+    "stream",
+    "waterfall",
+    "fountain"
+   ],
+   "params": {
+    "flow": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Dòng chảy",
+     "unit": "",
+     "step": 0.01
+    },
+    "brightness": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": null,
+     "unit": null,
+     "step": null
+    }
+   },
+   "exposedOrder": [
+    "flow"
+   ]
+  },
+  "waves": {
+   "variants": [
+    "ocean",
+    "lake",
+    "distant_surf"
+   ],
+   "params": {
+    "period": {
+     "min": 4,
+     "max": 20,
+     "default": 10,
+     "label": "Nhịp sóng",
+     "unit": "giây",
+     "step": 0.5
+    },
+    "size": {
+     "min": 0,
+     "max": 1,
+     "default": 0.6,
+     "label": "Độ lớn sóng",
+     "unit": "",
+     "step": 0.01
+    },
+    "distance": {
+     "min": 0,
+     "max": 1,
+     "default": 0.2,
+     "label": null,
+     "unit": null,
+     "step": null
+    }
+   },
+   "exposedOrder": [
+    "period",
+    "size"
+   ]
+  },
+  "drips": {
+   "variants": [
+    "cave",
+    "after_rain"
+   ],
+   "params": {
+    "rate": {
+     "min": 0.2,
+     "max": 10,
+     "default": 1.5,
+     "label": "Mật độ giọt",
+     "unit": "giọt/giây",
+     "step": 0.1
+    },
+    "space": {
+     "min": 0,
+     "max": 1,
+     "default": 0.6,
+     "label": "Độ vang",
+     "unit": "",
+     "step": 0.01
+    }
+   },
+   "exposedOrder": [
+    "rate",
+    "space"
+   ]
+  },
+  "underwater": {
+   "variants": [
+    "deep",
+    "aquarium"
+   ],
+   "params": {
+    "bubbles": {
+     "min": 0,
+     "max": 1,
+     "default": 0.4,
+     "label": "Bong bóng",
+     "unit": "",
+     "step": 0.01
+    }
+   },
+   "exposedOrder": [
+    "bubbles"
+   ]
+  },
+  "wind": {
+   "variants": [
+    "soft",
+    "strong",
+    "forest",
+    "mountain"
+   ],
+   "params": {
+    "strength": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Sức gió",
+     "unit": "",
+     "step": 0.01
+    },
+    "gustiness": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Độ giật",
+     "unit": "",
+     "step": 0.01
+    }
+   },
+   "exposedOrder": [
+    "strength",
+    "gustiness"
+   ]
+  },
+  "fire": {
+   "variants": [
+    "campfire",
+    "fireplace"
+   ],
+   "params": {
+    "crackle": {
+     "min": 0,
+     "max": 1,
+     "default": 0.6,
+     "label": "Tiếng tách",
+     "unit": "",
+     "step": 0.01
+    },
+    "roar": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": null,
+     "unit": null,
+     "step": null
+    }
+   },
+   "exposedOrder": [
+    "crackle"
+   ]
+  },
+  "insects": {
+   "variants": [
+    "crickets",
+    "cicadas",
+    "night"
+   ],
+   "params": {
+    "density": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Mật độ",
+     "unit": "",
+     "step": 0.01
+    },
+    "pitchHz": {
+     "min": 2000,
+     "max": 8000,
+     "default": 4500,
+     "label": "Cao độ",
+     "unit": "Hz",
+     "step": 10
+    }
+   },
+   "exposedOrder": [
+    "density",
+    "pitchHz"
+   ]
+  },
+  "frogs": {
+   "variants": [
+    "paddy"
+   ],
+   "params": {
+    "density": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Mật độ",
+     "unit": "",
+     "step": 0.01
+    },
+    "pitchHz": {
+     "min": 150,
+     "max": 900,
+     "default": 420,
+     "label": "Cao độ",
+     "unit": "Hz",
+     "step": 5
+    }
+   },
+   "exposedOrder": [
+    "density",
+    "pitchHz"
+   ]
+  },
+  "birds": {
+   "variants": [
+    "morning",
+    "forest",
+    "owl"
+   ],
+   "params": {
+    "density": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Mật độ",
+     "unit": "",
+     "step": 0.01
+    }
+   },
+   "exposedOrder": [
+    "density"
+   ]
+  },
+  "purr": {
+   "variants": [
+    "cat"
+   ],
+   "params": {
+    "rateHz": {
+     "min": 18,
+     "max": 32,
+     "default": 25,
+     "label": "Nhịp gừ",
+     "unit": "Hz",
+     "step": 0.5
+    },
+    "depth": {
+     "min": 0,
+     "max": 1,
+     "default": 0.7,
+     "label": null,
+     "unit": null,
+     "step": null
+    }
+   },
+   "exposedOrder": [
+    "rateHz"
+   ]
+  },
+  "heartbeat": {
+   "variants": [
+    "calm",
+    "womb"
+   ],
+   "params": {
+    "bpm": {
+     "min": 40,
+     "max": 120,
+     "default": 60,
+     "label": "Nhịp",
+     "unit": "nhịp/phút",
+     "step": 1
+    }
+   },
+   "exposedOrder": [
+    "bpm"
+   ]
+  },
+  "motor": {
+   "variants": [
+    "fan",
+    "ceiling_fan",
+    "ac",
+    "fridge",
+    "vacuum",
+    "hair_dryer",
+    "washer",
+    "airplane",
+    "car",
+    "spaceship"
+   ],
+   "params": {
+    "speed": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Tốc độ",
+     "unit": "",
+     "step": 0.01
+    },
+    "humHz": {
+     "min": 30,
+     "max": 400,
+     "default": 50,
+     "label": "Tần số ù",
+     "unit": "Hz",
+     "step": 1
+    }
+   },
+   "exposedOrder": [
+    "speed",
+    "humHz"
+   ]
+  },
+  "train": {
+   "variants": [
+    "night_train"
+   ],
+   "params": {
+    "speed": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Tốc độ",
+     "unit": "",
+     "step": 0.01
+    }
+   },
+   "exposedOrder": [
+    "speed"
+   ]
+  },
+  "ticks": {
+   "variants": [
+    "clock"
+   ],
+   "params": {
+    "bpm": {
+     "min": 40,
+     "max": 120,
+     "default": 60,
+     "label": "Nhịp",
+     "unit": "nhịp/phút",
+     "step": 1
+    }
+   },
+   "exposedOrder": [
+    "bpm"
+   ]
+  },
+  "typing": {
+   "variants": [
+    "keyboard"
+   ],
+   "params": {
+    "pace": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Tốc độ gõ",
+     "unit": "",
+     "step": 0.01
+    }
+   },
+   "exposedOrder": [
+    "pace"
+   ]
+  },
+  "babble": {
+   "variants": [
+    "cafe",
+    "library",
+    "crowd"
+   ],
+   "params": {
+    "people": {
+     "min": 1,
+     "max": 30,
+     "default": 10,
+     "label": "Số người",
+     "unit": "người",
+     "step": 1
+    }
+   },
+   "exposedOrder": [
+    "people"
+   ]
+  },
+  "city": {
+   "variants": [
+    "distant",
+    "highway"
+   ],
+   "params": {
+    "traffic": {
+     "min": 0,
+     "max": 1,
+     "default": 0.5,
+     "label": "Mật độ xe",
+     "unit": "",
+     "step": 0.01
+    }
+   },
+   "exposedOrder": [
+    "traffic"
+   ]
+  },
+  "shush": {
+   "variants": [
+    "baby"
+   ],
+   "params": {
+    "rate": {
+     "min": 0.3,
+     "max": 1.5,
+     "default": 0.7,
+     "label": "Nhịp suỵt",
+     "unit": "lần/giây",
+     "step": 0.05
+    }
+   },
+   "exposedOrder": [
+    "rate"
+   ]
+  },
+  "bell": {
+   "variants": [
+    "singing_bowl",
+    "temple",
+    "gong"
+   ],
+   "params": {
+    "rootHz": {
+     "min": 50,
+     "max": 800,
+     "default": 220,
+     "label": "Cao độ",
+     "unit": "Hz",
+     "step": 1
+    },
+    "interval": {
+     "min": 4,
+     "max": 120,
+     "default": 20,
+     "label": "Khoảng gõ",
+     "unit": "giây",
+     "step": 1
+    }
+   },
+   "exposedOrder": [
+    "rootHz",
+    "interval"
+   ]
+  },
+  "chimes": {
+   "variants": [
+    "metal",
+    "bamboo"
+   ],
+   "params": {
+    "wind": {
+     "min": 0,
+     "max": 1,
+     "default": 0.4,
+     "label": "Gió",
+     "unit": "",
+     "step": 0.01
+    },
+    "rootHz": {
+     "min": 200,
+     "max": 1200,
+     "default": 520,
+     "label": "Cao độ",
+     "unit": "Hz",
+     "step": 1
+    }
+   },
+   "exposedOrder": [
+    "wind",
+    "rootHz"
+   ]
+  },
+  "drone": {
+   "variants": [
+    "om",
+    "warm",
+    "space",
+    "deep"
+   ],
+   "params": {
+    "rootHz": {
+     "min": 40,
+     "max": 400,
+     "default": 110,
+     "label": "Nốt gốc",
+     "unit": "Hz",
+     "step": 0.1
+    },
+    "movement": {
+     "min": 0,
+     "max": 1,
+     "default": 0.4,
+     "label": "Chuyển động",
+     "unit": "",
+     "step": 0.01
+    }
+   },
+   "exposedOrder": [
+    "rootHz",
+    "movement"
+   ]
+  },
+  "pluck": {
+   "variants": [
+    "tanpura",
+    "kalimba",
+    "music_box"
+   ],
+   "params": {
+    "rootHz": {
+     "min": 60,
+     "max": 1000,
+     "default": 220,
+     "label": "Nốt gốc",
+     "unit": "Hz",
+     "step": 0.1
+    },
+    "tempo": {
+     "min": 0,
+     "max": 1,
+     "default": 0.4,
+     "label": "Nhịp độ",
+     "unit": "",
+     "step": 0.01
+    }
+   },
+   "exposedOrder": [
+    "rootHz",
+    "tempo"
+   ]
+  },
+  "tone": {
+   "variants": [
+    "pure",
+    "binaural",
+    "isochronic"
+   ],
+   "params": {
+    "carrierHz": {
+     "min": 20,
+     "max": 20000,
+     "default": 432,
+     "label": "Tần số",
+     "unit": "Hz",
+     "step": 0.1
+    },
+    "beatHz": {
+     "min": 0.5,
+     "max": 40,
+     "default": 10,
+     "label": "Nhịp",
+     "unit": "Hz",
+     "step": 0.1
+    }
+   },
+   "exposedOrder": [
+    "carrierHz",
+    "beatHz"
+   ]
+  }
+ },
+ "sounds": [
+  {
+   "id": "white",
+   "name": "Trắng",
+   "category": "noise",
+   "symbol": "waveform",
+   "fallbackSymbol": "waveform",
+   "engine": "noise",
+   "variant": "white",
+   "params": {},
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "mask",
+    "focus"
+   ],
+   "description": "Đều mọi tần số, sáng và rõ, che tiếng ồn tốt.",
+   "hiddenParams": null
+  },
+  {
+   "id": "pink",
+   "name": "Hồng",
+   "category": "noise",
+   "symbol": "waveform",
+   "fallbackSymbol": "waveform",
+   "engine": "noise",
+   "variant": "pink",
+   "params": {},
+   "defaultVolume": 0.6,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus",
+    "sleep",
+    "mask"
+   ],
+   "description": "Dịu hơn tiếng trắng, giống mưa đều; hợp để tập trung và ngủ.",
+   "hiddenParams": null
+  },
+  {
+   "id": "brown",
+   "name": "Nâu",
+   "category": "noise",
+   "symbol": "waveform.path",
+   "fallbackSymbol": "waveform",
+   "engine": "noise",
+   "variant": "brown",
+   "params": {},
+   "defaultVolume": 0.6,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax",
+    "mask"
+   ],
+   "description": "Trầm và ấm như tiếng ù xa; nhiều người ngủ ngon với âm này.",
+   "hiddenParams": null
+  },
+  {
+   "id": "grey",
+   "name": "Xám",
+   "category": "noise",
+   "symbol": "waveform",
+   "fallbackSymbol": "waveform",
+   "engine": "noise",
+   "variant": "grey",
+   "params": {},
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus",
+    "mask"
+   ],
+   "description": "Đã cân theo độ nhạy của tai nên nghe đều nhất.",
+   "hiddenParams": null
+  },
+  {
+   "id": "blue",
+   "name": "Xanh dương",
+   "category": "noise",
+   "symbol": "waveform",
+   "fallbackSymbol": "waveform",
+   "engine": "noise",
+   "variant": "blue",
+   "params": {},
+   "defaultVolume": 0.35,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus"
+   ],
+   "description": "Sáng, nhiều tần số cao; dùng ở âm lượng nhỏ.",
+   "hiddenParams": null
+  },
+  {
+   "id": "violet",
+   "name": "Tím",
+   "category": "noise",
+   "symbol": "waveform",
+   "fallbackSymbol": "waveform",
+   "engine": "noise",
+   "variant": "violet",
+   "params": {},
+   "defaultVolume": 0.3,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus"
+   ],
+   "description": "Rất sáng, chủ yếu tần số cao; dùng thật nhỏ.",
+   "hiddenParams": null
+  },
+  {
+   "id": "green",
+   "name": "Xanh lá",
+   "category": "noise",
+   "symbol": "waveform",
+   "fallbackSymbol": "waveform",
+   "engine": "noise",
+   "variant": "green",
+   "params": {},
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "relax",
+    "sleep"
+   ],
+   "description": "Dồn ở dải giữa quanh 500 Hz, dịu tai như tiếng thiên nhiên.",
+   "hiddenParams": null
+  },
+  {
+   "id": "deep",
+   "name": "Trầm sâu",
+   "category": "noise",
+   "symbol": "waveform.path",
+   "fallbackSymbol": "waveform",
+   "engine": "noise",
+   "variant": "deep",
+   "params": {},
+   "defaultVolume": 0.6,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "mask"
+   ],
+   "description": "Chỉ còn tiếng ù dưới 200 Hz, như trong khoang máy bay.",
+   "hiddenParams": null
+  },
+  {
+   "id": "soft",
+   "name": "Êm dịu",
+   "category": "noise",
+   "symbol": "waveform.path",
+   "fallbackSymbol": "waveform",
+   "engine": "noise",
+   "variant": "soft",
+   "params": {},
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax"
+   ],
+   "description": "Tiếng hồng đã bớt chói phía trên 3 kHz.",
+   "hiddenParams": null
+  },
+  {
+   "id": "rain_light",
+   "name": "Mưa nhẹ",
+   "category": "rain",
+   "symbol": "cloud.drizzle",
+   "fallbackSymbol": "cloud.rain",
+   "engine": "rain",
+   "variant": "light",
+   "params": {
+    "intensity": 0.3,
+    "distance": 0.3
+   },
+   "defaultVolume": 0.6,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax",
+    "focus"
+   ],
+   "description": "Mưa lâm râm hạt nhỏ, đều đều.",
+   "hiddenParams": null
+  },
+  {
+   "id": "rain_heavy",
+   "name": "Mưa to",
+   "category": "rain",
+   "symbol": "cloud.heavyrain",
+   "fallbackSymbol": "cloud.rain",
+   "engine": "rain",
+   "variant": "heavy",
+   "params": {
+    "intensity": 0.85,
+    "distance": 0.25
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "mask"
+   ],
+   "description": "Mưa nặng hạt và dày, che ồn tốt.",
+   "hiddenParams": null
+  },
+  {
+   "id": "rain_tin_roof",
+   "name": "Mưa mái tôn",
+   "category": "rain",
+   "symbol": "house",
+   "fallbackSymbol": "house",
+   "engine": "rain",
+   "variant": "tin_roof",
+   "params": {
+    "intensity": 0.55,
+    "distance": 0.15,
+    "resonanceHz": 2800
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax"
+   ],
+   "description": "Hạt mưa gõ lên mái tôn, quen thuộc mùa mưa.",
+   "hiddenParams": null
+  },
+  {
+   "id": "rain_window",
+   "name": "Mưa ngoài cửa kính",
+   "category": "rain",
+   "symbol": "cloud.rain",
+   "fallbackSymbol": "cloud.rain",
+   "engine": "rain",
+   "variant": "window",
+   "params": {
+    "intensity": 0.5,
+    "distance": 0.7
+   },
+   "defaultVolume": 0.6,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "focus"
+   ],
+   "description": "Mưa nghe từ trong phòng, đục và êm.",
+   "hiddenParams": null
+  },
+  {
+   "id": "rain_leaves",
+   "name": "Mưa trên lá",
+   "category": "rain",
+   "symbol": "leaf",
+   "fallbackSymbol": "leaf",
+   "engine": "rain",
+   "variant": "leaves",
+   "params": {
+    "intensity": 0.5,
+    "distance": 0.25
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "relax"
+   ],
+   "description": "Mưa lộp độp trên tán lá rừng.",
+   "hiddenParams": null
+  },
+  {
+   "id": "rain_tent",
+   "name": "Mưa trên lều",
+   "category": "rain",
+   "symbol": "tent",
+   "fallbackSymbol": "triangle",
+   "engine": "rain",
+   "variant": "tent",
+   "params": {
+    "intensity": 0.5,
+    "distance": 0.05,
+    "resonanceHz": 450
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep"
+   ],
+   "description": "Hạt mưa trầm và gần, như đang nằm trong lều.",
+   "hiddenParams": null
+  },
+  {
+   "id": "thunder_distant",
+   "name": "Sấm xa",
+   "category": "rain",
+   "symbol": "cloud.bolt",
+   "fallbackSymbol": "cloud.bolt",
+   "engine": "thunder",
+   "variant": "distant",
+   "params": {
+    "interval": 60,
+    "intensity": 0.6
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax"
+   ],
+   "description": "Tiếng sấm rền ở xa, thưa thớt.",
+   "hiddenParams": null
+  },
+  {
+   "id": "stream",
+   "name": "Suối",
+   "category": "water",
+   "symbol": "drop",
+   "fallbackSymbol": "drop",
+   "engine": "water",
+   "variant": "stream",
+   "params": {
+    "flow": 0.5
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus",
+    "relax"
+   ],
+   "description": "Suối nhỏ róc rách qua đá.",
+   "hiddenParams": null
+  },
+  {
+   "id": "waterfall",
+   "name": "Thác nước",
+   "category": "water",
+   "symbol": "water.waves",
+   "fallbackSymbol": "drop",
+   "engine": "water",
+   "variant": "waterfall",
+   "params": {
+    "flow": 0.9
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "mask",
+    "focus"
+   ],
+   "description": "Nước đổ dày và đều, che ồn tốt.",
+   "hiddenParams": null
+  },
+  {
+   "id": "fountain",
+   "name": "Đài phun nước",
+   "category": "water",
+   "symbol": "drop.fill",
+   "fallbackSymbol": "drop",
+   "engine": "water",
+   "variant": "fountain",
+   "params": {
+    "flow": 0.6,
+    "brightness": 0.7
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "relax"
+   ],
+   "description": "Nước phun lách tách giữa sân.",
+   "hiddenParams": null
+  },
+  {
+   "id": "ocean_waves",
+   "name": "Sóng biển",
+   "category": "water",
+   "symbol": "water.waves",
+   "fallbackSymbol": "wave.3.right",
+   "engine": "waves",
+   "variant": "ocean",
+   "params": {
+    "period": 10,
+    "size": 0.7
+   },
+   "defaultVolume": 0.6,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax"
+   ],
+   "description": "Sóng vỗ bờ đều đặn, lúc xa lúc gần.",
+   "hiddenParams": null
+  },
+  {
+   "id": "lake_lapping",
+   "name": "Sóng hồ",
+   "category": "water",
+   "symbol": "water.waves",
+   "fallbackSymbol": "wave.3.right",
+   "engine": "waves",
+   "variant": "lake",
+   "params": {
+    "period": 4,
+    "size": 0.25
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "relax",
+    "meditate"
+   ],
+   "description": "Sóng nhỏ vỗ mạn thuyền trên mặt hồ yên.",
+   "hiddenParams": null
+  },
+  {
+   "id": "distant_surf",
+   "name": "Biển xa",
+   "category": "water",
+   "symbol": "water.waves",
+   "fallbackSymbol": "wave.3.right",
+   "engine": "waves",
+   "variant": "distant_surf",
+   "params": {
+    "period": 12,
+    "size": 0.5,
+    "distance": 0.8
+   },
+   "defaultVolume": 0.6,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep"
+   ],
+   "description": "Tiếng biển vọng lại từ xa, trầm và đều.",
+   "hiddenParams": null
+  },
+  {
+   "id": "cave_drips",
+   "name": "Giọt nước trong hang",
+   "category": "water",
+   "symbol": "drop.circle",
+   "fallbackSymbol": "drop",
+   "engine": "drips",
+   "variant": "cave",
+   "params": {
+    "rate": 1.2,
+    "space": 0.85
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "meditate",
+    "relax"
+   ],
+   "description": "Giọt nước rơi vang trong hang đá.",
+   "hiddenParams": null
+  },
+  {
+   "id": "after_rain",
+   "name": "Giọt sau mưa",
+   "category": "water",
+   "symbol": "drop.triangle",
+   "fallbackSymbol": "drop",
+   "engine": "drips",
+   "variant": "after_rain",
+   "params": {
+    "rate": 3,
+    "space": 0.3
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "relax"
+   ],
+   "description": "Giọt nước rơi lách tách từ mái hiên sau cơn mưa.",
+   "hiddenParams": null
+  },
+  {
+   "id": "underwater",
+   "name": "Dưới nước",
+   "category": "water",
+   "symbol": "drop.circle.fill",
+   "fallbackSymbol": "drop",
+   "engine": "underwater",
+   "variant": "deep",
+   "params": {
+    "bubbles": 0.3
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "meditate"
+   ],
+   "description": "Tiếng ù trầm dưới mặt nước, thỉnh thoảng có bong bóng.",
+   "hiddenParams": null
+  },
+  {
+   "id": "aquarium",
+   "name": "Bể cá",
+   "category": "water",
+   "symbol": "fish",
+   "fallbackSymbol": "drop",
+   "engine": "underwater",
+   "variant": "aquarium",
+   "params": {
+    "bubbles": 0.75
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus",
+    "relax"
+   ],
+   "description": "Bọt khí sủi đều cùng tiếng máy lọc nhỏ.",
+   "hiddenParams": null
+  },
+  {
+   "id": "wind_soft",
+   "name": "Gió nhẹ",
+   "category": "wind_fire",
+   "symbol": "wind",
+   "fallbackSymbol": "wind",
+   "engine": "wind",
+   "variant": "soft",
+   "params": {
+    "strength": 0.3,
+    "gustiness": 0.3
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax"
+   ],
+   "description": "Gió thổi nhè nhẹ, lên xuống chậm.",
+   "hiddenParams": null
+  },
+  {
+   "id": "wind_strong",
+   "name": "Gió mạnh",
+   "category": "wind_fire",
+   "symbol": "tornado",
+   "fallbackSymbol": "wind",
+   "engine": "wind",
+   "variant": "strong",
+   "params": {
+    "strength": 0.8,
+    "gustiness": 0.7
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "mask"
+   ],
+   "description": "Gió lớn từng cơn, rít qua khe cửa.",
+   "hiddenParams": null
+  },
+  {
+   "id": "wind_forest",
+   "name": "Gió qua rừng",
+   "category": "wind_fire",
+   "symbol": "leaf",
+   "fallbackSymbol": "wind",
+   "engine": "wind",
+   "variant": "forest",
+   "params": {
+    "strength": 0.5,
+    "gustiness": 0.5
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "relax",
+    "focus"
+   ],
+   "description": "Gió lùa qua tán cây, lá xào xạc.",
+   "hiddenParams": null
+  },
+  {
+   "id": "wind_mountain",
+   "name": "Gió núi",
+   "category": "wind_fire",
+   "symbol": "mountain.2",
+   "fallbackSymbol": "wind",
+   "engine": "wind",
+   "variant": "mountain",
+   "params": {
+    "strength": 0.6,
+    "gustiness": 0.6
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Gió trên đỉnh núi, có tiếng hú trầm.",
+   "hiddenParams": null
+  },
+  {
+   "id": "campfire",
+   "name": "Lửa trại",
+   "category": "wind_fire",
+   "symbol": "flame",
+   "fallbackSymbol": "flame",
+   "engine": "fire",
+   "variant": "campfire",
+   "params": {
+    "crackle": 0.7
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "relax",
+    "meditate"
+   ],
+   "description": "Củi cháy tí tách ngoài trời.",
+   "hiddenParams": null
+  },
+  {
+   "id": "fireplace",
+   "name": "Lò sưởi",
+   "category": "wind_fire",
+   "symbol": "fireplace",
+   "fallbackSymbol": "flame",
+   "engine": "fire",
+   "variant": "fireplace",
+   "params": {
+    "crackle": 0.45
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax"
+   ],
+   "description": "Lửa trong lò ấm, tiếng tách thưa.",
+   "hiddenParams": null
+  },
+  {
+   "id": "crickets",
+   "name": "Dế kêu",
+   "category": "nature",
+   "symbol": "moon.stars",
+   "fallbackSymbol": "moon",
+   "engine": "insects",
+   "variant": "crickets",
+   "params": {
+    "density": 0.5,
+    "pitchHz": 4600
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax"
+   ],
+   "description": "Dế gáy đều trong đêm.",
+   "hiddenParams": null
+  },
+  {
+   "id": "cicadas",
+   "name": "Ve sầu",
+   "category": "nature",
+   "symbol": "sun.max",
+   "fallbackSymbol": "sun.max",
+   "engine": "insects",
+   "variant": "cicadas",
+   "params": {
+    "density": 0.7,
+    "pitchHz": 6000
+   },
+   "defaultVolume": 0.35,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus"
+   ],
+   "description": "Ve kêu ran trưa hè.",
+   "hiddenParams": null
+  },
+  {
+   "id": "night_insects",
+   "name": "Côn trùng đêm",
+   "category": "nature",
+   "symbol": "moon.stars.fill",
+   "fallbackSymbol": "moon",
+   "engine": "insects",
+   "variant": "night",
+   "params": {
+    "density": 0.6,
+    "pitchHz": 4000
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep"
+   ],
+   "description": "Nhiều loài côn trùng kêu xen nhau.",
+   "hiddenParams": null
+  },
+  {
+   "id": "frogs",
+   "name": "Ếch nhái ruộng",
+   "category": "nature",
+   "symbol": "leaf.fill",
+   "fallbackSymbol": "leaf",
+   "engine": "frogs",
+   "variant": "paddy",
+   "params": {
+    "density": 0.5,
+    "pitchHz": 420
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax"
+   ],
+   "description": "Ếch nhái kêu ngoài đồng sau mưa.",
+   "hiddenParams": null
+  },
+  {
+   "id": "birds_morning",
+   "name": "Chim buổi sáng",
+   "category": "nature",
+   "symbol": "bird",
+   "fallbackSymbol": "leaf",
+   "engine": "birds",
+   "variant": "morning",
+   "params": {
+    "density": 0.6
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus",
+    "relax"
+   ],
+   "description": "Chim hót ríu rít lúc bình minh (mô phỏng).",
+   "hiddenParams": null
+  },
+  {
+   "id": "birds_forest",
+   "name": "Chim trong rừng",
+   "category": "nature",
+   "symbol": "bird.fill",
+   "fallbackSymbol": "leaf",
+   "engine": "birds",
+   "variant": "forest",
+   "params": {
+    "density": 0.35
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "relax",
+    "meditate"
+   ],
+   "description": "Tiếng chim thưa, xa, giữa rừng (mô phỏng).",
+   "hiddenParams": null
+  },
+  {
+   "id": "owl",
+   "name": "Cú đêm",
+   "category": "nature",
+   "symbol": "moon.zzz",
+   "fallbackSymbol": "moon",
+   "engine": "birds",
+   "variant": "owl",
+   "params": {
+    "density": 0.2
+   },
+   "defaultVolume": 0.35,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep"
+   ],
+   "description": "Thỉnh thoảng một tiếng cú kêu trầm.",
+   "hiddenParams": null
+  },
+  {
+   "id": "cat_purr",
+   "name": "Mèo gừ gừ",
+   "category": "nature",
+   "symbol": "cat",
+   "fallbackSymbol": "pawprint",
+   "engine": "purr",
+   "variant": "cat",
+   "params": {
+    "rateHz": 25
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "relax",
+    "sleep"
+   ],
+   "description": "Mèo nằm gừ gừ bên cạnh.",
+   "hiddenParams": null
+  },
+  {
+   "id": "fan",
+   "name": "Quạt bàn",
+   "category": "home",
+   "symbol": "fan.desk",
+   "fallbackSymbol": "wind",
+   "engine": "motor",
+   "variant": "fan",
+   "params": {
+    "speed": 0.5,
+    "humHz": 100
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "mask"
+   ],
+   "description": "Quạt điện chạy số vừa.",
+   "hiddenParams": null
+  },
+  {
+   "id": "ceiling_fan",
+   "name": "Quạt trần",
+   "category": "home",
+   "symbol": "fan.ceiling",
+   "fallbackSymbol": "wind",
+   "engine": "motor",
+   "variant": "ceiling_fan",
+   "params": {
+    "speed": 0.4,
+    "humHz": 50
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep"
+   ],
+   "description": "Cánh quạt trần quay chậm, vù vù đều.",
+   "hiddenParams": null
+  },
+  {
+   "id": "ac",
+   "name": "Máy lạnh",
+   "category": "home",
+   "symbol": "air.conditioner.horizontal",
+   "fallbackSymbol": "snowflake",
+   "engine": "motor",
+   "variant": "ac",
+   "params": {
+    "speed": 0.5,
+    "humHz": 50
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "mask"
+   ],
+   "description": "Máy lạnh chạy êm, gió thổi đều.",
+   "hiddenParams": null
+  },
+  {
+   "id": "fridge",
+   "name": "Tủ lạnh",
+   "category": "home",
+   "symbol": "refrigerator",
+   "fallbackSymbol": "snowflake",
+   "engine": "motor",
+   "variant": "fridge",
+   "params": {
+    "speed": 0.3,
+    "humHz": 50
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus"
+   ],
+   "description": "Tiếng ù nhỏ của tủ lạnh trong bếp.",
+   "hiddenParams": null
+  },
+  {
+   "id": "vacuum",
+   "name": "Máy hút bụi",
+   "category": "home",
+   "symbol": "fan",
+   "fallbackSymbol": "wind",
+   "engine": "motor",
+   "variant": "vacuum",
+   "params": {
+    "speed": 0.7,
+    "humHz": 180
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "baby",
+    "mask"
+   ],
+   "description": "Máy hút bụi chạy đều, nhiều bé thích.",
+   "hiddenParams": null
+  },
+  {
+   "id": "hair_dryer",
+   "name": "Máy sấy tóc",
+   "category": "home",
+   "symbol": "wind.circle",
+   "fallbackSymbol": "wind",
+   "engine": "motor",
+   "variant": "hair_dryer",
+   "params": {
+    "speed": 0.7,
+    "humHz": 220
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "baby"
+   ],
+   "description": "Máy sấy tóc thổi đều, giúp bé dễ ngủ.",
+   "hiddenParams": null
+  },
+  {
+   "id": "washer",
+   "name": "Máy giặt",
+   "category": "home",
+   "symbol": "washer",
+   "fallbackSymbol": "circle.dashed",
+   "engine": "motor",
+   "variant": "washer",
+   "params": {
+    "speed": 0.5,
+    "humHz": 60
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "baby"
+   ],
+   "description": "Lồng giặt quay, nước sóng sánh đều.",
+   "hiddenParams": null
+  },
+  {
+   "id": "clock",
+   "name": "Đồng hồ tích tắc",
+   "category": "home",
+   "symbol": "clock",
+   "fallbackSymbol": "clock",
+   "engine": "ticks",
+   "variant": "clock",
+   "params": {
+    "bpm": 60
+   },
+   "defaultVolume": 0.3,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus",
+    "meditate"
+   ],
+   "description": "Đồng hồ treo tường tích tắc.",
+   "hiddenParams": null
+  },
+  {
+   "id": "typing",
+   "name": "Gõ phím",
+   "category": "home",
+   "symbol": "keyboard",
+   "fallbackSymbol": "keyboard",
+   "engine": "typing",
+   "variant": "keyboard",
+   "params": {
+    "pace": 0.5
+   },
+   "defaultVolume": 0.35,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus"
+   ],
+   "description": "Tiếng gõ bàn phím khi làm việc.",
+   "hiddenParams": null
+  },
+  {
+   "id": "airplane",
+   "name": "Khoang máy bay",
+   "category": "travel",
+   "symbol": "airplane",
+   "fallbackSymbol": "airplane",
+   "engine": "motor",
+   "variant": "airplane",
+   "params": {
+    "speed": 0.6,
+    "humHz": 120
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "mask"
+   ],
+   "description": "Tiếng ù đều trong khoang máy bay.",
+   "hiddenParams": null
+  },
+  {
+   "id": "car_ride",
+   "name": "Xe chạy đêm",
+   "category": "travel",
+   "symbol": "car",
+   "fallbackSymbol": "car",
+   "engine": "motor",
+   "variant": "car",
+   "params": {
+    "speed": 0.5,
+    "humHz": 40
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep"
+   ],
+   "description": "Ngồi trong xe chạy đường dài ban đêm.",
+   "hiddenParams": null
+  },
+  {
+   "id": "spaceship",
+   "name": "Phi thuyền",
+   "category": "travel",
+   "symbol": "sparkles",
+   "fallbackSymbol": "sparkles",
+   "engine": "motor",
+   "variant": "spaceship",
+   "params": {
+    "speed": 0.5,
+    "humHz": 55
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus",
+    "sleep"
+   ],
+   "description": "Tiếng máy trầm của con tàu giữa không gian.",
+   "hiddenParams": null
+  },
+  {
+   "id": "train",
+   "name": "Tàu đêm",
+   "category": "travel",
+   "symbol": "tram",
+   "fallbackSymbol": "tram",
+   "engine": "train",
+   "variant": "night_train",
+   "params": {
+    "speed": 0.5
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep"
+   ],
+   "description": "Toa tàu lắc nhẹ, bánh xe gõ ray đều.",
+   "hiddenParams": null
+  },
+  {
+   "id": "city_distant",
+   "name": "Phố xa",
+   "category": "travel",
+   "symbol": "building.2",
+   "fallbackSymbol": "building.2",
+   "engine": "city",
+   "variant": "distant",
+   "params": {
+    "traffic": 0.4
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus"
+   ],
+   "description": "Tiếng phố xá vọng lại qua cửa sổ.",
+   "hiddenParams": null
+  },
+  {
+   "id": "highway",
+   "name": "Đường cao tốc xa",
+   "category": "travel",
+   "symbol": "road.lanes",
+   "fallbackSymbol": "car",
+   "engine": "city",
+   "variant": "highway",
+   "params": {
+    "traffic": 0.8
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "mask"
+   ],
+   "description": "Xe chạy vù vù liên tục ở xa.",
+   "hiddenParams": null
+  },
+  {
+   "id": "cafe",
+   "name": "Quán cà phê",
+   "category": "travel",
+   "symbol": "cup.and.saucer",
+   "fallbackSymbol": "cup.and.saucer",
+   "engine": "babble",
+   "variant": "cafe",
+   "params": {
+    "people": 12
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus"
+   ],
+   "description": "Tiếng người nói lao xao, ly tách va nhẹ (mô phỏng).",
+   "hiddenParams": null
+  },
+  {
+   "id": "library",
+   "name": "Thư viện",
+   "category": "travel",
+   "symbol": "books.vertical",
+   "fallbackSymbol": "book",
+   "engine": "babble",
+   "variant": "library",
+   "params": {
+    "people": 4
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "focus"
+   ],
+   "description": "Thì thầm rất nhỏ trong phòng đọc (mô phỏng).",
+   "hiddenParams": null
+  },
+  {
+   "id": "crowd",
+   "name": "Đám đông xa",
+   "category": "travel",
+   "symbol": "person.3",
+   "fallbackSymbol": "person.3",
+   "engine": "babble",
+   "variant": "crowd",
+   "params": {
+    "people": 30
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "mask",
+    "focus"
+   ],
+   "description": "Nhiều người nói chuyện ở xa, không nghe rõ chữ (mô phỏng).",
+   "hiddenParams": null
+  },
+  {
+   "id": "singing_bowl",
+   "name": "Chuông xoay",
+   "category": "meditation",
+   "symbol": "circle.circle",
+   "fallbackSymbol": "circle",
+   "engine": "bell",
+   "variant": "singing_bowl",
+   "params": {
+    "rootHz": 220,
+    "interval": 18
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate",
+    "relax"
+   ],
+   "description": "Bát hát ngân dài, gõ thưa.",
+   "hiddenParams": null
+  },
+  {
+   "id": "temple_bell",
+   "name": "Chuông chùa",
+   "category": "meditation",
+   "symbol": "bell",
+   "fallbackSymbol": "bell",
+   "engine": "bell",
+   "variant": "temple",
+   "params": {
+    "rootHz": 82,
+    "interval": 40
+   },
+   "defaultVolume": 0.45,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Tiếng chuông chùa trầm, ngân rất lâu.",
+   "hiddenParams": null
+  },
+  {
+   "id": "gong",
+   "name": "Cồng",
+   "category": "meditation",
+   "symbol": "circle.fill",
+   "fallbackSymbol": "circle",
+   "engine": "bell",
+   "variant": "gong",
+   "params": {
+    "rootHz": 70,
+    "interval": 45
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Cồng lớn, âm dày và lan rộng.",
+   "hiddenParams": null
+  },
+  {
+   "id": "wind_chimes",
+   "name": "Chuông gió",
+   "category": "meditation",
+   "symbol": "bell.and.waves.left.and.right",
+   "fallbackSymbol": "bell",
+   "engine": "chimes",
+   "variant": "metal",
+   "params": {
+    "wind": 0.4,
+    "rootHz": 520
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "relax",
+    "meditate"
+   ],
+   "description": "Chuông gió kim loại leng keng theo gió.",
+   "hiddenParams": null
+  },
+  {
+   "id": "bamboo_chimes",
+   "name": "Chuông tre",
+   "category": "meditation",
+   "symbol": "music.note",
+   "fallbackSymbol": "music.note",
+   "engine": "chimes",
+   "variant": "bamboo",
+   "params": {
+    "wind": 0.4,
+    "rootHz": 330
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "relax"
+   ],
+   "description": "Ống tre gõ vào nhau lốc cốc.",
+   "hiddenParams": null
+  },
+  {
+   "id": "om_drone",
+   "name": "Âm Om",
+   "category": "meditation",
+   "symbol": "infinity",
+   "fallbackSymbol": "infinity",
+   "engine": "drone",
+   "variant": "om",
+   "params": {
+    "rootHz": 136.1,
+    "movement": 0.3
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Âm nền ngân liên tục quanh 136 Hz.",
+   "hiddenParams": null
+  },
+  {
+   "id": "warm_pad",
+   "name": "Nền ấm",
+   "category": "meditation",
+   "symbol": "sun.haze",
+   "fallbackSymbol": "sun.max",
+   "engine": "drone",
+   "variant": "warm",
+   "params": {
+    "rootHz": 110,
+    "movement": 0.4
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "relax",
+    "sleep"
+   ],
+   "description": "Hợp âm êm, chuyển động rất chậm.",
+   "hiddenParams": null
+  },
+  {
+   "id": "space_pad",
+   "name": "Không gian",
+   "category": "meditation",
+   "symbol": "sparkles",
+   "fallbackSymbol": "sparkles",
+   "engine": "drone",
+   "variant": "space",
+   "params": {
+    "rootHz": 98,
+    "movement": 0.6
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate",
+    "sleep"
+   ],
+   "description": "Âm nền rộng và vang như giữa vũ trụ.",
+   "hiddenParams": null
+  },
+  {
+   "id": "deep_drone",
+   "name": "Trầm vũ trụ",
+   "category": "meditation",
+   "symbol": "circle.hexagongrid",
+   "fallbackSymbol": "circle",
+   "engine": "drone",
+   "variant": "deep",
+   "params": {
+    "rootHz": 55,
+    "movement": 0.2
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "sleep",
+    "meditate"
+   ],
+   "description": "Một nốt trầm sâu kéo dài.",
+   "hiddenParams": null
+  },
+  {
+   "id": "tanpura",
+   "name": "Tanpura",
+   "category": "meditation",
+   "symbol": "guitars",
+   "fallbackSymbol": "music.note",
+   "engine": "pluck",
+   "variant": "tanpura",
+   "params": {
+    "rootHz": 130.8,
+    "tempo": 0.5
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Bốn dây đàn gảy lần lượt, ngân liên tục.",
+   "hiddenParams": null
+  },
+  {
+   "id": "kalimba",
+   "name": "Kalimba ngẫu hứng",
+   "category": "meditation",
+   "symbol": "music.note.list",
+   "fallbackSymbol": "music.note",
+   "engine": "pluck",
+   "variant": "kalimba",
+   "params": {
+    "rootHz": 261.6,
+    "tempo": 0.35
+   },
+   "defaultVolume": 0.4,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "relax",
+    "focus"
+   ],
+   "description": "Những nốt kalimba ngẫu hứng trong thang ngũ cung.",
+   "hiddenParams": null
+  },
+  {
+   "id": "pure_tone",
+   "name": "Âm đơn tần",
+   "category": "frequency",
+   "symbol": "tuningfork",
+   "fallbackSymbol": "waveform.path.ecg",
+   "engine": "tone",
+   "variant": "pure",
+   "params": {
+    "carrierHz": 432
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Một tần số duy nhất, chỉnh chính xác từng Hz.",
+   "hiddenParams": [
+    "beatHz"
+   ]
+  },
+  {
+   "id": "binaural_delta",
+   "name": "Binaural Delta 2 Hz",
+   "category": "frequency",
+   "symbol": "headphones",
+   "fallbackSymbol": "headphones",
+   "engine": "tone",
+   "variant": "binaural",
+   "params": {
+    "carrierHz": 200,
+    "beatHz": 2
+   },
+   "defaultVolume": 0.2,
+   "gainDb": 0,
+   "needsHeadphones": true,
+   "isTonal": true,
+   "tags": [
+    "sleep"
+   ],
+   "description": "Hai tai nghe hai tần số lệch nhau 2 Hz. Cần tai nghe.",
+   "hiddenParams": null
+  },
+  {
+   "id": "binaural_theta",
+   "name": "Binaural Theta 6 Hz",
+   "category": "frequency",
+   "symbol": "headphones",
+   "fallbackSymbol": "headphones",
+   "engine": "tone",
+   "variant": "binaural",
+   "params": {
+    "carrierHz": 200,
+    "beatHz": 6
+   },
+   "defaultVolume": 0.2,
+   "gainDb": 0,
+   "needsHeadphones": true,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Hai tai nghe hai tần số lệch nhau 6 Hz. Cần tai nghe.",
+   "hiddenParams": null
+  },
+  {
+   "id": "binaural_alpha",
+   "name": "Binaural Alpha 10 Hz",
+   "category": "frequency",
+   "symbol": "headphones",
+   "fallbackSymbol": "headphones",
+   "engine": "tone",
+   "variant": "binaural",
+   "params": {
+    "carrierHz": 200,
+    "beatHz": 10
+   },
+   "defaultVolume": 0.2,
+   "gainDb": 0,
+   "needsHeadphones": true,
+   "isTonal": true,
+   "tags": [
+    "relax"
+   ],
+   "description": "Hai tai nghe hai tần số lệch nhau 10 Hz. Cần tai nghe.",
+   "hiddenParams": null
+  },
+  {
+   "id": "binaural_beta",
+   "name": "Binaural Beta 18 Hz",
+   "category": "frequency",
+   "symbol": "headphones",
+   "fallbackSymbol": "headphones",
+   "engine": "tone",
+   "variant": "binaural",
+   "params": {
+    "carrierHz": 200,
+    "beatHz": 18
+   },
+   "defaultVolume": 0.2,
+   "gainDb": 0,
+   "needsHeadphones": true,
+   "isTonal": true,
+   "tags": [
+    "focus"
+   ],
+   "description": "Hai tai nghe hai tần số lệch nhau 18 Hz. Cần tai nghe.",
+   "hiddenParams": null
+  },
+  {
+   "id": "binaural_gamma",
+   "name": "Binaural Gamma 40 Hz",
+   "category": "frequency",
+   "symbol": "headphones",
+   "fallbackSymbol": "headphones",
+   "engine": "tone",
+   "variant": "binaural",
+   "params": {
+    "carrierHz": 200,
+    "beatHz": 40
+   },
+   "defaultVolume": 0.2,
+   "gainDb": 0,
+   "needsHeadphones": true,
+   "isTonal": true,
+   "tags": [
+    "focus"
+   ],
+   "description": "Hai tai nghe hai tần số lệch nhau 40 Hz. Cần tai nghe.",
+   "hiddenParams": null
+  },
+  {
+   "id": "isochronic_alpha",
+   "name": "Isochronic Alpha 10 Hz",
+   "category": "frequency",
+   "symbol": "metronome",
+   "fallbackSymbol": "metronome",
+   "engine": "tone",
+   "variant": "isochronic",
+   "params": {
+    "carrierHz": 220,
+    "beatHz": 10
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "relax"
+   ],
+   "description": "Âm bật tắt đều 10 lần mỗi giây; không cần tai nghe.",
+   "hiddenParams": null
+  },
+  {
+   "id": "solfeggio_174",
+   "name": "Solfeggio 174 Hz",
+   "category": "frequency",
+   "symbol": "music.quarternote.3",
+   "fallbackSymbol": "music.note",
+   "engine": "tone",
+   "variant": "pure",
+   "params": {
+    "carrierHz": 174
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Âm đơn tần 174 Hz trong bộ tần số Solfeggio.",
+   "hiddenParams": [
+    "beatHz"
+   ]
+  },
+  {
+   "id": "solfeggio_285",
+   "name": "Solfeggio 285 Hz",
+   "category": "frequency",
+   "symbol": "music.quarternote.3",
+   "fallbackSymbol": "music.note",
+   "engine": "tone",
+   "variant": "pure",
+   "params": {
+    "carrierHz": 285
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Âm đơn tần 285 Hz trong bộ tần số Solfeggio.",
+   "hiddenParams": [
+    "beatHz"
+   ]
+  },
+  {
+   "id": "solfeggio_396",
+   "name": "Solfeggio 396 Hz",
+   "category": "frequency",
+   "symbol": "music.quarternote.3",
+   "fallbackSymbol": "music.note",
+   "engine": "tone",
+   "variant": "pure",
+   "params": {
+    "carrierHz": 396
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Âm đơn tần 396 Hz trong bộ tần số Solfeggio.",
+   "hiddenParams": [
+    "beatHz"
+   ]
+  },
+  {
+   "id": "solfeggio_417",
+   "name": "Solfeggio 417 Hz",
+   "category": "frequency",
+   "symbol": "music.quarternote.3",
+   "fallbackSymbol": "music.note",
+   "engine": "tone",
+   "variant": "pure",
+   "params": {
+    "carrierHz": 417
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Âm đơn tần 417 Hz trong bộ tần số Solfeggio.",
+   "hiddenParams": [
+    "beatHz"
+   ]
+  },
+  {
+   "id": "solfeggio_528",
+   "name": "Solfeggio 528 Hz",
+   "category": "frequency",
+   "symbol": "music.quarternote.3",
+   "fallbackSymbol": "music.note",
+   "engine": "tone",
+   "variant": "pure",
+   "params": {
+    "carrierHz": 528
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Âm đơn tần 528 Hz trong bộ tần số Solfeggio.",
+   "hiddenParams": [
+    "beatHz"
+   ]
+  },
+  {
+   "id": "solfeggio_639",
+   "name": "Solfeggio 639 Hz",
+   "category": "frequency",
+   "symbol": "music.quarternote.3",
+   "fallbackSymbol": "music.note",
+   "engine": "tone",
+   "variant": "pure",
+   "params": {
+    "carrierHz": 639
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Âm đơn tần 639 Hz trong bộ tần số Solfeggio.",
+   "hiddenParams": [
+    "beatHz"
+   ]
+  },
+  {
+   "id": "solfeggio_741",
+   "name": "Solfeggio 741 Hz",
+   "category": "frequency",
+   "symbol": "music.quarternote.3",
+   "fallbackSymbol": "music.note",
+   "engine": "tone",
+   "variant": "pure",
+   "params": {
+    "carrierHz": 741
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Âm đơn tần 741 Hz trong bộ tần số Solfeggio.",
+   "hiddenParams": [
+    "beatHz"
+   ]
+  },
+  {
+   "id": "solfeggio_852",
+   "name": "Solfeggio 852 Hz",
+   "category": "frequency",
+   "symbol": "music.quarternote.3",
+   "fallbackSymbol": "music.note",
+   "engine": "tone",
+   "variant": "pure",
+   "params": {
+    "carrierHz": 852
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Âm đơn tần 852 Hz trong bộ tần số Solfeggio.",
+   "hiddenParams": [
+    "beatHz"
+   ]
+  },
+  {
+   "id": "solfeggio_963",
+   "name": "Solfeggio 963 Hz",
+   "category": "frequency",
+   "symbol": "music.quarternote.3",
+   "fallbackSymbol": "music.note",
+   "engine": "tone",
+   "variant": "pure",
+   "params": {
+    "carrierHz": 963
+   },
+   "defaultVolume": 0.15,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "meditate"
+   ],
+   "description": "Âm đơn tần 963 Hz trong bộ tần số Solfeggio.",
+   "hiddenParams": [
+    "beatHz"
+   ]
+  },
+  {
+   "id": "shush",
+   "name": "Suỵt ru bé",
+   "category": "baby",
+   "symbol": "mouth",
+   "fallbackSymbol": "speaker.wave.1",
+   "engine": "shush",
+   "variant": "baby",
+   "params": {
+    "rate": 0.7
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "baby",
+    "sleep"
+   ],
+   "description": "Tiếng suỵt suỵt đều như người ru.",
+   "hiddenParams": null
+  },
+  {
+   "id": "heartbeat",
+   "name": "Nhịp tim",
+   "category": "baby",
+   "symbol": "heart",
+   "fallbackSymbol": "heart",
+   "engine": "heartbeat",
+   "variant": "calm",
+   "params": {
+    "bpm": 60
+   },
+   "defaultVolume": 0.5,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "baby",
+    "meditate"
+   ],
+   "description": "Nhịp tim chậm và đều.",
+   "hiddenParams": null
+  },
+  {
+   "id": "womb",
+   "name": "Trong bụng mẹ",
+   "category": "baby",
+   "symbol": "heart.circle",
+   "fallbackSymbol": "heart",
+   "engine": "heartbeat",
+   "variant": "womb",
+   "params": {
+    "bpm": 72
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "baby",
+    "sleep"
+   ],
+   "description": "Nhịp tim và tiếng ù trầm như trong bụng mẹ.",
+   "hiddenParams": null
+  },
+  {
+   "id": "music_box",
+   "name": "Hộp nhạc",
+   "category": "baby",
+   "symbol": "gift",
+   "fallbackSymbol": "gift",
+   "engine": "pluck",
+   "variant": "music_box",
+   "params": {
+    "rootHz": 523.3,
+    "tempo": 0.3
+   },
+   "defaultVolume": 0.35,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": true,
+   "tags": [
+    "baby",
+    "sleep"
+   ],
+   "description": "Hộp nhạc chơi giai điệu ngũ cung ngẫu hứng, chậm rãi.",
+   "hiddenParams": null
+  }
+ ]
+}
