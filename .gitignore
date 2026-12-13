@@ -5,3 +5,4 @@ DerivedData/
 *.xcodeproj/
 xcuserdata/
 *.xcuserstate
+App/Info.plist
