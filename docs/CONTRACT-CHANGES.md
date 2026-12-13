@@ -20,3 +20,5 @@ Agent ghi một dòng cho mỗi đề xuất; không tự sửa file hợp đồ
 | 13/12/2026 | soạn đặc tả (04c) | API bắt buộc | Ngữ nghĩa `PartialBank.beatHz` = hai sine f ± beat/2 | Chuông xoay đập đúng | Nhận, 04-DSP đã sửa |
 | 13/12/2026 | soạn đặc tả (04c) | API bắt buộc | `KarplusStrong.pluckAdditive`, `PrecisionSineOsc` | | Không nhận; ToneEngine tự viết dao động pha Double |
 | 13/12/2026 | lead | 03, 04-DSP, 05 | Thống nhất seed của lớp: `fnv1a64(soundID) &+ UInt64(chỉ số lớp) &* 0x9E3779B97F4A7C15` | Các tài liệu nháp ghi khác nhau | Đã sửa |
+| 14/12/2026 | lead | CLAUDE.md, mọi file test NoizeKit | Đổi XCTest sang Swift Testing; thêm `tools/swift-test.sh` | Máy chỉ có Command Line Tools, không có XCTest; Swift Testing chạy được và vẫn tương thích Xcode sau này | Đã sửa (Đợt 0) |
+| 14/12/2026 | lead | 07 (cách làm song song) | Mỗi subagent làm trong git worktree riêng `../Noize-worktrees/<agent>` (nhánh `wave<N>/<agent>`), lead merge ở cổng | `swift test` biên dịch cả gói; làm chung một thư mục thì code dở của agent này làm vỡ build của agent khác | Đã áp dụng từ Đợt 1 |

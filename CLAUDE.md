@@ -42,16 +42,19 @@ Noize là app iOS gốc phát tiếng ồn màu và âm thiên nhiên **tạo b�
 ```bash
 brew install xcodegen                                   # một lần
 xcodegen generate                                       # chỉ lead
-swift test --package-path Packages/NoizeKit --scratch-path .build/<agent> --filter <Target>Tests
-swift test --package-path Packages/NoizeKit -c release --scratch-path .build/<agent>-release --filter Benchmark
+tools/swift-test.sh <agent> --filter <Target>Tests             # = swift test --scratch-path .build/<agent> + cờ plugin Swift Testing
+tools/swift-test.sh <agent>-release -c release --filter Benchmark
+swift build --package-path Packages/NoizeKit --scratch-path .build/<agent>   # chỉ biên dịch
 xcrun simctl list devices available
 xcodebuild -project Noize.xcodeproj -scheme Noize \
   -destination 'platform=iOS Simulator,name=iPhone 15 Pro' \
   -derivedDataPath build/<agent> build
-NOIZE_AUDITIONS=1 swift test --package-path Packages/NoizeKit --filter testExportAuditions   # xuất file nghe thử
+NOIZE_AUDITIONS=1 tools/swift-test.sh <agent> --filter testExportAuditions   # xuất file nghe thử
 ```
 
 Tên máy ảo có thể khác tùy bản Xcode; chọn tên có trong `xcrun simctl list devices available`.
+
+Luôn chạy test qua `tools/swift-test.sh` thay vì gọi thẳng `swift test`: trên Command Line Tools, macro của Swift Testing đôi khi không nạp được ở lần build tăng dần, script thêm cờ nạp plugin. Các lệnh `xcodebuild`, `xcrun simctl` cần Xcode đầy đủ; nếu `xcodebuild -version` báo lỗi mà có `/Applications/Xcode.app` thì thêm `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` trước lệnh.
 
 ## Quy ước code
 
@@ -61,7 +64,7 @@ Tên máy ảo có thể khác tùy bản Xcode; chọn tên có trong `xcrun si
 - Một kiểu chính mỗi file, tên file trùng tên kiểu.
 - Kiểu public trong NoizeKit có chú thích tài liệu một hai câu.
 - Không để cảnh báo biên dịch mới.
-- Test XCTest; tên test mô tả hành vi, ví dụ `testPinkNoiseSlopeIsMinus3dBPerOctave`.
+- Test trong NoizeKit viết bằng **Swift Testing** (`import Testing`, `@Suite struct`, `@Test func testXxx()`, `#expect`, `try #require`), KHÔNG dùng XCTest: máy chưa có Xcode nên chỉ có Swift Testing. Tên test mô tả hành vi, ví dụ `testPinkNoiseSlopeIsMinus3dBPerOctave`. Benchmark đo bằng `ContinuousClock`, đặt trong `@Suite(.serialized)`, tên có chữ `Benchmark`. UI test (XCUITest) vẫn là XCTest vì chạy trong Xcode.
 
 ## Định nghĩa xong của Bản 1
 

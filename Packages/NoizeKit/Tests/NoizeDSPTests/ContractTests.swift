@@ -1,10 +1,10 @@
 // Test hợp đồng của lead. Agent khác không sửa file này.
-import XCTest
+import Testing
 @testable import NoizeDSP
 
-final class ContractTests: XCTestCase {
+@Suite struct ContractTests {
     /// Mọi engine tạo được qua factory, kể cả với variant rỗng, và render ra số hữu hạn.
-    func testFactoryMakesEveryEngineAndRendersFiniteSamples() {
+    @Test func testFactoryMakesEveryEngineAndRendersFiniteSamples() {
         let frames = 512
         let left = UnsafeMutablePointer<Float>.allocate(capacity: frames)
         let right = UnsafeMutablePointer<Float>.allocate(capacity: frames)
@@ -15,27 +15,29 @@ final class ContractTests: XCTestCase {
         for kind in EngineKind.allCases {
             let config = GeneratorConfig(sampleRate: 48_000, seed: 42, variant: "", params: [:])
             let generator = GeneratorFactory.make(kind, config: config)
+            var allFinite = true
             for _ in 0..<8 {
                 generator.render(left: left, right: right, frameCount: frames)
-                for i in 0..<frames {
-                    XCTAssertTrue(left[i].isFinite && right[i].isFinite, "\(kind) tạo mẫu không hữu hạn")
+                for i in 0..<frames where !(left[i].isFinite && right[i].isFinite) {
+                    allFinite = false
                 }
             }
+            #expect(allFinite, "\(kind) tạo mẫu không hữu hạn")
         }
     }
 
     /// Fade tổng đi từ 1 về 0, giảm dần, và báo đã về 0.
-    func testSharedEngineStateFadesToZero() {
+    @Test func testSharedEngineStateFadesToZero() {
         let state = SharedEngineState(sampleRate: 48_000)
         state.setMasterGain(1)
         state.scheduleFade(from: 1, to: 0, startSample: 0, lengthSamples: 480)
         let start = state.beginBlock(rawSampleTime: 0, frameCount: 512)   // luồng render nạp lịch fade đầu khối
-        XCTAssertEqual(start, 0, accuracy: 0.5)
-        XCTAssertEqual(state.gain(atSample: 0), 1, accuracy: 0.01)
+        #expect(abs(start - 0) <= 0.5)
+        #expect(abs(state.gain(atSample: 0) - 1) <= 0.01)
         let middle = state.gain(atSample: 240)
-        XCTAssertGreaterThan(middle, 0)
-        XCTAssertLessThan(middle, 1)
-        XCTAssertEqual(state.gain(atSample: 480), 0, accuracy: 0.001)
-        XCTAssertTrue(state.consumeReachedZero())
+        #expect(middle > 0)
+        #expect(middle < 1)
+        #expect(abs(state.gain(atSample: 480) - 0) <= 0.001)
+        #expect(state.consumeReachedZero())
     }
 }
