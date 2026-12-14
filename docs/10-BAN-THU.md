@@ -60,7 +60,7 @@ Cùng một loại xuất hiện nhiều lần: các loại dB cộng dồn, lo�
 | thunder_distant | events thunder-1…6 (+ nền storm-thunder nhỏ) | interval → eventsPerMinute; intensity → eventGainDb, lowpassHz |
 | stream, waterfall | river-babbling, river-flowing, waterfall | flow → bedPosition, gainDb |
 | ocean_waves, distant_surf | ocean-gentle, ocean-waves (cycles) | size → bedPosition, gainDb; period → cycleSeconds; distant_surf thêm lowpass, wet |
-| cave_drips | cave-natural, cave-echo (có thể cắt thành oneshot) | rate → eventsPerMinute; space → wet, bedPosition |
+| cave_drips | events cave-drips (đợt 6: 381 giọt cắt rời từ 9 hang); nền cave-air-sandstone, cave-air-stream, cave-air-chamber | rate → eventsPerMinute; space → bedPosition, space (HallReverb), eventGainDb |
 | wind_soft, wind_forest, wind_strong, wind_mountain | wind-trees, wind-howling | strength → bedPosition, gainDb; gustiness → motionDb |
 | campfire, fireplace | fire-forest, fire-crackling | crackle → overlayDb (tiếng nổ thuật toán), tilt |
 | crickets, night_insects | crickets-close, crickets-night | density → gainDb, bedPosition; pitchHz → rate (hẹp) |
