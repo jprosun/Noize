@@ -101,7 +101,9 @@
       "gainDb": 7.6,
       "trim": [0, 81.9],
       "segmentSeconds": [3, 8],
-      "exclude": [[41.75, 43.25]]
+      "exclude": [
+        [41.75, 43.25]
+      ]
     },
     "rain-heavy": {
       "file": "rain-heavy.mp3",
@@ -120,7 +122,9 @@
       "kind": "texture",
       "gainDb": 0.6,
       "segmentSeconds": [5, 12],
-      "exclude": [[8.25, 10.25]]
+      "exclude": [
+        [8.25, 10.25]
+      ]
     },
     "river-flowing": {
       "file": "river-flowing.mp3",
@@ -133,7 +137,9 @@
       "kind": "texture",
       "gainDb": 2.7,
       "segmentSeconds": [5, 12],
-      "exclude": [[88.75, 95.25]]
+      "exclude": [
+        [88.75, 95.25]
+      ]
     },
     "storm-thunder": {
       "file": "storm-thunder.mp3",
@@ -141,7 +147,13 @@
       "gainDb": 9.1,
       "trim": [0, 179.7],
       "segmentSeconds": [5, 12],
-      "exclude": [[14.75, 36.25], [63.25, 69.25], [88.25, 110.25], [129.25, 132.25], [154.25, 162.75]]
+      "exclude": [
+        [14.75, 36.25],
+        [63.25, 69.25],
+        [88.25, 110.25],
+        [129.25, 132.25],
+        [154.25, 162.75]
+      ]
     },
     "tanpura": {
       "file": "tanpura.mp3",
@@ -192,7 +204,10 @@
       "kind": "texture",
       "gainDb": 1.9,
       "segmentSeconds": [5, 12],
-      "exclude": [[6.25, 8.25], [28.25, 30.25]]
+      "exclude": [
+        [6.25, 8.25],
+        [28.25, 30.25]
+      ]
     },
     "wind-howling": {
       "file": "wind-howling.mp3",
@@ -208,7 +223,10 @@
       "gainDb": 3.7,
       "segmentSeconds": [4, 8],
       "crossfadeSeconds": 1,
-      "exclude": [[20.25, 22.25], [71.75, 77.75]]
+      "exclude": [
+        [20.25, 22.25],
+        [71.75, 77.75]
+      ]
     },
     "travel-airplane-calm": {
       "file": "travel-airplane-calm.mp3",
@@ -401,6 +419,16 @@
       "kind": "oneshot",
       "gainDb": -1.1,
       "trim": [0.1, 19.05]
+    },
+    "water-brook-gurgle": {
+      "file": "water-brook-gurgle.mp3",
+      "kind": "texture",
+      "gainDb": 12.0,
+      "trim": [1.2, 71.7],
+      "segmentSeconds": [4, 9],
+      "exclude": [
+        [49.5, 57.5]
+      ]
     }
   },
   "sounds": {
@@ -640,14 +668,7 @@
         }
       ],
       "events": {
-        "recs": [
-          "thunder-1",
-          "thunder-2",
-          "thunder-3",
-          "thunder-4",
-          "thunder-5",
-          "thunder-6"
-        ],
+        "recs": ["thunder-1", "thunder-2", "thunder-3", "thunder-4", "thunder-5", "thunder-6"],
         "pan": [-0.6, 0.6],
         "regularity": 0.0
       },
@@ -691,15 +712,15 @@
     "stream": {
       "beds": [
         {
-          "rec": "river-flowing",
+          "rec": "water-brook-gurgle",
           "at": 0.0
         },
         {
           "rec": "river-babbling",
-          "at": 0.55
+          "at": 0.6
         },
         {
-          "rec": "waterfall",
+          "rec": "river-flowing",
           "at": 1.0
         }
       ],
@@ -708,16 +729,24 @@
           "control": "bedPosition",
           "map": {
             "param": "flow",
-            "input": [0, 1],
-            "output": [0.0, 0.75]
+            "input": [0.45, 1],
+            "output": [0.0, 1.0]
           }
         },
         {
           "control": "gainDb",
           "map": {
             "param": "flow",
-            "input": [0, 1],
-            "output": [-3.0, 3.0]
+            "input": [0, 0.5],
+            "output": [1.8, 5.4]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "flow",
+            "input": [0.5, 1],
+            "output": [0.0, -1.8]
           }
         },
         {
@@ -725,7 +754,16 @@
           "map": {
             "param": "flow",
             "input": [0, 1],
-            "output": [-0.2, 0.2]
+            "output": [-0.65, -0.35]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "flow",
+            "input": [0, 1],
+            "output": [3800, 6500],
+            "curve": "log"
           }
         }
       ]
@@ -737,6 +775,10 @@
           "at": 0.0
         },
         {
+          "rec": "water-brook-gurgle",
+          "at": 0.5
+        },
+        {
           "rec": "waterfall",
           "at": 1.0
         }
@@ -747,7 +789,7 @@
           "map": {
             "param": "flow",
             "input": [0, 1],
-            "output": [0.0, 1.0]
+            "output": [0.0, 0.9]
           }
         },
         {
@@ -755,7 +797,7 @@
           "map": {
             "param": "flow",
             "input": [0, 1],
-            "output": [-5.4, 0.6]
+            "output": [-4.6, 1.4]
           }
         },
         {
@@ -763,7 +805,16 @@
           "map": {
             "param": "flow",
             "input": [0, 1],
-            "output": [-0.2, 0.2]
+            "output": [-0.2, -0.5]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "flow",
+            "input": [0, 1],
+            "output": [12000, 8000],
+            "curve": "log"
           }
         }
       ]
@@ -811,6 +862,14 @@
             "input": [4, 20],
             "output": [1.12, 0.8]
           }
+        },
+        {
+          "control": "tilt",
+          "value": -0.35
+        },
+        {
+          "control": "lowpassHz",
+          "value": 8500.0
         }
       ]
     },
@@ -884,10 +943,7 @@
     "cave_drips": {
       "beds": [],
       "events": {
-        "recs": [
-          "cave-echo",
-          "cave-natural"
-        ],
+        "recs": ["cave-echo", "cave-natural"],
         "pan": [-0.7, 0.7],
         "regularity": 0.0
       },
@@ -917,7 +973,7 @@
           "map": {
             "param": "space",
             "input": [0, 1],
-            "output": [14000, 5000],
+            "output": [10000, 4500],
             "curve": "log"
           }
         }
@@ -1372,10 +1428,7 @@
     "singing_bowl": {
       "beds": [],
       "events": {
-        "recs": [
-          "bowl-1",
-          "bowl-2"
-        ],
+        "recs": ["bowl-1", "bowl-2"],
         "pan": [-0.4, 0.4],
         "regularity": 0.4
       },

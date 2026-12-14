@@ -2,10 +2,11 @@ import Foundation
 import simd
 
 /// Đài phun nước (`water`/`fountain`), do `WaterEngine` giao lại. Nước từ vòi rơi xuống bể thành dòng giọt dày đặc:
-/// mỗi giọt chạm mặt nước là một tiếng tóe ngắn (va chạm qua cộng hưởng rộng) và khoảng một phần ba kéo theo một bọt
-/// khí van den Doel (bán kính theo luật lũy thừa 0,3–3 mm, tức 1–11 kHz, cao độ trượt lên). Thỉnh thoảng một cục nước
-/// lớn rơi "lõm" (bọt 2–5 mm). Nền là màn tóe xa (ồn hồng lọc, biến động nhanh kiểu 1/f), tia nước xì nhẹ, phản xạ
-/// sớm của quảng trường. Lưu lượng gió đổi chậm (1/f) nên không bao giờ tuần hoàn.
+/// mỗi giọt chạm mặt nước là một tiếng tóe ngắn (va chạm qua cộng hưởng rộng, 0,6–6 kHz) và hơn một nửa kéo theo một bọt
+/// khí van den Doel (bán kính theo luật lũy thừa 0,6–4 mm, tức 0,8–5,5 kHz, cao độ trượt lên): bọt là phần nghe ra
+/// "nước". Thỉnh thoảng một cục nước lớn rơi "lõm" (bọt 2–5 mm). Nền là màn tóe xa (ồn hồng lọc tối, biến động nhanh
+/// kiểu 1/f), tia nước xì rất nhẹ, phản xạ sớm của quảng trường. Lưu lượng gió đổi chậm (1/f) nên không bao giờ tuần hoàn.
+/// Đợt 5: nền, tia và tóe cao đã hạ (chúng là tiếng "xì xào" trên 4 kHz át bọt), bọt to và dày hơn.
 /// `flow`: tần suất giọt, cỡ giọt, mức nền; `brightness` (ẩn): độ sáng nền và tóe.
 final class FountainEngine: AlgoDelegate {
     private struct State {
@@ -47,12 +48,12 @@ final class FountainEngine: AlgoDelegate {
             jetDrift = FlickerDrift(seed: Rng.derive(seed, 7), tickRate: tick, shortestPeriodS: 0.4, octaves: 3)
             splash = AlgoKit.Clock(seed: Rng.derive(seed, 8), sampleRate: sampleRate, rate: Double(FountainEngine.splashRate(f)))
             plop = AlgoKit.Clock(seed: Rng.derive(seed, 9), sampleRate: sampleRate, rate: Double(FountainEngine.plopRate(f)))
-            jetBP.setBandpass(4200, q: 0.6, sampleRate: sampleRate)
+            jetBP.setBandpass(2600, q: 0.7, sampleRate: sampleRate)
             bedHP.setCutoff(280, sampleRate: sampleRate)
         }
     }
 
-    private static let kGain: Float = 2.19
+    private static let kGain: Float = 2.35
     private let sampleRate: Double
     private let seed: UInt64
     private let targets: UnsafeMutablePointer<Float>
@@ -75,7 +76,7 @@ final class FountainEngine: AlgoDelegate {
         impacts = ImpactBank(capacity: 32, sampleRate: config.sampleRate, seed: Rng.derive(config.seed, 10))
         bubbles = BubbleBank(capacity: 48, sampleRate: config.sampleRate)
         reflections = EarlyReflections(sampleRate: config.sampleRate, seed: Rng.derive(config.seed, 11),
-                                       sizeMs: 30, dampingHz: 5000, mix: 0.3)
+                                       sizeMs: 30, dampingHz: 4000, mix: 0.3)
         st = State(seed: config.seed, sampleRate: config.sampleRate, flow: targets[0], brightness: targets[1])
     }
 
@@ -106,9 +107,9 @@ final class FountainEngine: AlgoDelegate {
     }
 
     /// Giọt chạm mặt nước mỗi giây.
-    private static func splashRate(_ flow: Float) -> Float { 200 + 900 * flow }
+    private static func splashRate(_ flow: Float) -> Float { 150 + 600 * flow }
     /// Cục nước lớn mỗi giây.
-    private static func plopRate(_ flow: Float) -> Float { 0.6 + 2.4 * flow }
+    private static func plopRate(_ flow: Float) -> Float { 0.8 + 3 * flow }
 
     func render(left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frameCount: Int) {
         var s = st
@@ -128,17 +129,17 @@ final class FountainEngine: AlgoDelegate {
         s.brightNow = s.bright.next(targets[1])
         let f = s.flowNow
         let gust = s.gust.next()
-        let lp = 3000 * powf(4.7, s.brightNow)
+        let lp = 1800 * powf(3.2, s.brightNow)
         if abs(lp - s.lpHz) > 0.002 * lp {
             s.lpHz = lp
             s.bedLP.setLowpass(lp, q: 0.707, sampleRate: sampleRate)
         }
-        let bedLevel = 0.5 * (0.45 + 0.55 * f) * AlgoKit.db(1.5 * gust)
+        let bedLevel = 0.3 * (0.45 + 0.55 * f) * AlgoKit.db(1.5 * gust)
         let on = debugLayers & 1 != 0 ? Float(1) : 0
         s.gainL.aim(on * bedLevel * AlgoKit.db(4.5 * s.texL.next()))
         s.gainR.aim(on * bedLevel * AlgoKit.db(4.5 * s.texR.next()))
         let jetOn = debugLayers & 8 != 0 ? Float(1) : 0
-        s.jetGain.aim(jetOn * 0.43 * (0.05 + 0.08 * f) * AlgoKit.db(2 * s.jetDrift.next()))
+        s.jetGain.aim(jetOn * 0.2 * (0.05 + 0.08 * f) * AlgoKit.db(2 * s.jetDrift.next()))
         s.splash.setRate(Double(FountainEngine.splashRate(f) * (1 + 0.22 * gust)))
         s.plop.setRate(Double(FountainEngine.plopRate(f)))
         for _ in 0..<s.splash.take(AlgoKit.control) { splash(&s) }
@@ -176,8 +177,8 @@ final class FountainEngine: AlgoDelegate {
         let size = powf(s.rng.uniform(), 2.2)
         let pan = s.rng.range(-0.85, 0.85)
         let bright = 0.75 + 0.35 * s.brightNow
-        let hz = min(11_000, max(1500, (1800 + 7000 * (1 - size)) * s.rng.range(0.7, 1.2) * bright))
-        let amp = 2.0 * (0.05 + 0.3 * size) * s.rng.range(0.6, 1)
+        let hz = min(6000, max(600, (900 + 3800 * (1 - size)) * s.rng.range(0.7, 1.2) * bright))
+        let amp = 1.4 * (0.05 + 0.3 * size) * s.rng.range(0.6, 1)
         let q = s.rng.range(0.7, 2.0)
         let decay = 0.8 + 3 * size
         if debugLayers & 2 != 0 {
@@ -186,8 +187,8 @@ final class FountainEngine: AlgoDelegate {
         let u = s.rng.uniform()
         if s.rng.chance(0.35 + 0.25 * f) {
             // Bọt kéo theo: nhiều bọt nhỏ, ít bọt lớn; biên độ tỉ lệ bán kính.
-            let radius = BubbleBank.powerLawRadius(minMM: 0.3, maxMM: 3.0, exponent: 2.7, u: u)
-            let a = 0.12 * radius * s.rng.range(0.55, 1)
+            let radius = BubbleBank.powerLawRadius(minMM: 0.6, maxMM: 4.0, exponent: 2.6, u: u)
+            let a = 0.08 * radius * s.rng.range(0.55, 1)
             let rise = s.rng.range(0.05, 0.35)
             let p = min(max(pan + s.rng.range(-0.05, 0.05), -1), 1)
             if debugLayers & 4 != 0 {

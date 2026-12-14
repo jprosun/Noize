@@ -7,6 +7,7 @@ import simd
 /// "tộp" (tóe nhỏ), chậu nước "tõm" (bọt trầm + cộng hưởng lòng chậu). Thêm giọt lạc ngẫu nhiên, ống máng xa róc rách
 /// (dòng bọt nhỏ đã lọc), mưa phùn còn sót rất nhỏ, giọt xa li ti. `space`: phòng vang LifeRoom + phản xạ sớm.
 /// `rate`: tổng số giọt mỗi giây (80% từ tám chỗ, 20% giọt lạc).
+/// Đợt 5: mưa phùn tối và nhỏ hơn, tiếng tóe cao của nền xi măng và máng tôn hạ xuống dưới 4,5 kHz, bọt vũng nước to hơn.
 final class AfterRainEngine: AlgoDelegate {
     private enum Surface: Int { case puddle, leaf, metal, ground, pot }
 
@@ -49,13 +50,13 @@ final class AfterRainEngine: AlgoDelegate {
             gutter = AlgoKit.Clock(seed: Rng.derive(seed, 4), sampleRate: sampleRate, rate: 16)
             drizzle = AlgoKit.Pink2(seed: Rng.derive(seed, 5))
             drift = FlickerDrift(seed: Rng.derive(seed, 6), tickRate: tick, shortestPeriodS: 2, octaves: 4)
-            drizzleLP.setLowpass(4000, q: 0.707, sampleRate: sampleRate)
+            drizzleLP.setLowpass(2500, q: 0.707, sampleRate: sampleRate)
             gainRamp.snap(AfterRainEngine.rateTrim(r))
         }
     }
 
     private static let sourceCount = 8
-    private static let kGain: Float = 17.8
+    private static let kGain: Float = 16.6
     private let sampleRate: Double
     private let fs: Double
     private let seed: UInt64
@@ -137,7 +138,7 @@ final class AfterRainEngine: AlgoDelegate {
             src.pan = rng.range(-0.8, 0.8)
             src.loud = rng.range(0.55, 1)
             src.radius = rng.range(1.4, 3.0)
-            src.pitch = src.surface == .metal ? rng.range(2300, 3600) : rng.range(1200, 2600)
+            src.pitch = src.surface == .metal ? rng.range(1800, 3000) : rng.range(1200, 2600)
             src.period = period
             src.countdown = Double(rng.uniform()) * period
             sources[i] = src
@@ -164,7 +165,7 @@ final class AfterRainEngine: AlgoDelegate {
         room.set(decayS: 0.35 + 1.9 * sp, damping: 0.45, mix: 0.06 + 0.42 * sp)
         reflections.setMix(0.12 + 0.3 * sp)
         s.gainRamp.aim(AfterRainEngine.rateTrim(s.rateNow))
-        s.drizzleGain.aim((debugLayers & 1 != 0 ? 0.011 : 0) * AlgoKit.db(3 * s.drift.next()))
+        s.drizzleGain.aim((debugLayers & 1 != 0 ? 0.008 : 0) * AlgoKit.db(3 * s.drift.next()))
         let n = AlgoKit.control
         // Tám chỗ nhỏ giọt: gần đều (±15%); rate đổi quá 2 lần thì hẹn lại theo chu kỳ mới.
         let period = Double(AfterRainEngine.sourceCount) / (0.8 * Double(s.rateNow)) * fs
@@ -194,7 +195,7 @@ final class AfterRainEngine: AlgoDelegate {
             src.pan = s.rng.range(-0.9, 0.9)
             src.loud = s.rng.range(0.3, 0.8)
             src.radius = s.rng.range(1.2, 3.2)
-            src.pitch = src.surface == .metal ? s.rng.range(2300, 3800) : s.rng.range(1200, 2800)
+            src.pitch = src.surface == .metal ? s.rng.range(1800, 3200) : s.rng.range(1200, 2800)
             muted = debugLayers & 4 == 0
             drop(&s, src)
         }
@@ -221,10 +222,10 @@ final class AfterRainEngine: AlgoDelegate {
                             decayMs: s.rng.range(3, 6), click: 0, pan: pan)
             if s.rng.chance(0.8) {
                 let r = src.radius * s.rng.range(0.94, 1.06)
-                bubbles.trigger(radiusMM: r, amplitude: 0.35 * a, pan: pan, rise: s.rng.range(0.25, 0.6), attackMs: 0.5)
+                bubbles.trigger(radiusMM: r, amplitude: 0.42 * a, pan: pan, rise: s.rng.range(0.25, 0.6), attackMs: 0.5)
             }
             if s.rng.chance(0.25) {
-                bubbles.trigger(radiusMM: src.radius * s.rng.range(0.45, 0.7), amplitude: 0.1 * a, pan: pan,
+                bubbles.trigger(radiusMM: src.radius * s.rng.range(0.6, 0.8), amplitude: 0.1 * a, pan: pan,
                                 rise: s.rng.range(0.1, 0.4), attackMs: 0.3)
             }
         case .leaf:
@@ -237,16 +238,16 @@ final class AfterRainEngine: AlgoDelegate {
             let f0 = src.pitch * s.rng.range(0.99, 1.01)
             impacts.trigger(frequencyHz: f0, q: s.rng.range(90, 140), amplitude: 0.05 * a, attackMs: 0.05,
                             decayMs: 1, click: 1, pan: pan)
-            impacts.trigger(frequencyHz: f0 * 2.31, q: s.rng.range(80, 120), amplitude: 0.025 * a, attackMs: 0.05,
+            impacts.trigger(frequencyHz: f0 * 2.31, q: s.rng.range(80, 120), amplitude: 0.012 * a, attackMs: 0.05,
                             decayMs: 1, click: 1, pan: pan)
             impacts.trigger(frequencyHz: f0 * 0.53, q: 40, amplitude: 0.03 * a, attackMs: 0.05,
                             decayMs: 1, click: 1, pan: pan)
-            impacts.trigger(frequencyHz: s.rng.range(3000, 6000), q: 1, amplitude: 0.04 * a, attackMs: 0.05,
+            impacts.trigger(frequencyHz: s.rng.range(2500, 4500), q: 1, amplitude: 0.025 * a, attackMs: 0.05,
                             decayMs: 1.5, click: 0, pan: pan)
         case .ground:
             impacts.trigger(frequencyHz: s.rng.range(600, 1200), q: 0.8, amplitude: 0.14 * a, attackMs: 0.2,
                             decayMs: 2.5, click: 0, pan: pan)
-            impacts.trigger(frequencyHz: s.rng.range(3500, 6000), q: 1, amplitude: 0.09 * a, attackMs: 0.05,
+            impacts.trigger(frequencyHz: s.rng.range(2000, 3800), q: 1, amplitude: 0.06 * a, attackMs: 0.05,
                             decayMs: s.rng.range(1.5, 4), click: 0, pan: pan)
         case .pot:
             let r = src.radius * 1.5 * s.rng.range(0.95, 1.05)

@@ -53,7 +53,7 @@ private func evaluate(_ sound: RecordedSoundSpec, params: [String: Double]) -> [
     @Test func testManifestDecodesAndCoversAllBundledRecordings() throws {
         let manifest = try loadManifest()
         #expect(manifest.schemaVersion == 1)
-        #expect(manifest.recordings.count >= 30)   // 30 from wave 4, more from wave 5
+        #expect(manifest.recordings.count >= 30)   // wave 5 adds recordings; the set equality below keeps disk and manifest in step
         #expect(!manifest.sounds.isEmpty)
         for (id, spec) in manifest.recordings {
             #expect(spec.file == "\(id).mp3", "\(id): file name must be the recID")

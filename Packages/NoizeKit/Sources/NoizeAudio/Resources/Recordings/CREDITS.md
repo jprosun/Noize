@@ -53,6 +53,15 @@ fire-crackling; các bản còn lại theo CREDITS.md của kho nguồn. CC0 kh�
 | travel-crowd-market.mp3 | Cayenne Market Ambience from the Entrance - Wednesday Morning, French Guiana — https://freesound.org/people/felix.blume/sounds/868858/ | felix.blume |
 | travel-crowd-murmur.mp3 | geroezemoes.wav — https://freesound.org/people/gecop/sounds/640254/ | gecop |
 
+### Thêm ở đợt 5
+
+Tải bản preview HQ (`cdn.freesound.org/previews/…-hq.mp3`) trực tiếp từ Freesound ngày 14/12/2026, không cắt, không mã hóa lại.
+Giấy phép CC0 1.0 đã đối chiếu trên trang Freesound của từng âm.
+
+| File | Bản gốc | Người thu |
+| --- | --- | --- |
+| water-brook-gurgle.mp3 | natural brook gurgling — https://freesound.org/people/Garuda1982/sounds/639128/ (mono, mic shotgun đặt sát suối) | Garuda1982 |
+
 ## Dùng cho âm nào
 
 Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-recordings.sh` tạo; cách dùng từng bản thu nằm ở mục `sounds` của `recordings.json` (xem `docs/progress/noize-sound-recorded.md`).
@@ -103,7 +112,8 @@ Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-rec
 | travel-library-whisper.mp3 | texture | library (nền) |
 | travel-crowd-market.mp3 | texture | crowd (nền) |
 | travel-crowd-murmur.mp3 | texture | crowd (nền) |
-| waterfall.mp3 | texture | stream (nền), waterfall (nền) |
+| water-brook-gurgle.mp3 | texture | stream (nền chính), waterfall (nền, lớp chi tiết) |
+| waterfall.mp3 | texture | waterfall (nền) |
 | wind-howling.mp3 | texture | wind_soft (nền), wind_forest (nền), wind_strong (nền), wind_mountain (nền) |
 | wind-trees.mp3 | texture | wind_soft (nền), wind_forest (nền), wind_strong (nền), wind_mountain (nền) |
 
