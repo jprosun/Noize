@@ -19,13 +19,31 @@ struct SceneCard: View {
     var summary: String?
     var action: () -> Void
 
+    var body: some View {
+        // Giới hạn cỡ chữ ở ngoài `SceneCardFace` để `@ScaledMetric` bên trong đo theo cỡ chữ đã giới hạn.
+        SceneCardFace(scene: scene, size: size, isActive: isActive, summary: summary, action: action)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+}
+
+/// Mặt thẻ: kích thước nhân theo Dynamic Type (cùng hệ số cho cả rộng và cao) nên chữ không đè lên biểu tượng.
+private struct SceneCardFace: View {
+    let scene: ScenePreset
+    let size: SceneCardSize
+    let isActive: Bool
+    let summary: String?
+    let action: () -> Void
+
+    @ScaledMetric(relativeTo: .subheadline) private var scale: CGFloat = 1
+
     private var startColor: Color { Color(hex: scene.gradient.first ?? "#4F55DE") }
     private var endColor: Color { Color(hex: scene.gradient.last ?? "#8C5CF2") }
 
+    /// Huy hiệu hẹn giờ (docs/02 mục 4.13): "60 phút" với ngủ, "Pomodoro" với tập trung, "Thiền 15 phút" với thiền.
     private var timerBadge: String? {
         guard let timer = scene.timer else { return nil }
         switch timer.kind {
-        case .sleep: return timer.minutes.map { NoizeFormat.minutesText($0) } ?? "Ngủ"
+        case .sleep: return timer.minutes.map { "\($0) phút" } ?? "Ngủ"
         case .pomodoro: return "Pomodoro"
         case .meditation: return timer.minutes.map { "Thiền \($0) phút" } ?? "Thiền"
         case .breathing: return "Thở"
@@ -38,29 +56,25 @@ struct SceneCard: View {
             NoizeHaptics.tap()
             action()
         } label: {
-            ZStack(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Spacer(minLength: 0)
-                    if size == .regular, let summary {
-                        Text(summary)
-                            .noizeFont(.caption).foregroundStyle(Color.white.opacity(0.8)).lineLimit(2)
-                    }
-                    Text(scene.name)
-                        .noizeFont(size == .compact ? .callout : .headline)
-                        .foregroundStyle(Color.white).lineLimit(2)
+            VStack(alignment: .leading, spacing: 4) {
+                SymbolImage(name: scene.symbol, fallback: scene.fallbackSymbol)
+                    .font(.system(size: 22)).foregroundStyle(Color.white)
+                Spacer(minLength: 6)
+                if size == .regular, let summary {
+                    Text(summary)
+                        .noizeFont(.caption).foregroundStyle(Color.white.opacity(0.8)).lineLimit(2)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(scene.name)
+                    .noizeFont(size == .compact ? .callout : .headline)
+                    .foregroundStyle(Color.white).lineLimit(2)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(size.padding)
-            .frame(width: size.dimensions.width, height: size.dimensions.height)
+            .frame(width: size.dimensions.width * scale)
+            .frame(minHeight: size.dimensions.height * scale)
             .background(
                 shape.fill(LinearGradient(colors: [startColor, endColor],
                                           startPoint: UnitPoint(x: 0.1, y: 0), endPoint: UnitPoint(x: 0.9, y: 1))))
-            .overlay(alignment: .topLeading) {
-                SymbolImage(name: scene.symbol, fallback: scene.fallbackSymbol)
-                    .font(.system(size: 22)).foregroundStyle(Color.white)
-                    .padding(size.padding)
-            }
             .overlay(alignment: .topTrailing) {
                 if size == .regular, let badge = timerBadge {
                     Text(badge)
@@ -82,7 +96,6 @@ struct SceneCard: View {
         }
         .buttonStyle(NoizePressStyle())
         .noizeAnimation(NoizeMotion.standard, value: isActive)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)

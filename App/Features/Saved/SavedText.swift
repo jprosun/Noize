@@ -13,19 +13,6 @@ enum SavedText {
         return result
     }
 
-    /// Tên nhóm: Ngủ, Tập trung, Thư giãn, Thiền, Che ồn, Ru bé, Tần số.
-    static func groupTitle(_ purpose: Purpose) -> String {
-        switch purpose {
-        case .sleep: return "Ngủ"
-        case .focus: return "Tập trung"
-        case .relax: return "Thư giãn"
-        case .meditate: return "Thiền"
-        case .mask: return "Che ồn"
-        case .baby: return "Ru bé"
-        case .frequency: return "Tần số"
-        }
-    }
-
     /// 24 biểu tượng của bộ chọn ở SaveMixSheet, theo thứ tự trong docs/02 mục 6.7.
     static let symbols: [String] = [
         "moon.zzz", "moon.stars", "bed.double", "sparkles", "leaf", "drop",

@@ -147,7 +147,7 @@ struct OnboardingView: View {
     private func finish() {
         let scene = candidateScenes.first { $0.id == selectedSceneID }
         if model.isPlaying { model.pause() }       // vào tab Nghe ở trạng thái Dừng (AC-F17-1)
-        model.completeOnboarding(purposes: PurposeInfoLocal.normalized(purposes), startScene: scene)
+        model.completeOnboarding(purposes: Purpose.frequencyLast(purposes), startScene: scene)
     }
 }
 

@@ -192,16 +192,16 @@ struct SettingsView: View {
                 if let index = settings.purposes.firstIndex(of: purpose) {
                     settings.purposes.remove(at: index)
                 } else {
-                    settings.purposes = PurposeInfoLocal.normalized(settings.purposes + [purpose])
+                    settings.purposes = Purpose.frequencyLast(settings.purposes + [purpose])
                 }
             }
         } label: {
             HStack(spacing: NoizeSpacing.sm) {
-                SymbolImage(name: PurposeInfoLocal.symbol(purpose), fallback: PurposeInfoLocal.fallbackSymbol(purpose))
+                SymbolImage(name: purpose.symbol, fallback: purpose.fallbackSymbol)
                     .font(.system(size: 16))
                     .foregroundStyle(isSelected ? NoizeColor.accent : NoizeColor.textSecondary)
                     .frame(width: 28)
-                Text(PurposeInfoLocal.displayName(purpose))
+                Text(purpose.displayName)
                     .noizeFont(.body)
                     .foregroundStyle(NoizeColor.textPrimary)
                 Spacer(minLength: NoizeSpacing.xs)
@@ -216,7 +216,7 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(PurposeInfoLocal.displayName(purpose))
+        .accessibilityLabel(purpose.displayName)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 

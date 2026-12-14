@@ -8,7 +8,7 @@ Tab Nghe, Màn hình ngủ, tab Đã lưu theo `docs/02` mục 6.1, 6.6, 6.7, g�
 - `ListenView` (lời chào theo giờ, `PlayButton`, tên mix + dòng phụ, hàng "ĐANG PHÁT", "BỘ NHANH", hàng điều khiển). Bố cục `ViewThatFits` theo chiều dọc: cỡ thường → cỡ gọn → `ScrollView` (máy thấp). Đủ chỗ thì không cuộn (iPhone 15 Pro dùng cỡ gọn, vẫn không cuộn).
 - `ListenHeaderView`, `ListenMixInfoView`, `ListenLayerRow` (LayerChip + chip "+" sang tab Âm thanh), `ListenSceneRow` (12 bộ, bộ của mục đích đã chọn lên trước), `ListenControlRow` (hẹn giờ · âm lượng tổng · Màn hình ngủ; từ Dynamic Type `accessibility1` xếp hai dòng), `ListenRoundButton`.
 - `QuickSleepTimerSheet`: chip phút 15/30/45/60/90/120/"8 giờ" (mặc định `settings.lastSleepMinutes ?? 45`), phân đoạn nhỏ dần (mặc định theo `settings.lastSleepFadeSeconds`/`defaultFadeOutSeconds`, kéo về nấc gần nhất), "Bắt đầu hẹn giờ" (đang dừng thì `play()`), mix trống tắt nút kèm dòng giải thích; có phiên ngủ: "Còn mm:ss", "Thêm 15 phút", "Hủy hẹn giờ" (hỏi xác nhận, R-SES-6); đang có phiên khác thì hỏi "Kết thúc phiên “…” đang chạy?" (R-SES-1).
-- `ListenText` (lời chào, quy tắc sắp 12 bộ, chuỗi dòng phụ, hậu tố "(đã chỉnh)"), `ListenTabInset`, `ListenSheetHeader`, `ListenPrimaryButton`, `ListenFlowLayout` (chip tự xuống dòng, `Layout` iOS 16).
+- `ListenText` (lời chào, quy tắc sắp 12 bộ, chuỗi dòng phụ, hậu tố "(đã chỉnh)"), `ListenSheetHeader`, `ListenPrimaryButton`, `ListenFlowLayout` (chip tự xuống dòng, `Layout` iOS 16).
 - `LayerSheetLocal`: bảng chỉnh lớp tối giản (âm lượng, tắt tiếng, bỏ lớp) làm chỗ đứng cho `LayerSheet` của noize-ui-library.
 - `ListenDebugHooks` (`#if DEBUG`): tham số khởi động để dựng trạng thái chụp ảnh (xem "Chụp ảnh").
 
@@ -52,10 +52,7 @@ xcrun simctl launch <udid> com.yourname.noize -noizeSkipOnboarding -noizeTheme l
 AC nghiệp vụ liên quan: AC-F01-3, AC-F07-1, AC-F07-3 (Hoàn tác do ToastHost), AC-F08-1 (phần giao diện), AC-F08-2, AC-F13-1/-2 (code; chưa đo trên máy thật), AC-F09-4 (hỏi `confirm.replaceSession` khi đang có phiên khác).
 
 ## Vấn đề cho lead (không thuộc thư mục của tôi)
-1. **`FloatingTabBar` không đổi mục đang chọn.** Chạm "Phiên"/"Đã lưu": nội dung đổi đúng nhưng vòng sáng vẫn ở "Nghe". Lỗi có cả khi bỏ `@SceneStorage` trong view của tôi (đã thử). Nghi `tabSelection` là `Binding` bắt bản sao cũ của `RootView`: nên truyền giá trị `tab` và closure `onSelect` thay vì `Binding`.
-2. **`safeAreaInset` ở `RootView` không truyền xuống nội dung từng tab** (iOS 27.2 máy ảo): nội dung bị thanh tab che. Tôi tự bù bằng `ListenTabInset` (đo vùng an toàn dưới có sẵn rồi chỉ bù phần thiếu, nên vẫn đúng nếu iOS 16 có truyền). Agent tab khác (Âm thanh, Tần số, Phiên) cần làm tương tự; `ListenTabInset.bottomPadding(measuredSafeBottom:showsMiniPlayer:)` dùng lại được.
-3. `SceneCard` cỡ thường: huy hiệu hẹn giờ ngủ hiện "1 giờ" (`minutesText(60)`) trong khi 02 mục 4.13 ghi "60 phút"; cỡ gọn ở Dynamic Type `accessibility1` (bị kẹp `xxLarge`) chữ tên 2 dòng đè lên biểu tượng.
-4. Tab bar ở `accessibility1`: nhãn "Âm thanh" bị cắt thành "Âm t…".
+Các lỗi ở Shell/DesignSystem tôi nêu lúc đầu đã được sửa ở lượt sau, xem mục "Sửa khung app". Còn lại: tab bar ở `accessibility1` đã giới hạn `xxLarge`.
 
 ## Việc dở
 - Thay `LayerSheetLocal(layerID:)` bằng `LayerSheet` của noize-ui-library khi merge (một chỗ: `ListenView`, có `TODO(contract)`); sau đó xóa `LayerSheetLocal.swift`.
@@ -68,3 +65,15 @@ AC nghiệp vụ liên quan: AC-F01-3, AC-F07-1, AC-F07-3 (Hoàn tác do ToastHo
 2. 02 mục 6.1 (12 bộ nhanh) lệch 01 R-F07-3 (8 bộ); đang làm theo 02.
 3. `moveSaved` dùng chỉ số trong mảng: khi nạp từ FileStore phải sắp mảng theo `sortIndex`.
 4. `clearMix()` nên đặt lại `mix.title = "Mix của bạn"` (hiện tab Nghe vẫn hiện tên bộ cũ với mix trống).
+
+## Sửa khung app (lượt 2, lead cho phép sửa `App/Shell/` và `App/DesignSystem/`)
+Build xanh, không cảnh báo (`xcodebuild ... generic/platform=iOS Simulator`). Chụp lại trên `Noize-listen-small` (SE) và `Noize-listen-61` (15 Pro), ảnh `fix-*.jpg` trong `docs/progress/screens/noize-ui-listen/`.
+
+1. **Thanh tab không đổi mục chọn.** `RootView.tabSelection` bắt bản sao cũ của `RootView` nên thanh tab đọc giá trị cũ. Nay dựng `Binding` từ `$tabRaw`. Kiểm: chạm Phiên, Đã lưu thì vòng sáng chạy theo (`fix-se-sessions-tabbar-highlight`, `fix-61-sessions-tabbar-highlight`).
+2. **Nội dung bị thanh tab che.** `safeAreaInset` đặt ngoài `TabView` không truyền xuống view của tab; đặt `safeAreaInset` trong từng tab thì lộ nền đen ở đáy (đã thử cả hai). Cách chọn: thanh tab và mini player thành `overlay` của `TabView`; `RootView` đặt `\.tabContentInset` cho từng tab (`App/Shell/TabBarMetrics.swift`: thanh 66 + khe 4/12 + 12, cộng mini player 58 + 12 nếu hiện, về 0 khi bàn phím mở). Nội dung cuộn của tab gọi `.noizeTabBottomInset()` ở cuối (ScrollView) hoặc đọc `@Environment(\.tabContentInset)` (List). Đã bỏ `ListenTabInset.swift`; áp cho Nghe, Đã lưu và `SessionsView` (một dòng thay `.padding(.bottom, md)`). **Tab Âm thanh, Tần số (noize-ui-library) phải làm tương tự**; tab Âm thanh chỉ cộng thêm chiều cao khay trộn. Kiểm: `fix-se-listen-scrolled-end`, `fix-se-saved-end-badges`, `fix-61-saved-end-miniplayer`.
+3. **`SceneCard`.** Huy hiệu ngủ ghi "60 phút" (không "1 giờ"); kích thước thẻ nhân theo Dynamic Type bằng `@ScaledMetric` (đặt trong `SceneCardFace` bên trong `.dynamicTypeSize(...xxLarge)`) và biểu tượng nằm trong `VStack` cùng chữ nên không đè nhau (`fix-61-listen-ax1`). Thanh tab cũng bị giới hạn `xxLarge` và co chữ 0,8 để "Âm thanh" không bị cắt.
+4. **`App/DesignSystem/PurposeUI.swift`**: `extension Purpose { displayName, shortName, symbol, fallbackSymbol, static frequencyLast(_:) }` theo 02 mục 6.8. Đã bỏ `PurposeInfoLocal.swift` (Settings, Onboarding gọi `purpose.displayName`...) và `SavedText.groupTitle` (nay `purpose.shortName`). Settings còn mở và hiện đúng 7 mục đích (`fix-61-settings-purposes`).
+
+**Bẫy cần biết (đã mất thời gian):** đọc `UIApplication.shared...windows[].safeAreaInsets` ngay trong `body` của `RootView` làm `RootView` ngừng dựng lại khi `model` đổi (Lần đầu mở không biến mất sau `completeOnboarding`). `TabBarMetrics` vì thế nhận `homeInset` từ `GeometryReader` ở `RootView`. `FloatingTabBar` có thêm tham số `bottomGap` (mặc định 4).
+
+Kiểm nhanh: tab Phiên (4 thẻ, mini player, không bị thanh tab che) và Cài đặt (mở từ bánh răng, nhóm "Mục đích của bạn" hiện tên và biểu tượng từ `PurposeUI`) vẫn đúng. Chưa kiểm lại các màn khác của ui-sessions (sheet thiết lập, màn chạy phiên, Lần đầu mở đủ 3 bước).

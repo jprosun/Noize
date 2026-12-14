@@ -25,24 +25,17 @@ struct ListenView: View {
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            let bottomPadding = ListenTabInset.bottomPadding(measuredSafeBottom: proxy.safeAreaInsets.bottom,
-                                                             showsMiniPlayer: false)
-            ZStack {
-                AppBackground().ignoresSafeArea()
-                // Cỡ thường → cỡ gọn → cuộn; mỗi bậc đều chừa chỗ cho thanh tab nổi ở đáy.
-                ViewThatFits(in: .vertical) {
-                    content(compact: false).padding(.bottom, bottomPadding)
-                    content(compact: true).padding(.bottom, bottomPadding)
-                    ScrollView(showsIndicators: false) {
-                        content(compact: true).padding(.bottom, bottomPadding)
-                    }
-                }
+        ZStack {
+            AppBackground().ignoresSafeArea()
+            // Cỡ thường → cỡ gọn → cuộn; mỗi bậc đều chừa chỗ cho thanh tab nổi (`\.tabContentInset` do RootView đặt).
+            ViewThatFits(in: .vertical) {
+                content(compact: false).noizeTabBottomInset()
+                content(compact: true).noizeTabBottomInset()
+                ScrollView(showsIndicators: false) { content(compact: true).noizeTabBottomInset() }
             }
-            .frame(width: proxy.size.width, height: proxy.size.height)
         }
         #if DEBUG
-        .onAppear { ListenDebugHooks.runOnce(on: model) }
+        .task { ListenDebugHooks.runOnce(on: model) }   // không đổi model ngay trong lúc dựng view, kẻo giao diện không cập nhật
         #endif
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
