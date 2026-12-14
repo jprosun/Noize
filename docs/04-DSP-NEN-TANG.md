@@ -339,7 +339,7 @@ lp = v2;  bp = v1;  hp = v0 − k·v1 − v2
 - Phần lẻ bằng bộ lọc allpass bậc 1 (không làm tắt âm cao như nội suy tuyến tính): `η = (1 − Δ) / (1 + Δ)`; `ap = η · x + xTrước − η · apTrước`.
 - Vòng mỗi mẫu: `x = delay.read(M)` (nguyên); `ap = allpass(x)`; `y = g · 0,5 · (ap + apTrước)`; ghi `y` vào đường trễ; trả `y`.
 - `g = min(0,99995, 10^(−3 / (decayS · f)) / cos(π · f / Fs))`: bù phần giảm của bộ lọc trung bình ở tần số gốc.
-- `pluck`: tạo tràng nhiễu `rng.bipolar()` dài `M + 2` mẫu, lọc qua `OnePole` thấp qua cắt ở `500 + brightness · (0,45·Fs − 500)` Hz, chuẩn hóa đỉnh về `amplitude`, rồi CỘNG vào đường trễ (gảy lại khi dây còn rung nghe tự nhiên).
+- `pluck`: tạo tràng nhiễu `rng.bipolar()` dài `M + 2` mẫu, lọc qua `OnePole` thấp qua cắt ở `500 + brightness · (0,45·Fs − 500)` Hz, chuẩn hóa đỉnh về `amplitude`, rồi khởi tạo lại (ghi đè) đường trễ; cần gảy chồng khi dây còn rung thì dùng hai bộ `KarplusStrong` cho một dây (xem mục quyết định bên dưới).
 - `maxDelaySamples ≥ Fs / tầnSốThấpNhất + 4`.
 
 ### Không gian
