@@ -27,7 +27,7 @@ Chốt ngày 13/12/2026. Mọi agent làm theo file này. Muốn đổi một qu
 | ID | Tính năng | Bản |
 |---|---|---|
 | F01 | Phát, dừng, âm lượng tổng, to dần khi bắt đầu | 1 |
-| F02 | Thư viện 89 âm trong 10 nhóm, tìm kiếm, nghe thử | 1 |
+| F02 | Thư viện 87 âm trong 10 nhóm, tìm kiếm, nghe thử | 1 |
 | F03 | Trộn tối đa 8 lớp | 1 |
 | F04 | Chỉnh riêng từng lớp: cắt trầm, cắt chói, pan, độ "sống", tham số riêng của âm | 1 |
 | F05 | Tần số tổng: chế độ Đơn giản (màu âm, cắt chói) và Nâng cao (10 dải, cắt trầm, cắt chói) | 1 |

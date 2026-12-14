@@ -5,9 +5,9 @@ import Testing
 @Suite struct CatalogTests {
     @Test func testBundledCatalogAndScenesLoad() throws {
         let (catalog, scenes) = try CatalogLoader.loadBundled()
-        #expect(catalog.sounds.count == 89)
+        #expect(catalog.sounds.count == 87)
         #expect(catalog.categories.count == 10)
-        #expect(scenes.count == 37)
+        #expect(scenes.count == 36)
         #expect(Set(catalog.sounds.map(\.id)).count == catalog.sounds.count, "id âm bị trùng")
 
         for sound in catalog.sounds {

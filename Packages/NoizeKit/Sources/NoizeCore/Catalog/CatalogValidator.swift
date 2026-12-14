@@ -2,8 +2,8 @@ import Foundation
 
 /// Kiểm tra catalog và bộ âm theo docs/05 (CV-1…CV-18, CV-20). CV-5 và CV-19 cần NoizeDSP và UIKit nên nằm ở nơi khác.
 public enum CatalogValidator {
-    public static let expectedSoundCount = 89
-    public static let expectedSceneCount = 37
+    public static let expectedSoundCount = 87
+    public static let expectedSceneCount = 36
 
     static let tonalEngines: Set<String> = ["bell", "chimes", "drone", "pluck", "tone"]
     static let allowedTags: Set<String> = ["sleep", "focus", "relax", "meditate", "mask", "baby"]

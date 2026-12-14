@@ -41,7 +41,7 @@ import Testing
         }
         // Bộ âm có thể trỏ tới âm đã bỏ, nên chỉ cần có lỗi CV-13.
         let errors = CatalogValidator.validate(catalog, scenes: scenes)
-        #expect(errors.contains { $0.hasPrefix("CV-13") && $0.contains("88") })
+        #expect(errors.contains { $0.hasPrefix("CV-13") && $0.contains("86") })
     }
 
     @Test func testCV6_DuplicateAndReservedIDs() throws {

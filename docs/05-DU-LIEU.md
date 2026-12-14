@@ -80,7 +80,7 @@ Cột "Ai ghi": **lead** = tài nguyên tĩnh do lead soạn; **qa** = `scripts/
 | `schemaVersion` | Int | 1 | Phiên bản định dạng catalog |
 | `categories` | [SoundCategory] | 10 nhóm, theo thứ tự hiển thị | |
 | `engines` | [String: EngineSpec] | 26 engine | |
-| `sounds` | [SoundDefinition] | 89 âm, theo thứ tự hiển thị | |
+| `sounds` | [SoundDefinition] | 87 âm, theo thứ tự hiển thị | |
 
 ### LayerState
 
@@ -739,7 +739,7 @@ noize-core viết `CatalogValidator.validate(_ catalog: Catalog, scenes: [SceneP
 | CV-10 | `name` 1–30 ký tự; `description` 1–120 ký tự; `tags` thuộc tập cho phép | Core |
 | CV-11 | `needsHeadphones` đúng khi và chỉ khi engine `tone` biến thể `binaural`; `isTonal` đúng khi và chỉ khi engine thuộc `bell`, `chimes`, `drone`, `pluck`, `tone` | Core |
 | CV-12 | `hiddenParams` (nếu có) là con của `exposedOrder` của engine | Core |
-| CV-13 | Đúng 89 âm và 37 bộ âm (sửa con số khi catalog thay đổi có chủ ý) | Core |
+| CV-13 | Đúng 87 âm và 36 bộ âm (sửa con số khi catalog thay đổi có chủ ý) | Core |
 | CV-14 | id bộ âm duy nhất, khớp `^[a-z0-9_]+$`; `gradient` đúng 2 mã hex hợp lệ; `name` 1–30 ký tự | Core |
 | CV-15 | Bộ âm có 1…8 lớp; âm của mỗi lớp tồn tại, không trùng trong bộ; `volume` lớn hơn 0 và không quá 1 (âm `tone` không quá 0,6) | Core |
 | CV-16 | `params` của lớp trong bộ: khóa có nhãn của engine, giá trị trong `min…max`; `pan`, `lowCutHz`, `highCutHz`, `animate` trong phạm vi của `LayerState` | Core |

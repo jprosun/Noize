@@ -802,10 +802,7 @@ extension NatureEngineTests {
             #expect(abs(perSecond - 140) <= 0.12 * 140, "stream: \(perSecond) bubbles/s")
         }
 
-        /// Wave 5 (owner feedback #12, docs/11): the fountain's hiss above 4 kHz was cut and its bubbles made larger, so its
-        /// centroid moved from ≈ 2.7 kHz down to ≈ 1.6 kHz; the range follows.
-        @Test(arguments: [RangeCase(id: "stream", low: 900, high: 2800), RangeCase(id: "waterfall", low: 700, high: 2200),
-                          RangeCase(id: "fountain", low: 1200, high: 3000)])
+        @Test(arguments: [RangeCase(id: "stream", low: 900, high: 2800), RangeCase(id: "waterfall", low: 700, high: 2200)])
         func testWaterSpectralCentroid(_ c: RangeCase) {
             let l = Probe.tail(Probe.render(c.id, seconds: 32), from: 2).left
             let centroid = SpectrumAnalyzer.centroidHz(l, sampleRate: Probe.fs)
@@ -821,7 +818,7 @@ extension NatureEngineTests {
 
         /// No narrow line 15 dB over its third octave for two consecutive 85 ms hops (`narrowPeakRun` resolution;
         /// docs/04a asks for nothing longer than 80 ms).
-        @Test(arguments: ["stream", "waterfall", "fountain"])
+        @Test(arguments: ["stream", "waterfall"])
         func testWaterDoesNotWhistle(_ id: String) {
             let out = Probe.tail(Probe.render(id, seconds: 32), from: 2)
             let run = SignalStats.narrowPeakRun(out.left, sampleRate: Probe.fs, lowHz: 200, highHz: 8000)
@@ -832,16 +829,16 @@ extension NatureEngineTests {
 
 extension NatureEngineTests {
     @Suite struct Waves {
-        @Test(arguments: [RangeCase(id: "ocean_waves", low: 9, high: 15), RangeCase(id: "lake_lapping", low: 24, high: 40)])
+        @Test(arguments: [RangeCase(id: "ocean_waves", low: 9, high: 15)])
         func testWaveCount(_ c: RangeCase) {
-            let period: Float = c.id == "lake_lapping" ? 4 : 10
+            let period: Float = 10
             let times = Probe.eventTimes(Nature.make(c.id, overrides: ["period": period]), seconds: 120)
             #expect(Float(times.count) >= c.low && Float(times.count) <= c.high, "\(c.id) period \(period): \(times.count) waves")
             let cv = Measure.coefficientOfVariation(Probe.intervals(times))
             #expect(cv >= 0.15, "\(c.id): interval CV \(cv)")
         }
 
-        @Test(arguments: ["ocean_waves", "lake_lapping", "distant_surf"])
+        @Test(arguments: ["ocean_waves"])
         func testShoreNeverFallsSilent(_ id: String) {
             let out = Probe.tail(Probe.render(id, seconds: 122), from: 2)
             let envelope = Measure.envelopeDb(out.left, out.right, windowMs: 200)
@@ -849,7 +846,7 @@ extension NatureEngineTests {
         }
 
         /// The 200 ms envelope's autocorrelation has a broad peak within period ± 30 %, below 0.8.
-        @Test(arguments: ["ocean_waves", "lake_lapping", "distant_surf"])
+        @Test(arguments: ["ocean_waves"])
         func testWavesHaveARhythmThatIsNotMechanical(_ id: String) {
             let period = Double(Nature.params(id)["period"] ?? 10)
             let out = Probe.tail(Probe.render(id, seconds: 122), from: 2)
@@ -860,13 +857,6 @@ extension NatureEngineTests {
             let trough = (Int(0.3 * period / step)...Int(0.6 * period / step)).map { Probe.autocorrelation(envelope, lag: $0) }.min() ?? 0
             #expect(peak > trough + 0.05, "\(id): no autocorrelation peak near the period (\(peak) vs \(trough))")
             #expect(peak < 0.8, "\(id): autocorrelation peak \(peak)")
-        }
-
-        @Test func testDistantSurfIsDarkerThanOcean() {
-            let ocean = Probe.tail(Probe.render("ocean_waves", seconds: 62), from: 2).left
-            let distant = Probe.tail(Probe.render("distant_surf", seconds: 62), from: 2).left
-            let o = Probe.bandDb(ocean, 4000, 20_000), d = Probe.bandDb(distant, 4000, 20_000)
-            #expect(d <= o - 10, "distant_surf >4 kHz \(d) dB vs ocean \(o) dB")
         }
     }
 }

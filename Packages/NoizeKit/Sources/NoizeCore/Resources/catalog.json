@@ -1068,6 +1068,29 @@
    "hiddenParams": null
   },
   {
+   "id": "rain_ending",
+   "name": "Mưa sắp tạnh",
+   "category": "rain",
+   "symbol": "umbrella",
+   "fallbackSymbol": "cloud.rain",
+   "engine": "rain",
+   "variant": "light",
+   "params": {
+    "intensity": 0.22,
+    "distance": 0.4
+   },
+   "defaultVolume": 0.55,
+   "gainDb": 0,
+   "needsHeadphones": false,
+   "isTonal": false,
+   "tags": [
+    "sleep",
+    "relax"
+   ],
+   "description": "Mưa tí tách thưa dần, hơi lạnh, như cơn mưa sắp tạnh.",
+   "hiddenParams": null
+  },
+  {
    "id": "thunder_distant",
    "name": "Sấm xa",
    "category": "rain",
@@ -1076,7 +1099,7 @@
    "engine": "thunder",
    "variant": "distant",
    "params": {
-    "interval": 60,
+    "interval": 45,
     "intensity": 0.6
    },
    "defaultVolume": 0.4,
@@ -1135,28 +1158,6 @@
    "hiddenParams": null
   },
   {
-   "id": "fountain",
-   "name": "Đài phun nước",
-   "category": "water",
-   "symbol": "drop.fill",
-   "fallbackSymbol": "drop",
-   "engine": "water",
-   "variant": "fountain",
-   "params": {
-    "flow": 0.6,
-    "brightness": 0.7
-   },
-   "defaultVolume": 0.5,
-   "gainDb": 0,
-   "needsHeadphones": false,
-   "isTonal": false,
-   "tags": [
-    "relax"
-   ],
-   "description": "Nước phun lách tách giữa sân.",
-   "hiddenParams": null
-  },
-  {
    "id": "ocean_waves",
    "name": "Sóng biển",
    "category": "water",
@@ -1177,52 +1178,6 @@
     "relax"
    ],
    "description": "Sóng vỗ bờ đều đặn, lúc xa lúc gần.",
-   "hiddenParams": null
-  },
-  {
-   "id": "lake_lapping",
-   "name": "Sóng hồ",
-   "category": "water",
-   "symbol": "water.waves",
-   "fallbackSymbol": "wave.3.right",
-   "engine": "waves",
-   "variant": "lake",
-   "params": {
-    "period": 4,
-    "size": 0.25
-   },
-   "defaultVolume": 0.55,
-   "gainDb": 0,
-   "needsHeadphones": false,
-   "isTonal": false,
-   "tags": [
-    "relax",
-    "meditate"
-   ],
-   "description": "Sóng nhỏ vỗ mạn thuyền trên mặt hồ yên.",
-   "hiddenParams": null
-  },
-  {
-   "id": "distant_surf",
-   "name": "Biển xa",
-   "category": "water",
-   "symbol": "water.waves",
-   "fallbackSymbol": "wave.3.right",
-   "engine": "waves",
-   "variant": "distant_surf",
-   "params": {
-    "period": 12,
-    "size": 0.5,
-    "distance": 0.8
-   },
-   "defaultVolume": 0.6,
-   "gainDb": 0,
-   "needsHeadphones": false,
-   "isTonal": false,
-   "tags": [
-    "sleep"
-   ],
-   "description": "Tiếng biển vọng lại từ xa, trầm và đều.",
    "hiddenParams": null
   },
   {

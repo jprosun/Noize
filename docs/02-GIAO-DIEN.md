@@ -17,7 +17,7 @@ Khác biệt so với mockup:
 | Mockup | Bản làm thật |
 |---|---|
 | 4 tab | 5 tab: Nghe, Âm thanh, Tần số, Phiên, Đã lưu |
-| Trộn tối đa 4 lớp, "20 âm" | Tối đa 8 lớp (`MixState.maxLayers`); 89 âm trong 10 nhóm, đếm từ catalog |
+| Trộn tối đa 4 lớp, "20 âm" | Tối đa 8 lớp (`MixState.maxLayers`); 87 âm trong 10 nhóm, đếm từ catalog |
 | Bộ lọc 4 nhóm | 10 nhóm theo catalog, thêm nhóm "Của bạn" cho âm nhập |
 | Mọi ô tiếng ồn cùng một biểu tượng | Ô tiếng ồn màu hiện ô tròn màu riêng của từng loại (mục 3.3) |
 | Hàng "Khoét ù tai · Bản 2" | Ẩn trong Bản 1 (`FeatureFlags.tinnitus = false`) |

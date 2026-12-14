@@ -1,4 +1,4 @@
-// Tab Âm thanh (docs/02 mục 6.2): 89 âm theo 10 nhóm + "Của bạn", tìm kiếm không phân biệt dấu,
+// Tab Âm thanh (docs/02 mục 6.2): 87 âm theo 10 nhóm + "Của bạn", tìm kiếm không phân biệt dấu,
 // nghe thử, khay trộn 8 lớp ở đáy. Chỉ đọc và gọi AppModel; không chạm engine.
 
 import SwiftUI

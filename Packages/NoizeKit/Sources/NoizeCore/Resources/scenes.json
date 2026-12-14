@@ -955,55 +955,6 @@
    "note": null
   },
   {
-   "id": "relax_lake",
-   "name": "Hồ yên",
-   "purpose": "relax",
-   "symbol": "water.waves",
-   "fallbackSymbol": "wave.3.right",
-   "gradient": [
-    "#155E75",
-    "#22D3EE"
-   ],
-   "layers": [
-    {
-     "sound": "lake_lapping",
-     "volume": 0.6
-    },
-    {
-     "sound": "crickets",
-     "volume": 0.25
-    },
-    {
-     "sound": "wind_soft",
-     "volume": 0.2
-    }
-   ],
-   "eq": {
-    "lowCutHz": 20,
-    "highCutHz": 20000,
-    "tilt": 0,
-    "bands": [
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0,
-     0
-    ],
-    "notch": {
-     "enabled": false,
-     "frequencyHz": 4000,
-     "widthOctaves": 1
-    }
-   },
-   "timer": null,
-   "note": null
-  },
-  {
    "id": "relax_alpha",
    "name": "Alpha thư giãn",
    "purpose": "relax",

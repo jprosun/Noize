@@ -90,7 +90,7 @@ Lý do: hẹn giờ ngủ đo thời gian nghe; Pomodoro và thiền đo thời 
 
 ## F02 · Thư viện âm
 
-**Mục tiêu:** tìm và thêm nhanh một trong 89 âm (cộng âm đã nhập) vào mix, nghe thử trước khi thêm.
+**Mục tiêu:** tìm và thêm nhanh một trong 87 âm (cộng âm đã nhập) vào mix, nghe thử trước khi thêm.
 
 **Luồng chính**
 1. Người dùng mở tab Âm thanh, thấy nút lọc nhóm và lưới ô âm.
@@ -120,7 +120,7 @@ Lý do: hẹn giờ ngủ đo thời gian nghe; Pomodoro và thiền đo thời 
 | Catalog không đọc được (lỗi đóng gói) | Thư viện trống | `error.catalog` (chỉ gặp khi build hỏng) |
 
 **Tiêu chí nghiệm thu**
-- AC-F02-1: Cho thư viện; khi chọn "Tất cả"; thì thấy đủ 89 âm chia 10 mục theo đúng thứ tự catalog.
+- AC-F02-1: Cho thư viện; khi chọn "Tất cả"; thì thấy đủ 87 âm chia 10 mục theo đúng thứ tự catalog.
 - AC-F02-2: Cho ô tìm kiếm; khi gõ "mua"; thì kết quả đầu tiên là các âm có tên bắt đầu bằng "Mưa".
 - AC-F02-3: Cho mix đang phát; khi chạm "Nghe thử" ở "Sấm xa"; thì mix giảm khoảng 10 dB, tiếng sấm phát 6 giây, rồi mix trở lại mức cũ trong 0,5 giây.
 - AC-F02-4: Cho "Nâu" đã có trong mix; khi chạm ô "Nâu"; thì lớp Nâu nhỏ dần 1 giây và bị bỏ khỏi mix.
