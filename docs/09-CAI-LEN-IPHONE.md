@@ -10,7 +10,7 @@ Cách này cài app thẳng từ Mac lên iPhone của bạn, không qua App Sto
 
 ## Các bước
 
-1. **Đặt mã định danh app.** Mở `project.yml`, đổi mọi chỗ `com.yourname` thành tên riêng của bạn, chữ thường không dấu, ví dụ `com.minhanh`. Rồi trong Terminal tại thư mục dự án chạy `xcodegen generate`. (Hoặc nhờ Claude Code: "đổi bundle id thành com.minhanh.noize rồi generate lại".)
+1. **Mã định danh app** đã đặt sẵn là `com.jprosun.noize`. Chỉ khi Xcode báo "Failed to register bundle identifier" mới cần đổi: mở `project.yml`, đổi `com.jprosun` thành tên khác (chữ thường không dấu), rồi chạy `xcodegen generate` trong thư mục dự án. Clone mới từ GitHub cũng phải chạy `xcodegen generate` một lần để tạo `Noize.xcodeproj`.
 2. **Mở project.** Mở `Noize.xcodeproj` bằng Xcode.
 3. **Thêm Apple ID vào Xcode.** Xcode → Settings → Accounts → nút + → Apple ID → đăng nhập.
 4. **Ký app.** Chọn project Noize ở cột trái → target **Noize** → tab **Signing & Capabilities** → bật "Automatically manage signing" → Team: chọn tên bạn kèm "(Personal Team)".
@@ -31,7 +31,7 @@ Sau lần cắm cáp đầu tiên, có thể chạy không dây: Xcode → Windo
 
 | Thông báo hoặc hiện tượng | Cách xử lý |
 |---|---|
-| "Failed to register bundle identifier" hoặc "No profiles for…" | Mã định danh đã có người dùng; đổi `com.yourname.noize` thành tên khác ở bước 1 |
+| "Failed to register bundle identifier" hoặc "No profiles for…" | Mã định danh đã có người dùng; đổi `com.jprosun.noize` thành tên khác ở bước 1 |
 | "Developer Mode disabled" | Làm bước 6 |
 | "Untrusted Developer" | Làm bước 8 |
 | "iPhone is not available" hoặc "Device is locked" | Mở khóa iPhone, giữ màn hình sáng, cắm lại cáp, bấm Tin cậy |
