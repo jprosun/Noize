@@ -3,30 +3,32 @@ import Foundation
 // Owner: noize-dsp. Algorithms: docs/04-DSP-NEN-TANG.md, section "Điều khiển".
 
 /// One-pole parameter smoother. `timeMs` is the time constant (63 %); 99 % after 4.6 × `timeMs`.
+/// The state is Double: a Float state stalls about ulp × τ / 2 short of the target (0.4 % for a 3 s smoother).
 public struct Smoother {
-    private let a: Float
-    private var y: Float
+    private let a: Double
+    private var y: Double
 
     public init(timeMs: Float, sampleRate: Double, initial: Float) {
         let samples = Double(timeMs) * max(sampleRate, 1) / 1000
-        a = samples > 0 ? Float(exp(-1 / samples)) : 0
-        y = initial
+        a = samples > 0 ? exp(-1 / samples) : 0
+        y = Double(initial)
     }
 
     /// Moves one sample toward `target` and returns the smoothed value.
     @inline(__always)
     public mutating func next(_ target: Float) -> Float {
-        y = target + a * (y - target) + 1e-20
-        return y
+        let t = Double(target)
+        y = t + a * (y - t) + 1e-20
+        return Float(y)
     }
 
     /// Jumps straight to `value`.
     public mutating func snap(_ value: Float) {
-        y = value
+        y = Double(value)
     }
 
     /// Current smoothed value (does not advance).
-    public var current: Float { y }
+    public var current: Float { Float(y) }
 }
 
 /// Sine LFO with a Float phase in [0, 1). Output −1…1.
