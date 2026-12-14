@@ -72,7 +72,7 @@ struct EQGraph: View {
             }
             .contentShape(Rectangle())
             .gesture(dragGesture(geometry: geometry), including: isMini ? .none : .all)
-            .accessibilityChildren { accessibilityElements }
+            .accessibilityChildren { accessibilityElements(geometry: geometry) }
         }
         .frame(height: frameHeight)
     }
@@ -371,36 +371,46 @@ struct EQGraph: View {
 
     // MARK: VoiceOver
 
+    /// QA-006: mỗi phần tử trợ năng nằm đúng chỗ điểm vẽ (cột dọc quanh tần số dải), không xếp thành một cột.
     @ViewBuilder
-    private var accessibilityElements: some View {
+    private func accessibilityElements(geometry: EQGraphGeometry) -> some View {
         if !isMini {
-            VStack {
+            ZStack(alignment: .topLeading) {
                 ForEach(EQSettings.bandFrequencies.indices, id: \.self) { index in
                     let frequency = EQSettings.bandFrequencies[index]
                     Color.clear
+                        .frame(width: 24, height: geometry.plot.height)
                         .accessibilityElement()
                         .accessibilityLabel("Dải \(NoizeFormat.hz(frequency))")
                         .accessibilityValue(NoizeFormat.db(eq.bands[index]))
+                        .accessibilityIdentifier("eq.band.\(index)")
                         .accessibilityAdjustableAction { direction in
                             selectedBand = index
                             let step = direction == .increment ? 0.5 : -0.5
                             onEdit(.band(index: index, db: eq.bands[index] + step))
                         }
+                        .offset(x: geometry.x(forHz: frequency) - 12, y: geometry.plot.minY)
                 }
                 Color.clear
+                    .frame(width: 28, height: 28)
                     .accessibilityElement()
                     .accessibilityLabel("Cắt trầm")
                     .accessibilityValue(NoizeFormat.lowCut(eq.lowCutHz))
+                    .accessibilityIdentifier("eq.lowCut")
                     .accessibilityAdjustableAction { direction in
                         onEdit(.lowCut(sixthOctave(eq.lowCutHz, up: direction == .increment)))
                     }
+                    .offset(x: geometry.x(forHz: eq.lowCutHz) - 14, y: 4)
                 Color.clear
+                    .frame(width: 28, height: 28)
                     .accessibilityElement()
                     .accessibilityLabel("Cắt chói")
                     .accessibilityValue(NoizeFormat.highCut(eq.highCutHz))
+                    .accessibilityIdentifier("eq.highCut")
                     .accessibilityAdjustableAction { direction in
                         onEdit(.highCut(sixthOctave(eq.highCutHz, up: direction == .increment)))
                     }
+                    .offset(x: geometry.x(forHz: eq.highCutHz) - 14, y: 4)
             }
         }
     }

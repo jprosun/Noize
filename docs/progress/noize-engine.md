@@ -74,3 +74,36 @@ Không có. Hợp đồng giữ nguyên; `EngineError` là kiểu public mới n
    - `prepare` dựng đồ thị đồng bộ trên main, chỉ một lần, vài ms.
    - `registerImported` kiểm file đồng bộ trên main (giải mã 1024 khung); đo độ to chạy trên hàng đợi feeder.
 6. **Độ trễ 12 ms của PeakLimiter** trên đường mix: bell vào thẳng `mainMixer` nên sớm hơn mix 12 ms. Không đáng kể; test đã tính đến.
+
+## W4 bản thu — engine phát bản thu thật (docs/10 §3, §6)
+
+### Thiết kế
+
+- **Chọn nguồn** (`NoizeAudioEngine.makeGenerator`): override → `RecordingLibrary.plan(for:)` → `RecordingGenerator`; không có plan hợp lệ thì về `GeneratorFactory` (thuật toán). Dùng chung cho lớp (`LayerRuntime`) và nghe thử (`PreviewPlayer`). `RecordingLibrary.bundled` đọc `Resources/Recordings/recordings.json` từ `Bundle.module`; plan bị loại (có log `recordings`) khi thiếu recording/file, sai kind, file không giải mã được, bed < 2 s, events khác sample rate.
+- **Luồng:** feeder (`noize.engine.feeder`, tick 100 ms, giao diện mới `FeederClient` dùng chung với `FileLoopGenerator`) giải mã mp3 bằng `AVAudioFile`, ghép đoạn, ghi vào `FloatRingBuffer` 4 s ở sample rate gốc. Render chỉ đọc ring, resample Catmull-Rom (tỉ lệ nguồn/engine × `rate`), rồi DSP nhẹ. Thiếu dữ liệu: fade-out 64 khung, đếm underrun, fade-in khi có lại.
+- **texture** (`RecordingSegmentPlanner`): đoạn 3–8 s trong `trim` trừ `exclude`, chọn trong vùng chưa phát 30 s gần nhất, crossfade equal-power 0,25 s (2 deck AVAudioFile). **cycles:** đoạn giữa các `cuts`, không lặp 2 chu kỳ gần nhất, không lặp cặp nối gần đây, ưu tiên độ dài theo `cycleSeconds`, crossfade 0,6 s; không có cut hợp lệ → chạy như texture. **oneshot** (`RecordingEventStream`): Poisson/regularity, tối đa 6 voice, pan, ±3 dB, tránh lặp nguồn/lát liền trước.
+- **Điều khiển** (`RecordingControlValues`): đủ 13 `ControlKind`, map lin/log, kẹp; các kind dB cộng dồn. Ramp 50 ms (bedPosition 300 ms). Filter HP/LP/tilt (RBJ, cập nhật hệ số mỗi 32 khung khi đang đổi, không tính lại khi đứng yên), width M/S, `wet` qua `RecordingRoom` (FDN 4 đường tự viết, ~4,5 ns/khung; `FDNReverb` quá nặng), `motionDb` = dao động mức ±motionDb/2 chậm, `overlay` = engine thuật toán của âm (chỉ chạy khi > −60 dB), trần `SoftClip.ceiling`.
+- **Dự phòng lúc chạy:** bed lỗi đọc > 8 lần liên tiếp hoặc không mở được → feeder dựng engine thuật toán, render chuyển sang và fade-in 100 ms.
+- Trong module có bản sao `RecordingStereoFilter` (= `Biquad`) và `ceiling` (= `SoftClip.ceiling`), có test so khớp: NoizeDSP không có `@inlinable` nên gọi qua module mỗi mẫu tốn ~6 ns/kênh.
+
+### Số đo (Mac, Release, `--filter RecordingBenchmarkTests`, CPU luồng, lần nhanh nhất / 3)
+
+- 8 lớp 60 s offline (rain_light có overlay, ocean_waves, thunder_distant, wind_soft + cafe, train, space_pad, rain_tin_roof): **render 0,767 s CPU** (< 0,8); feeder + control 0,627 s; 0 underrun.
+- Riêng generator, 60 s: bed đơn ~0,037 s; rain_light 0,112 (overlay chiếm ~0,05); campfire 0,079; thunder 0,035; bowl 0,021. Feeder (giải mã + ghép) 0,06–0,35 s / 60 s mỗi âm.
+- Bộ nhớ: 8 lớp bản thu fixture thêm **18 MB** footprint (≤ 80 MB).
+- Mức mặc định khớp tham chiếu −20 dBFS trong 1 dB với các âm bed (ocean −19,14 lệch nhất); 10 phút không có cửa sổ 20 s nào tương quan ≥ 0,9 (rain 0,47, ocean 0,76).
+- `NoizeAudioTests` Release: 86/86 pass. Toàn gói Release: 475/476 pass, không cảnh báo; test hỏng duy nhất là `NoizeToolsTests.testPeakLimitedGainKeepsPeakUnderCeiling` (có từ commit b68634d của qa, không liên quan: `peakLimitedGainDb(peak: 1.0)` trả −1,5, test chờ −1).
+
+### Test (Swift Testing, `Tests/NoizeAudioTests/Recording*.swift`)
+
+Manifest fixture riêng (`RecordingFixture`, 22 recording trỏ tới mp3 thật đang đóng gói, 8 âm phủ đủ 13 `ControlKind`). Phủ: map/kẹp điều khiển, planner (exclude, 30 s, cuts, không lặp), mức, mọi tham số có nhãn đổi được âm, đổi tham số không click, bedPosition 300 ms, 10 phút không lặp, chỗ nối (bed nhiễu: chính xác; bed thật: so với độ hụt tự nhiên của chính bản thu đó), events theo interval/rate, underrun, file mất → thuật toán, render không cấp phát, room giữ mức, tích hợp engine offline (lớp + nghe thử, thiếu file → RainEngine, BellVoice thật đúng giờ).
+
+### Giới hạn, việc cho session khác
+
+- Test manifest đóng gói hiện chạy rỗng vì `sounds` chưa có; sau khi gộp noize-sound-recorded nó kiểm mọi plan thật.
+- Catmull-Rom không lọc chống alias khi `rate` > 1 (bowl chỉnh lên cao có thể alias ở dải cao). Events của một âm phải cùng sample rate.
+- Đổi `eventsPerMinute`/`cycleSeconds` có hiệu lực ở sự kiện/đoạn sau phần đã nằm trong ring (tối đa ~4 s).
+- Bản thu crest cao (rain-forest 28 dB, fire-crackling) chuẩn về −20 dBFS thì đỉnh vượt 0 dBFS và bị trần cắt mềm; noize-sound-recorded nên cân nhắc `gainDb`.
+- `gustiness` → `motionDb` chỉ đổi độ dao động mức, không đổi mức trung bình (test đo độ lệch chuẩn mức 500 ms).
+- Đề xuất cho dsp: đánh dấu `@inlinable` các primitive nóng (`Biquad.process`, `SoftClip`) để mọi engine nhanh hơn.
+- Không đổi hợp đồng.

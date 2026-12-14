@@ -7,5 +7,6 @@ enum EngineLog {
     static let graph = Logger(subsystem: "noize", category: "graph")
     static let bells = Logger(subsystem: "noize", category: "bells")
     static let imported = Logger(subsystem: "noize", category: "imported")
+    static let recordings = Logger(subsystem: "noize", category: "recordings")
     static let perf = Logger(subsystem: "noize", category: "perf")
 }

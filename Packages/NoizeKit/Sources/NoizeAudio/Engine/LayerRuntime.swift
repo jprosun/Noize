@@ -56,6 +56,8 @@ final class LayerRuntime: @unchecked Sendable {
     let chain: LayerChain
     let node: AVAudioSourceNode
     let importedGenerator: FileLoopGenerator?
+    /// Imported and recorded generators: fed by `ImportedFeeder`, attached after the prefill.
+    let feederClient: FeederClient?
     let trace: ClockTrace?
     private let scratch: UnsafeMutablePointer<Float>
 
@@ -77,6 +79,7 @@ final class LayerRuntime: @unchecked Sendable {
         graphGeneration = context.generation
         self.generator = generator
         importedGenerator = generator as? FileLoopGenerator
+        feederClient = generator as? FeederClient
         layerState = layer
         self.resolvedParams = resolvedParams
         self.tunableKeys = tunableKeys

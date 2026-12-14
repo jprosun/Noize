@@ -127,6 +127,9 @@ struct LibraryView: View {
         .noizeAnimation(NoizeMotion.panel, value: showsTray)
         .onChange(of: model.mix.layers.isEmpty) { if $0 { isTrayExpanded = false } }
         .onDisappear { model.stopPreview() }
+        // QA-001: mở sheet thì bỏ tiêu điểm ô tìm, nếu không iOS trả tiêu điểm (và bàn phím) khi sheet/hộp "Lưu ý" đóng.
+        .onChange(of: activeSheet != nil) { if $0 { isSearchFocused = false } }
+        .onChange(of: hint != nil) { if $0 { isSearchFocused = false } }
         .sheet(item: $activeSheet, onDismiss: presentPendingHint) { sheet in
             sheetContent(sheet)
         }
@@ -213,6 +216,7 @@ struct LibraryView: View {
                 .textInputAutocapitalization(.never)
                 .focused($isSearchFocused)
                 .accessibilityLabel("Tìm âm")
+                .accessibilityIdentifier("library.search")
             if !searchText.isEmpty {
                 Button {
                     searchText = ""

@@ -33,6 +33,7 @@ struct FloatingTabBar: View {
                 .accessibilityLabel(tab.title)
                 .accessibilityValue("Tab \(tab.index + 1) trên \(AppTab.allCases.count)")
                 .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+                .accessibilityIdentifier("tab.\(tab.rawValue)")
             }
         }
         .padding(5)

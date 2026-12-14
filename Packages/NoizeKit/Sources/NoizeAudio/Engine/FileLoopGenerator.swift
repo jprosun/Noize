@@ -4,7 +4,7 @@ import NoizeDSP
 /// Generator of an imported sound (docs/03 mục 16). `render` only copies from a 4 s ring that the feeder queue
 /// keeps filled from disk; the file is never loaded whole. Missing data is rendered as silence and counted.
 /// The loudness gain (measured by the feeder) is smoothed over about 1 s.
-final class FileLoopGenerator: SoundGenerator, @unchecked Sendable {
+final class FileLoopGenerator: SoundGenerator, FeederClient, @unchecked Sendable {
     static let ringSeconds = 4.0
     static let chunkSeconds = 0.5
 
@@ -70,6 +70,21 @@ final class FileLoopGenerator: SoundGenerator, @unchecked Sendable {
 
     /// Render calls that ran short of data so far.
     var underrunCount: Int { underruns.pointee }
+
+    /// Feeder queue: 1 s before the node is attached.
+    func prefill() {
+        _ = fillOneChunk()
+        _ = fillOneChunk()
+    }
+
+    /// Feeder queue: one 0.5 s chunk per tick when there is room, two after an underrun.
+    func feed(boosted: Bool) {
+        var chunks = boosted ? 2 : 1
+        while chunks > 0, ring.availableToWrite >= chunkFrames {
+            if !fillOneChunk() { break }
+            chunks -= 1
+        }
+    }
 
     /// Feeder queue: converts one 0.5 s chunk into the ring. Opens the file on first use.
     func fillOneChunk() -> Bool {

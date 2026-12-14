@@ -316,6 +316,7 @@ struct SettingsView: View {
     private var debugSection: some View {
         Section {
             SessionToggleRow(title: "Phiên thử nhanh", isOn: $model.fastSessions)
+                .accessibilityIdentifier("settings.fastSessions")
         } header: {
             sectionTitle("Dành cho lập trình")
         } footer: {

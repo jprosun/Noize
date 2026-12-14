@@ -68,6 +68,7 @@ struct MixerTray: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Đang trộn, \(layers.count) trên \(MixState.maxLayers) lớp")
+            .accessibilityIdentifier("tray.header")
             .accessibilityHint(isExpanded ? "Chạm hai lần để thu gọn khay" : "Chạm hai lần để mở rộng khay")
 
             Button {
@@ -96,6 +97,7 @@ struct MixerTray: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isExpanded ? "Thu gọn khay" : "Mở rộng khay")
+            .accessibilityIdentifier("tray.toggle")
         }
         .padding(.horizontal, 16)
         .frame(height: Self.headerHeight)
@@ -165,6 +167,7 @@ struct MixerTray: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(NoizePressStyle())
+            .accessibilityIdentifier("tray.save")
 
             ConfirmButton(dialogTitle: "Bỏ hết các lớp?", confirmLabel: "Bỏ hết") {
                 model.clearMix()

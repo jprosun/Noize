@@ -47,6 +47,7 @@ struct SavedView: View {
             } else {
                 ForEach(model.savedMixes) { saved in
                     SavedMixRow(saved: saved, isEditing: editMode.isEditing)
+                        .accessibilityIdentifier("saved.row.\(saved.id)")
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .listRowInsets(EdgeInsets(top: 4, leading: NoizeSpacing.screen, bottom: 4, trailing: NoizeSpacing.screen))
