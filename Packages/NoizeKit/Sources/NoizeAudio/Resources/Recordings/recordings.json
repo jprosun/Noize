@@ -209,6 +209,198 @@
       "segmentSeconds": [4, 8],
       "crossfadeSeconds": 1,
       "exclude": [[20.25, 22.25], [71.75, 77.75]]
+    },
+    "travel-airplane-calm": {
+      "file": "travel-airplane-calm.mp3",
+      "kind": "texture",
+      "gainDb": 0.6,
+      "trim": [0.1, 89.8],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1.5
+    },
+    "travel-airplane-cruise": {
+      "file": "travel-airplane-cruise.mp3",
+      "kind": "texture",
+      "gainDb": -2.8,
+      "trim": [0.1, 91.7],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1.5
+    },
+    "travel-road-night": {
+      "file": "travel-road-night.mp3",
+      "kind": "texture",
+      "gainDb": 27.4,
+      "trim": [0.1, 49.9],
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1
+    },
+    "travel-train-smooth": {
+      "file": "travel-train-smooth.mp3",
+      "kind": "texture",
+      "gainDb": 6,
+      "trim": [0.1, 57.8],
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1,
+      "exclude": [
+        [29.75, 31.75]
+      ]
+    },
+    "travel-train-clack": {
+      "file": "travel-train-clack.mp3",
+      "kind": "texture",
+      "gainDb": 0.9,
+      "trim": [0.1, 51.96],
+      "segmentSeconds": [4, 10],
+      "crossfadeSeconds": 0.5
+    },
+    "travel-city-far": {
+      "file": "travel-city-far.mp3",
+      "kind": "texture",
+      "gainDb": 13.1,
+      "trim": [0.1, 89.8],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1.5
+    },
+    "travel-city-near": {
+      "file": "travel-city-near.mp3",
+      "kind": "texture",
+      "gainDb": -3.3,
+      "trim": [0.1, 91.7],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1.5
+    },
+    "travel-highway-wash": {
+      "file": "travel-highway-wash.mp3",
+      "kind": "texture",
+      "gainDb": 22.8,
+      "trim": [0.1, 89.8],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1.5
+    },
+    "travel-highway-trucks": {
+      "file": "travel-highway-trucks.mp3",
+      "kind": "texture",
+      "gainDb": 8.3,
+      "trim": [0.1, 99.8],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1.5,
+      "exclude": [
+        [0.1, 7.25],
+        [92.25, 94.25]
+      ]
+    },
+    "travel-cafe-quiet": {
+      "file": "travel-cafe-quiet.mp3",
+      "kind": "texture",
+      "gainDb": 30.8,
+      "trim": [0.1, 41.06],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75
+    },
+    "travel-cafe-chat": {
+      "file": "travel-cafe-chat.mp3",
+      "kind": "texture",
+      "gainDb": 30.2,
+      "trim": [0.1, 46.06],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75,
+      "exclude": [
+        [21.25, 23.75],
+        [39.75, 46.06]
+      ]
+    },
+    "travel-cafe-busy": {
+      "file": "travel-cafe-busy.mp3",
+      "kind": "texture",
+      "gainDb": 1.4,
+      "trim": [0.1, 51.9],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75,
+      "exclude": [
+        [0.1, 1.25]
+      ]
+    },
+    "travel-library-quiet": {
+      "file": "travel-library-quiet.mp3",
+      "kind": "texture",
+      "gainDb": 30.4,
+      "trim": [0.1, 47.9],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75
+    },
+    "travel-library-whisper": {
+      "file": "travel-library-whisper.mp3",
+      "kind": "texture",
+      "gainDb": 22.9,
+      "trim": [0.1, 47.9],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75,
+      "exclude": [
+        [10.75, 12.75],
+        [17.25, 19.75]
+      ]
+    },
+    "travel-crowd-market": {
+      "file": "travel-crowd-market.mp3",
+      "kind": "texture",
+      "gainDb": 3.7,
+      "trim": [0.1, 47.9],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75,
+      "exclude": [
+        [26.75, 28.75],
+        [36.75, 40.25]
+      ]
+    },
+    "travel-crowd-murmur": {
+      "file": "travel-crowd-murmur.mp3",
+      "kind": "texture",
+      "gainDb": 20.9,
+      "trim": [0.1, 47.9],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75
+    },
+    "travel-car-pass-1": {
+      "file": "travel-car-pass-1.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.1,
+      "trim": [0.1, 22.03]
+    },
+    "travel-car-pass-2": {
+      "file": "travel-car-pass-2.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.1,
+      "trim": [0.1, 26.04]
+    },
+    "travel-car-pass-3": {
+      "file": "travel-car-pass-3.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.1,
+      "trim": [0.1, 21.05]
+    },
+    "travel-car-pass-4": {
+      "file": "travel-car-pass-4.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.1,
+      "trim": [0.1, 18.05]
+    },
+    "travel-car-pass-5": {
+      "file": "travel-car-pass-5.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.1,
+      "trim": [0.1, 21.05]
+    },
+    "travel-car-pass-6": {
+      "file": "travel-car-pass-6.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.1,
+      "trim": [0.1, 19.03]
+    },
+    "travel-car-pass-7": {
+      "file": "travel-car-pass-7.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.1,
+      "trim": [0.1, 19.05]
     }
   },
   "sounds": {
@@ -1235,6 +1427,371 @@
             "input": [0.4, 1],
             "output": [-60, -1]
           }
+        }
+      ]
+    },
+    "airplane": {
+      "beds": [
+        {
+          "rec": "travel-airplane-calm",
+          "at": 0.0
+        },
+        {
+          "rec": "travel-airplane-cruise",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.0
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [-3.0, 2.0]
+          }
+        },
+        {
+          "control": "tilt",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [-0.35, 0.25]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "humHz",
+            "input": [30, 400],
+            "output": [0.75, 1.28],
+            "curve": "log"
+          }
+        }
+      ]
+    },
+    "car_ride": {
+      "beds": [
+        {
+          "rec": "travel-road-night",
+          "at": 0.0
+        }
+      ],
+      "events": {
+        "recs": ["travel-car-pass-1", "travel-car-pass-2", "travel-car-pass-3", "travel-car-pass-4", "travel-car-pass-5", "travel-car-pass-6", "travel-car-pass-7"],
+        "pan": [-0.85, 0.85],
+        "regularity": 0.3
+      },
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": -1.5
+        },
+        {
+          "control": "eventsPerMinute",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [0.6, 4.0],
+            "curve": "log"
+          }
+        },
+        {
+          "control": "eventGainDb",
+          "value": 1.0
+        },
+        {
+          "control": "eventGainDb",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [-2.0, 2.0]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "humHz",
+            "input": [30, 400],
+            "output": [0.96, 1.35],
+            "curve": "log"
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "value": 7000.0
+        },
+        {
+          "control": "tilt",
+          "value": -0.25
+        },
+        {
+          "control": "wet",
+          "value": 0.12
+        }
+      ]
+    },
+    "train": {
+      "beds": [
+        {
+          "rec": "travel-train-smooth",
+          "at": 0.0
+        },
+        {
+          "rec": "travel-train-clack",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.0
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [0.3, 1.0]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [0.8, 1.25],
+            "curve": "log"
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [-3.0, 3.0]
+          }
+        }
+      ]
+    },
+    "city_distant": {
+      "beds": [
+        {
+          "rec": "travel-city-far",
+          "at": 0.0
+        },
+        {
+          "rec": "travel-city-near",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.0
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "traffic",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "traffic",
+            "input": [0, 1],
+            "output": [-2.0, 3.0]
+          }
+        },
+        {
+          "control": "tilt",
+          "map": {
+            "param": "traffic",
+            "input": [0, 1],
+            "output": [0.2, -0.3]
+          }
+        },
+        {
+          "control": "wet",
+          "value": 0.08
+        }
+      ]
+    },
+    "highway": {
+      "beds": [
+        {
+          "rec": "travel-highway-wash",
+          "at": 0.0
+        },
+        {
+          "rec": "travel-highway-trucks",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.0
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "traffic",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "traffic",
+            "input": [0, 1],
+            "output": [-4.0, 1.0]
+          }
+        },
+        {
+          "control": "tilt",
+          "map": {
+            "param": "traffic",
+            "input": [0, 1],
+            "output": [0.25, -0.25]
+          }
+        }
+      ]
+    },
+    "cafe": {
+      "beds": [
+        {
+          "rec": "travel-cafe-quiet",
+          "at": 0.0
+        },
+        {
+          "rec": "travel-cafe-chat",
+          "at": 0.5
+        },
+        {
+          "rec": "travel-cafe-busy",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.0
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "people",
+            "input": [1, 30],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "people",
+            "input": [1, 30],
+            "output": [-4.0, 6.0]
+          }
+        },
+        {
+          "control": "wet",
+          "value": 0.1
+        }
+      ]
+    },
+    "library": {
+      "beds": [
+        {
+          "rec": "travel-library-quiet",
+          "at": 0.0
+        },
+        {
+          "rec": "travel-library-whisper",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.0
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "people",
+            "input": [1, 30],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "people",
+            "input": [1, 30],
+            "output": [-1.0, 8.0]
+          }
+        },
+        {
+          "control": "wet",
+          "value": 0.1
+        }
+      ]
+    },
+    "crowd": {
+      "beds": [
+        {
+          "rec": "travel-crowd-market",
+          "at": 0.0
+        },
+        {
+          "rec": "travel-crowd-murmur",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": -1.6
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "people",
+            "input": [1, 30],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "people",
+            "input": [1, 30],
+            "output": [-9.0, 0.0]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "value": 6500.0
+        },
+        {
+          "control": "wet",
+          "value": 0.18
         }
       ]
     }
