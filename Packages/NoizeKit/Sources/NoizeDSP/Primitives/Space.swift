@@ -53,8 +53,9 @@ public final class DelayLine {
 public final class FDNReverb {
     /// Base lengths at 48 kHz (31–74 ms). Copied into `base` in init: never read static arrays on the render thread.
     private static let baseLengths: [Double] = [1499, 1801, 2111, 2393, 2689, 2953, 3251, 3559]
-    /// Wet normalisation: with white noise, decayS = 2, damping 0.5, wet RMS is within ±3 dB of dry RMS (PrimitivesTests).
-    static let wetNormalization: Float = 0.6
+    /// Wet normalisation: with white noise and decayS = 2, wet RMS is within ±3 dB of dry RMS (PrimitivesTests).
+    /// The damping loss is compensated (see `set`), so damping changes colour, not level.
+    static let wetNormalization: Double = 1.0
 
     private let sampleRate: Double
     private let storage: UnsafeMutablePointer<Float>
@@ -138,10 +139,14 @@ public final class FDNReverb {
         }
         let d = Double(min(max(damping, 0), 1))
         let cutoff = min(1500 * pow(12, 1 - d), 0.49 * sampleRate)
-        dampCoefficient = Float(exp(-2 * Double.pi * cutoff / sampleRate))
+        let a = exp(-2 * Double.pi * cutoff / sampleRate)
+        dampCoefficient = Float(a)
+        // White-noise power gain of the damping one-pole is (1 − a)/(1 + a); compensate relative to damping 0.
+        let a0 = exp(-2 * Double.pi * min(18_000, 0.49 * sampleRate) / sampleRate)
+        let compensation = (((1 - a0) / (1 + a0)) / ((1 - a) / (1 + a))).squareRoot()
         let m = Double(min(max(mix, 0), 1))
         dryGain = Float(cos(m * Double.pi / 2))
-        wetGain = Float(sin(m * Double.pi / 2)) * FDNReverb.wetNormalization
+        wetGain = Float(sin(m * Double.pi / 2) * FDNReverb.wetNormalization * compensation)
     }
 
     @inline(__always)
@@ -225,7 +230,8 @@ public enum SoftClip {
         if x >= 3 { return 1 }
         if x <= -3 { return -1 }
         let x2 = x * x
-        return x * (27 + x2) / (27 + 9 * x2)
+        let y = x * (27 + x2) / (27 + 9 * x2)
+        return min(max(y, -1), 1)   // rounding near |x| = 3 can exceed 1 by an ulp
     }
 
     /// Soft ceiling at −1 dBFS shared by every engine: linear below 0.7, smooth knee above, never beyond 0.89.
