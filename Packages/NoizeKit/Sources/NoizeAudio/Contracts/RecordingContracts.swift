@@ -54,7 +54,7 @@ public struct ParamMap: Codable, Sendable, Equatable {
     public var param: String      // param name in the catalog (exposed or not)
     public var input: [Double]    // [a, b]
     public var output: [Double]   // [x, y]
-    public var curve: String?     // "lin" (default) or "log" (interpolate log(output); output > 0)
+    public var curve: String?     // "lin" (default), "log" (interpolate log(output); output > 0) or "recip" (output = k / input, k = output[0]·input[0])
 }
 
 /// A constant (`value`) or a param mapping (`map`, wins when both are set).
