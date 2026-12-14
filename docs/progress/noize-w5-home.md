@@ -8,7 +8,7 @@ Sửa theo góp ý nghe thử của chủ nhân (docs/11-GOP-Y-DOT-5.md, hàng 2
 - **`wind_soft`** không thêm file: dùng lại wind-trees/wind-howling với lowpass mềm, mức thấp hơn, cơn giật nhỏ hơn.
 - Id âm, `engine`/`variant`, tham số trong `catalog.json` giữ nguyên; mọi tham số có nhãn vẫn đổi được tiếng (kiểm bằng engine bản thu thật).
 - **Chưa nghe bằng tai.** Mọi kết luận dưới đây là số đo. Mục "Chủ nhân nghe giúp" ở từng âm là điểm cần nghe.
-- Kiểm xong: `scripts/audit-recordings.sh` (10 âm, đủ 4 giai đoạn), `RecordingManifestTests`, `RecordingHomeTests` (mới), toàn bộ test Recording*, và toàn gói Release (`tools/swift-test.sh w5-home-release -c release`; số test ở mục cuối).
+- Kiểm xong: `scripts/audit-recordings.sh` (10 âm, đủ 4 giai đoạn), `RecordingManifestTests`, `RecordingHomeTests` (mới), toàn bộ test Recording*, và toàn gói Release (`tools/swift-test.sh w5-home-release -c release`): **505 test xanh** (bốn lượt `swift test`: 30 + 268 + 120 + 87). Một lần chạy toàn gói giữa chừng báo `testSineOscBenchmark` 0,103 s > 0,1 s khi máy đang tải nặng (nhiều nhóm cùng chạy, load ~10); chạy riêng nó 0,068 s xanh và chạy lại toàn gói xanh. Không liên quan thay đổi của nhóm (primitive NoizeDSP).
 
 ## Bảng số đo (engine bản thu thật, tham số mặc định)
 
