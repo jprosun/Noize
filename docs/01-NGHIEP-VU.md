@@ -338,7 +338,7 @@ Lý do: hẹn giờ ngủ đo thời gian nghe; Pomodoro và thiền đo thời 
 - R-F08-4: Tối đa 100 mix đã lưu. Đủ 100 thì nút Lưu mờ và hiện `toast.maxSaved`.
 - R-F08-5: Mix đã lưu chứa toàn bộ `MixState`: lớp, âm lượng tổng, EQ, tiêu đề.
 - R-F08-6: Áp mix đã lưu giống áp bộ âm (R-F07-4, R-F07-5, R-F07-7), tiêu đề bằng tên mix.
-- R-F08-7: Nếu mix hiện tại bắt nguồn từ một mix đã lưu và đã bị sửa, tab Nghe có nút "Lưu thay đổi" ghi đè mix đó (`mix.sourceID`, `mix.isEdited`, `overwriteSaved(id:)`), kèm "Lưu thành mix mới" (đợt 6).
+- R-F08-7: Nếu mix hiện tại bắt nguồn từ một mix đã lưu và đã bị sửa, tab Nghe có nút "Lưu thay đổi" ghi đè mix đó (`mix.sourceID`, `mix.isEdited`, `overwriteSaved(id:)`), kèm "Lưu mới" (lưu thành mix mới) cùng hàng nhãn "ĐANG PHÁT" (đợt 6).
 - R-F08-8: Xóa: không hỏi; hiện toast `toast.savedDeleted` có "Hoàn tác" 5 giây.
 - R-F08-9: Đổi thứ tự bằng kéo thả; `sortIndex` đánh lại 0…n−1 theo thứ tự mới; danh sách luôn hiện theo `sortIndex`.
 - R-F08-10: Mix đã lưu có lớp trỏ tới âm nhập đã xóa vẫn được giữ; thẻ ghi "Thiếu n âm"; khi áp thì bỏ các lớp thiếu và hiện `toast.missingSound`.
