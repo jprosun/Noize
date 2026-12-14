@@ -97,7 +97,9 @@ private final class BlockCounter: SoundGenerator {
         let gapped = tone + [Float](repeating: 0, count: 480_000)
         let a = Loudness.kWeightedDb(left: tone, right: tone, sampleRate: fs)
         let b = Loudness.kWeightedDb(left: gapped, right: gapped, sampleRate: fs)
-        #expect(abs(a - b) < 0.2)
+        // Only the three 400 ms blocks straddling the end of the tone pass the gates (about −0.2 dB);
+        // without gating 10 s of silence would pull the level down by about 6.4 dB.
+        #expect(abs(a - b) < 0.5, "\(a) vs \(b)")
     }
 }
 

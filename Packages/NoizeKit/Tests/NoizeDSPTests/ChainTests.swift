@@ -95,6 +95,17 @@ private func makeChain(_ generator: SoundGenerator, shared: SharedEngineState, g
 
 private func db(_ x: Float) -> Float { 20 * log10f(max(abs(x), 1e-12)) }
 
+/// Amplitude of the `hz` component (rectangular window; exact when the span holds whole cycles).
+private func toneAmplitude(_ x: [Float], _ hz: Double) -> Double {
+    var re = 0.0, im = 0.0
+    for (n, v) in x.enumerated() {
+        let phase = 2 * Double.pi * hz * Double(n) / fs
+        re += Double(v) * cos(phase)
+        im -= Double(v) * sin(phase)
+    }
+    return 2 * (re * re + im * im).squareRoot() / Double(x.count)
+}
+
 private func sineGain(_ x: ArraySlice<Float>, amplitude: Float) -> Float {
     SignalStats.rmsDb(Array(x)) + 3.0103 - db(amplitude)
 }
@@ -176,8 +187,9 @@ private func sineGain(_ x: ArraySlice<Float>, amplitude: Float) -> Float {
         #expect(state.gain(atSample: 1000) == 1)
         #expect(abs(db(state.gain(atSample: 25_000)) + 6.02) < 0.05)                // half way: −6 dB
         #expect(abs(db(state.gain(atSample: 1000 + 0.8 * 48_000)) + 20.4) < 0.2)    // 80 %: about −20 dB
-        #expect(state.gain(atSample: 49_000) == 0)
         #expect(state.hasPendingFade)
+        #expect(state.gain(atSample: 49_000) == 0)     // evaluating past the end completes the fade
+        #expect(!state.hasPendingFade)
     }
 
     @Test func testReachedZeroIsReportedOncePerFadeToZero() {
@@ -293,8 +305,12 @@ private func sineGain(_ x: ArraySlice<Float>, amplitude: Float) -> Float {
         let fr = SpectrumAnalyzer.peakFrequencyHz(r, sampleRate: fs, nearHz: 205, searchHz: 20)
         #expect(abs(fl - 200) < 0.05)
         #expect(abs(fr - 210) < 0.05)
-        // No 210 Hz leaks into the left channel.
-        #expect(SignalStats.bandEnergyFraction(l, sampleRate: fs, lowHz: 207, highHz: 215) < 1e-4)
+        // Over one second (whole cycles of both tones) the left channel holds 200 Hz only, the right 210 Hz only.
+        let lSecond = Array(l[0..<48_000]), rSecond = Array(r[0..<48_000])
+        #expect(abs(toneAmplitude(lSecond, 200) - 0.5) < 1e-3)
+        #expect(toneAmplitude(lSecond, 210) < 1e-5)
+        #expect(abs(toneAmplitude(rSecond, 210) - 0.5) < 1e-3)
+        #expect(toneAmplitude(rSecond, 200) < 1e-5)
     }
 
     @Test func testPanUsesBalanceLaw() {
@@ -493,5 +509,43 @@ private func sineGain(_ x: ArraySlice<Float>, amplitude: Float) -> Float {
         let a = render(1)
         #expect(a == render(1))
         #expect(a != render(2))
+    }
+}
+
+// MARK: Benchmark (Release: tools/swift-test.sh noize-dsp-release -c release --filter Benchmark)
+
+@Suite(.serialized) struct ChainBenchmarkTests {
+    /// docs/03 section 9: LayerChain under 0.08 ms per 512-frame block on iPhone 11, generator excluded.
+    /// On an Apple Silicon Mac the Release threshold is 0.04 ms to leave room for the slower phone.
+    @Test func testLayerChainBenchmark() {
+        let shared = SharedEngineState(sampleRate: fs)
+        let chain = makeChain(ConstantGenerator(0.5, 0.5), shared: shared, seed: 3)
+        chain.setVolume(0.8)
+        chain.setPan(0.3)
+        chain.setAnimate(1)
+        chain.setLowCut(120)
+        chain.setHighCut(6000)
+        let l = UnsafeMutablePointer<Float>.allocate(capacity: 512)
+        let r = UnsafeMutablePointer<Float>.allocate(capacity: 512)
+        defer { l.deallocate(); r.deallocate() }
+        let blocks = 2_880_000 / 512
+        var raw = 0.0
+        var sink: Float = 0
+        let time = ContinuousClock().measure {
+            for _ in 0..<blocks {
+                let clock = shared.beginBlock(rawSampleTime: raw, frameCount: 512)
+                chain.render(left: l, right: r, frameCount: 512, sampleTime: clock)
+                sink += l[0] + r[511]
+                raw += 512
+            }
+        }
+        let seconds = Double(time.components.seconds) + Double(time.components.attoseconds) * 1e-18
+        let perBlockMs = seconds / Double(blocks) * 1000
+        print("[Benchmark] LayerChain (low + high cut, animate, pan): \(String(format: "%.4f", perBlockMs)) ms per 512-frame block")
+        #expect(sink.isFinite)
+        #expect(chain.debugLowCutEnabled && chain.debugHighCutEnabled)
+        #if !DEBUG
+        #expect(perBlockMs < 0.04, "LayerChain \(perBlockMs) ms per block")
+        #endif
     }
 }

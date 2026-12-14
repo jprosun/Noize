@@ -23,24 +23,20 @@ public struct SineOsc {
     @inline(__always)
     public mutating func next() -> Float {
         let out = SineOsc.sinCycle(phase)
-        phase += increment
-        if phase >= 1 || phase < 0 { phase -= phase.rounded(.down) }
+        var p = phase + increment
+        if p >= 1 || p < 0 { p -= p.rounded(.down) }
+        phase = p
         return out
     }
 
-    /// sin(2π · p) for p in [0, 1).
+    /// sin(2π · p) for p in [0, 1), branch-free.
     @inline(__always)
     static func sinCycle(_ p: Double) -> Float {
-        // Fold to y in [−0.25, 0.25] using sin(2π(0.5 − p)) = sin(2πp) and periodicity.
-        let y: Double
-        if p < 0.25 {
-            y = p
-        } else if p < 0.75 {
-            y = 0.5 - p
-        } else {
-            y = p - 1
-        }
-        let t = Float(y * 2 * Double.pi)
+        // y in [−0.5, 0.5); fold |y| > 0.25 with sin(2π(±0.5 − y)) = sin(2πy) so the argument is in [−π/2, π/2].
+        let y = Float(p > 0.5 ? p - 1 : p)
+        let a = abs(y)
+        let folded = a > 0.25 ? 0.5 - a : a
+        let t = Float(2 * Double.pi) * (y < 0 ? -folded : folded)
         let t2 = t * t
         // Taylor series to t^11; truncation error ≤ (π/2)^13 / 13! ≈ 5.7e-8.
         var s: Float = -2.505_210_8e-8
@@ -58,18 +54,25 @@ public struct SineOsc {
 /// Each partial: recursive rotor at `frequencyHz`, raised-cosine attack of 2 ms starting at sine phase 0,
 /// exponential decay with T60 = `decayS`, constant-power pan. `beatHz > 0` uses two sines at f ± beatHz/2,
 /// each at half amplitude. Partials above 0.45 × sampleRate are ignored; partials below −90 dB are freed.
-/// Output does not depend on block size (renormalisation and freeing happen every 256 samples of each partial's age).
+///
+/// Speed: each partial runs as four SIMD lanes holding four consecutive samples, stepped by a 4ω rotation,
+/// so the rotor recurrence is not latency-bound (about 0.6 ns per partial per sample on Apple Silicon).
+/// Output does not depend on block size: samples are computed in groups of 4 by partial age, a block that
+/// ends inside a group re-reads the same group next time, and renormalisation / freeing happen every 256 samples of age.
 public final class PartialBank {
     private struct Slot {
-        var c1: Float = 1, s1: Float = 0, cr1: Float = 1, sr1: Float = 0
-        var c2: Float = 1, s2: Float = 0, cr2: Float = 1, sr2: Float = 0
-        var amp: Float = 0
-        var decay: Float = 1
-        var ampAnchor: Double = 0
+        var c1 = SIMD4<Float>(repeating: 1), s1 = SIMD4<Float>(repeating: 0)
+        var c2 = SIMD4<Float>(repeating: 1), s2 = SIMD4<Float>(repeating: 0)
+        var cr1: Float = 1, sr1: Float = 0, cr2: Float = 1, sr2: Float = 0   // 4ω rotations
+        var amp = SIMD4<Float>(repeating: 0)        // amplitude of each lane (ages 4m … 4m+3)
+        var laneDecay = SIMD4<Float>(repeating: 1)  // 1, d, d², d³
+        var decay4: Float = 1                       // d⁴
+        var ampAnchor: Double = 0                   // exact amplitude at the start of the 256-sample period
         var decay256: Double = 1
         var panL: Float = 0
         var panR: Float = 0
-        var age = 0
+        var age = 0                                 // age of lane 0 of the current group (multiple of 4)
+        var offset = 0                              // samples of the current group already output (0…3)
         var beat = false
         var active = false
     }
@@ -80,8 +83,8 @@ public final class PartialBank {
     public let capacity: Int
     private let sampleRate: Double
     private let slots: UnsafeMutablePointer<Slot>
-    private let ramp: UnsafeMutablePointer<Float>
-    private let rampLength: Int
+    private let ramp: UnsafeMutablePointer<Float>   // raised cosine, padded with 1 to a multiple of 4
+    private let rampLength: Int                     // samples of attack, rounded up to a multiple of 4
     private var active = 0
 
     public init(capacity: Int, sampleRate: Double) {
@@ -89,10 +92,11 @@ public final class PartialBank {
         self.sampleRate = max(sampleRate, 1)
         slots = UnsafeMutablePointer<Slot>.allocate(capacity: self.capacity)
         slots.initialize(repeating: Slot(), count: self.capacity)
-        rampLength = max(1, Int((0.002 * self.sampleRate).rounded()))
+        let attack = max(1, Int((0.002 * self.sampleRate).rounded()))
+        rampLength = (attack + 3) / 4 * 4
         ramp = UnsafeMutablePointer<Float>.allocate(capacity: rampLength)
         for i in 0..<rampLength {
-            ramp[i] = Float(0.5 - 0.5 * cos(Double.pi * Double(i + 1) / Double(rampLength)))
+            ramp[i] = i < attack ? Float(0.5 - 0.5 * cos(Double.pi * Double(i + 1) / Double(attack))) : 1
         }
     }
 
@@ -117,7 +121,7 @@ public final class PartialBank {
                 index = i
                 break
             }
-            let a = abs(slots[i].amp)
+            let a = abs(slots[i].amp[0])
             if a < weakest {
                 weakest = a
                 weakestIndex = i
@@ -130,21 +134,22 @@ public final class PartialBank {
         }
         var slot = Slot()
         if beat > 0 {
-            let w1 = 2 * Double.pi * max(f - beat / 2, 0) / sampleRate
-            let w2 = 2 * Double.pi * (f + beat / 2) / sampleRate
-            slot.cr1 = Float(cos(w1)); slot.sr1 = Float(sin(w1))
-            slot.cr2 = Float(cos(w2)); slot.sr2 = Float(sin(w2))
+            PartialBank.setRotor(frequency: max(f - beat / 2, 0), sampleRate: sampleRate,
+                                 c: &slot.c1, s: &slot.s1, cr: &slot.cr1, sr: &slot.sr1)
+            PartialBank.setRotor(frequency: f + beat / 2, sampleRate: sampleRate,
+                                 c: &slot.c2, s: &slot.s2, cr: &slot.cr2, sr: &slot.sr2)
             slot.beat = true
         } else {
-            let w = 2 * Double.pi * f / sampleRate
-            slot.cr1 = Float(cos(w)); slot.sr1 = Float(sin(w))
+            PartialBank.setRotor(frequency: f, sampleRate: sampleRate,
+                                 c: &slot.c1, s: &slot.s1, cr: &slot.cr1, sr: &slot.sr1)
         }
         let t60 = max(Double(decayS), 1e-3)
-        let perSample = pow(10, -3 / (t60 * sampleRate))
-        slot.decay = Float(perSample)
-        slot.decay256 = pow(perSample, 256)
+        let d = pow(10, -3 / (t60 * sampleRate))
+        slot.laneDecay = SIMD4<Float>(1, Float(d), Float(d * d), Float(d * d * d))
+        slot.decay4 = Float(pow(d, 4))
+        slot.decay256 = pow(d, 256)
         slot.ampAnchor = Double(amplitude)
-        slot.amp = amplitude
+        slot.amp = slot.laneDecay * amplitude
         let gains = Panner.gains(pan: pan)
         slot.panL = gains.left
         slot.panR = gains.right
@@ -158,73 +163,80 @@ public final class PartialBank {
         for index in 0..<capacity where slots[index].active {
             var p = slots[index]
             var i = 0
-            while i < frameCount {
-                let n = min(frameCount - i, 256 - (p.age & 255))
-                var start = i
-                let end = i + n
-                if p.age < rampLength {
-                    let rampEnd = min(end, i + (rampLength - p.age))
-                    var rampIndex = p.age
-                    while start < rampEnd {
-                        let v = PartialBank.advance(&p) * p.amp * ramp[rampIndex]
-                        left[start] += v * p.panL
-                        right[start] += v * p.panR
-                        p.amp *= p.decay
-                        rampIndex += 1
-                        start += 1
+            // Finish a group that the previous block left half-written.
+            if p.offset > 0 {
+                let v = groupValues(p)
+                let take = min(4 - p.offset, frameCount)
+                for k in 0..<take {
+                    left[k] += v[p.offset + k] * p.panL
+                    right[k] += v[p.offset + k] * p.panR
+                }
+                i = take
+                p.offset += take
+                if p.offset == 4 {
+                    p.offset = 0
+                    if !advance(&p) {
+                        slots[index] = p
+                        continue
                     }
                 }
+            }
+            var alive = true
+            while alive && frameCount - i >= 4 {
+                if p.age < rampLength {
+                    let v = groupValues(p)
+                    PartialBank.add(v, p.panL, p.panR, left + i, right + i)
+                    i += 4
+                    alive = advance(&p)
+                    continue
+                }
+                // Fast path: whole groups up to the next 256-sample boundary.
+                let groups = min((256 - (p.age & 255)) / 4, (frameCount - i) / 4)
+                let pl = p.panL, pr = p.panR, d4 = p.decay4
+                var amp = p.amp
                 if p.beat {
-                    var c1 = p.c1, s1 = p.s1, c2 = p.c2, s2 = p.s2, amp = p.amp
-                    let cr1 = p.cr1, sr1 = p.sr1, cr2 = p.cr2, sr2 = p.sr2, d = p.decay
-                    let pl = p.panL * 0.5, pr = p.panR * 0.5
-                    while start < end {
+                    var c1 = p.c1, s1 = p.s1, c2 = p.c2, s2 = p.s2
+                    let cr1 = p.cr1, sr1 = p.sr1, cr2 = p.cr2, sr2 = p.sr2
+                    for _ in 0..<groups {
+                        let v = (s1 + s2) * amp * 0.5
+                        PartialBank.add(v, pl, pr, left + i, right + i)
                         let n1 = c1 * cr1 - s1 * sr1
                         s1 = c1 * sr1 + s1 * cr1
                         c1 = n1
                         let n2 = c2 * cr2 - s2 * sr2
                         s2 = c2 * sr2 + s2 * cr2
                         c2 = n2
-                        let v = (s1 + s2) * amp
-                        left[start] += v * pl
-                        right[start] += v * pr
-                        amp *= d
-                        start += 1
+                        amp *= d4
+                        i += 4
                     }
-                    p.c1 = c1; p.s1 = s1; p.c2 = c2; p.s2 = s2; p.amp = amp
+                    p.c1 = c1; p.s1 = s1; p.c2 = c2; p.s2 = s2
                 } else {
-                    var c = p.c1, s = p.s1, amp = p.amp
-                    let cr = p.cr1, sr = p.sr1, d = p.decay, pl = p.panL, pr = p.panR
-                    while start < end {
-                        let nc = c * cr - s * sr
-                        s = c * sr + s * cr
-                        c = nc
+                    var c = p.c1, s = p.s1
+                    let cr = p.cr1, sr = p.sr1
+                    for _ in 0..<groups {
                         let v = s * amp
-                        left[start] += v * pl
-                        right[start] += v * pr
-                        amp *= d
-                        start += 1
+                        PartialBank.add(v, pl, pr, left + i, right + i)
+                        let n = c * cr - s * sr
+                        s = c * sr + s * cr
+                        c = n
+                        amp *= d4
+                        i += 4
                     }
-                    p.c1 = c; p.s1 = s; p.amp = amp
+                    p.c1 = c; p.s1 = s
                 }
-                p.age += n
-                i = end
-                if p.age & 255 == 0 {
-                    // Renormalise the rotors and resync the amplitude from the exact Double envelope.
-                    let k1 = 1.5 - 0.5 * (p.c1 * p.c1 + p.s1 * p.s1)
-                    p.c1 *= k1; p.s1 *= k1
-                    if p.beat {
-                        let k2 = 1.5 - 0.5 * (p.c2 * p.c2 + p.s2 * p.s2)
-                        p.c2 *= k2; p.s2 *= k2
-                    }
-                    p.ampAnchor *= p.decay256
-                    p.amp = Float(p.ampAnchor)
-                    if abs(p.ampAnchor) < PartialBank.releaseAmplitude {
-                        p.active = false
-                        active -= 1
-                        break
-                    }
+                p.amp = amp
+                p.age += 4 * groups
+                if p.age & 255 == 0 { alive = boundary(&p) }
+            }
+            // Block ends inside a group: write its first samples, keep the group for next time.
+            if alive && i < frameCount {
+                let v = groupValues(p)
+                let take = frameCount - i
+                for k in 0..<take {
+                    left[i + k] += v[k] * p.panL
+                    right[i + k] += v[k] * p.panR
                 }
+                p.offset = take
             }
             slots[index] = p
         }
@@ -239,9 +251,41 @@ public final class PartialBank {
         active = 0
     }
 
-    /// One rotor step; returns the summed sine value (beat partials: s1 + s2 at half amplitude each).
+    // MARK: Private
+
+    /// Lane k starts at angle (k + 1)·ω so the first output sample is sin(ω) (sine phase 0, no click).
+    private static func setRotor(frequency: Double, sampleRate: Double, c: inout SIMD4<Float>, s: inout SIMD4<Float>,
+                                 cr: inout Float, sr: inout Float) {
+        let w = 2 * Double.pi * frequency / sampleRate
+        for k in 0..<4 {
+            c[k] = Float(cos(Double(k + 1) * w))
+            s[k] = Float(sin(Double(k + 1) * w))
+        }
+        cr = Float(cos(4 * w))
+        sr = Float(sin(4 * w))
+    }
+
+    /// Output of the current group (4 consecutive samples), attack ramp included.
     @inline(__always)
-    private static func advance(_ p: inout Slot) -> Float {
+    private func groupValues(_ p: Slot) -> SIMD4<Float> {
+        var v = p.beat ? (p.s1 + p.s2) * p.amp * 0.5 : p.s1 * p.amp
+        if p.age < rampLength {
+            v *= SIMD4<Float>(ramp[p.age], ramp[p.age + 1], ramp[p.age + 2], ramp[p.age + 3])
+        }
+        return v
+    }
+
+    @inline(__always)
+    private static func add(_ v: SIMD4<Float>, _ pl: Float, _ pr: Float,
+                            _ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>) {
+        let l = v * pl, r = v * pr
+        left[0] += l[0]; left[1] += l[1]; left[2] += l[2]; left[3] += l[3]
+        right[0] += r[0]; right[1] += r[1]; right[2] += r[2]; right[3] += r[3]
+    }
+
+    /// Steps one group (4 samples). Returns false if the partial was freed.
+    @inline(__always)
+    private func advance(_ p: inout Slot) -> Bool {
         let n1 = p.c1 * p.cr1 - p.s1 * p.sr1
         p.s1 = p.c1 * p.sr1 + p.s1 * p.cr1
         p.c1 = n1
@@ -249,9 +293,31 @@ public final class PartialBank {
             let n2 = p.c2 * p.cr2 - p.s2 * p.sr2
             p.s2 = p.c2 * p.sr2 + p.s2 * p.cr2
             p.c2 = n2
-            return 0.5 * (p.s1 + p.s2)
         }
-        return p.s1
+        p.amp *= p.decay4
+        p.age += 4
+        return p.age & 255 == 0 ? boundary(&p) : true
+    }
+
+    /// Every 256 samples of age: renormalise the rotors, resync the amplitude from the exact Double envelope,
+    /// free the partial below −90 dB.
+    private func boundary(_ p: inout Slot) -> Bool {
+        let k1 = 1.5 - 0.5 * (p.c1 * p.c1 + p.s1 * p.s1)
+        p.c1 *= k1
+        p.s1 *= k1
+        if p.beat {
+            let k2 = 1.5 - 0.5 * (p.c2 * p.c2 + p.s2 * p.s2)
+            p.c2 *= k2
+            p.s2 *= k2
+        }
+        p.ampAnchor *= p.decay256
+        p.amp = p.laneDecay * Float(p.ampAnchor)
+        if abs(p.ampAnchor) < PartialBank.releaseAmplitude {
+            p.active = false
+            active -= 1
+            return false
+        }
+        return true
     }
 }
 

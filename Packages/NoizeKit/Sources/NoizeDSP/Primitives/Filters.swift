@@ -116,6 +116,12 @@ public struct Biquad {
         let y = b0 * x + z1
         z1 = b1 * x - a1 * y + z2 + 1e-20
         z2 = b2 * x - a2 * y
+        // Runaway guard: DF2T can diverge if coefficients jump every sample (misuse) or the input is NaN.
+        // Never triggers in normal use; keeps Inf/NaN out of the graph.
+        if !(abs(z1) < 1e6) {
+            z1 = 0
+            z2 = 0
+        }
         return y
     }
 

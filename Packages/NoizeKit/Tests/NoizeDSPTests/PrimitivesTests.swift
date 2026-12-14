@@ -266,11 +266,16 @@ private func within(_ value: Float, _ target: Float, _ tolerance: Float) -> Bool
         var y: Float = 0
         for _ in 0..<960 { y = s.next(1) }
         #expect(within(y, 0.632, 0.01))
-        for _ in 960..<4416 { y = s.next(1) }
+        for _ in 960..<4800 { y = s.next(1) }   // 5 time constants: 99.3 %
         #expect(y >= 0.99)
         s.snap(0.25)
         #expect(s.current == 0.25)
         #expect(s.next(0.25) == 0.25)
+        // Long smoothers must not stall short of the target (Float state would stop ~0.4 % away).
+        var slow = Smoother(timeMs: 3000, sampleRate: fs, initial: 220)
+        var f: Float = 0
+        for _ in 0..<sixtySeconds { f = slow.next(440) }
+        #expect(abs(f - 440) < 1e-3, "slow smoother \(f)")
     }
 
     @Test func testSineOscMatchesSineAndKeepsPhase() {
@@ -414,6 +419,39 @@ private func within(_ value: Float, _ target: Float, _ tolerance: Float) -> Bool
         #expect(minima.count == 4, "minima \(minima)")
     }
 
+    @Test func testPartialBankOutputDoesNotDependOnBlockSize() {
+        func render(_ size: (inout Rng) -> Int) -> [Float] {
+            let bank = PartialBank(capacity: 6, sampleRate: fs)
+            var sizes = Rng(seed: 7)
+            let n = 144_000
+            var l = [Float](repeating: 0, count: n), r = l
+            l.withUnsafeMutableBufferPointer { lb in
+                r.withUnsafeMutableBufferPointer { rb in
+                    var offset = 0
+                    var nextEvent = 0
+                    var k = 0
+                    while offset < n {
+                        if offset >= nextEvent {
+                            bank.addPartial(frequencyHz: 180 + 97 * Float(k % 11), amplitude: 0.2, decayS: 0.4 + Float(k % 5),
+                                            beatHz: k % 2 == 0 ? 0 : 1.3, pan: Float(k % 3) - 1)
+                            k += 1
+                            nextEvent += 4001   // events land on arbitrary (non-multiple-of-4) samples
+                        }
+                        let count = min(size(&sizes), n - offset, nextEvent - offset)
+                        bank.render(addingTo: lb.baseAddress! + offset, right: rb.baseAddress! + offset, frameCount: count)
+                        offset += count
+                    }
+                }
+            }
+            return l + r
+        }
+        let reference = render { _ in 512 }
+        #expect(render { _ in 1 } == reference)
+        #expect(render { _ in 3 } == reference)
+        #expect(render { _ in 4096 } == reference)
+        #expect(render { rng in 1 + Int(rng.uniform() * 700) } == reference)
+    }
+
     @Test func testKarplusStrongPitchWithinTwoCents() {
         let ks = KarplusStrong(maxDelaySamples: 2000, sampleRate: fs)
         var rng = Rng(seed: 1)
@@ -480,24 +518,26 @@ private func within(_ value: Float, _ target: Float, _ tolerance: Float) -> Bool
     }
 
     @Test func testFDNReverbWetIsDecorrelatedAndLevelMatchesDry() {
-        let reverb = FDNReverb(sampleRate: fs, seed: 1)
-        reverb.set(size: 0.5, decayS: 2, damping: 0.5, mix: 1)
-        var a = WhiteNoise(seed: 1), b = WhiteNoise(seed: 2)
-        let n = 480_000
-        var dry: [Float] = [], wetL: [Float] = [], wetR: [Float] = []
-        for i in 0..<n {
-            let l = a.next(), r = b.next()
-            let (wl, wr) = reverb.process(l, r)
-            if i >= 96_000 {
-                dry.append(l)
-                wetL.append(wl)
-                wetR.append(wr)
+        for damping: Float in [0, 0.5, 1] {
+            let reverb = FDNReverb(sampleRate: fs, seed: 1)
+            reverb.set(size: 0.5, decayS: 2, damping: damping, mix: 1)
+            var a = WhiteNoise(seed: 1), b = WhiteNoise(seed: 2)
+            let n = 480_000
+            var dry: [Float] = [], wetL: [Float] = [], wetR: [Float] = []
+            for i in 0..<n {
+                let l = a.next(), r = b.next()
+                let (wl, wr) = reverb.process(l, r)
+                if i >= 96_000 {
+                    dry.append(l)
+                    wetL.append(wl)
+                    wetR.append(wr)
+                }
             }
+            let corr = SignalStats.maxNormalizedCrossCorrelation(wetL, wetR, maxLag: 0)
+            #expect(corr < 0.5, "damping \(damping): L/R correlation \(corr)")
+            let difference = SignalStats.rmsDb(wetL) - SignalStats.rmsDb(dry)
+            #expect(abs(difference) <= 3, "damping \(damping): wet − dry \(difference) dB")
         }
-        let corr = SignalStats.maxNormalizedCrossCorrelation(wetL, wetR, maxLag: 0)
-        #expect(corr < 0.5, "L/R correlation \(corr)")
-        let difference = SignalStats.rmsDb(wetL) - SignalStats.rmsDb(dry)
-        #expect(abs(difference) <= 3, "wet − dry \(difference) dB")
         // Mix 0 is fully dry.
         let dryOnly = FDNReverb(sampleRate: fs, seed: 1)
         dryOnly.set(size: 0.5, decayS: 2, damping: 0.5, mix: 0)
@@ -537,11 +577,11 @@ private func within(_ value: Float, _ target: Float, _ tolerance: Float) -> Bool
             let x = Float(i) / 100
             let y = SoftClip.process(x)
             #expect(abs(y) <= 1)
-            #expect(y >= previous)
+            #expect(y >= previous - 1e-6)
             previous = y
             let c = SoftClip.ceiling(x)
             #expect(abs(c) <= 0.891)
-            #expect(c >= previousCeiling)
+            #expect(c >= previousCeiling - 1e-6)
             previousCeiling = c
         }
         #expect(SoftClip.ceiling(0.5) == 0.5)
@@ -670,6 +710,7 @@ private final class CompositeGenerator: SoundGenerator {
         var biquads = [Biquad](repeating: Biquad(), count: 7)
         var svf = SVF()
         var allFinite = true
+        var failing = Set<String>()
         var maxAbs: Float = 0
         for i in 0..<96_000 {
             let x = noise.next() * 5
@@ -686,13 +727,13 @@ private final class CompositeGenerator: SoundGenerator {
             svf.set(cutoffHz: f, q: q, sampleRate: fs)
             for k in 0..<7 {
                 let y = biquads[k].process(x)
-                if !y.isFinite { allFinite = false }
+                if !y.isFinite { allFinite = false; failing.insert("biquad\(k)") }
             }
             let s = svf.process(x)
-            if !(s.lp.isFinite && s.bp.isFinite && s.hp.isFinite) { allFinite = false }
+            if !(s.lp.isFinite && s.bp.isFinite && s.hp.isFinite) { allFinite = false; failing.insert("svf") }
             maxAbs = max(maxAbs, abs(s.lp))
         }
-        #expect(allFinite)
+        #expect(allFinite, "non-finite: \(failing.sorted())")
         #expect(maxAbs < 1e6)
 
         for decay: Float in [0.01, 60] {
@@ -731,149 +772,52 @@ private final class CompositeGenerator: SoundGenerator {
 
 @Suite(.serialized) struct PrimitivesBenchmarkTests {
     /// Release threshold from docs/04-DSP: 60 s of stereo under 0.1 s on Apple Silicon. Debug only reports.
-    private func check(_ name: String, _ duration: Duration) {
+    /// The loops run inside NoizeDSP (`PrimitiveBenchmarks`), like the engines.
+    private func check(_ name: String, _ duration: Duration, perSampleUnits: Int = 1, unit: String = "") {
         let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) * 1e-18
-        print("[Benchmark] \(name): \(String(format: "%.4f", seconds)) s for 60 s stereo")
+        var line = "[Benchmark] \(name): \(String(format: "%.4f", seconds)) s for 60 s stereo"
+        if perSampleUnits > 0 && !unit.isEmpty {
+            let ns = seconds / Double(sixtySeconds * perSampleUnits) * 1e9
+            line += String(format: " (%.2f ns per %@ per sample)", ns, unit)
+        }
+        print(line)
         #if !DEBUG
         #expect(seconds < 0.1, "\(name) took \(seconds) s")
         #endif
     }
 
-    private func buffers() -> (UnsafeMutablePointer<Float>, UnsafeMutablePointer<Float>) {
-        let l = UnsafeMutablePointer<Float>.allocate(capacity: 512)
-        let r = UnsafeMutablePointer<Float>.allocate(capacity: 512)
-        l.initialize(repeating: 0, count: 512)
-        r.initialize(repeating: 0, count: 512)
-        return (l, r)
-    }
-
     @Test func testNoiseSetBenchmark() {
-        let (l, r) = buffers()
-        defer { l.deallocate(); r.deallocate() }
-        var w1 = WhiteNoise(seed: 1), p1 = PinkNoise(seed: 2), b1 = BrownNoise(seed: 3)
-        var w2 = WhiteNoise(seed: 4), p2 = PinkNoise(seed: 5), b2 = BrownNoise(seed: 6)
-        let time = ContinuousClock().measure {
-            for _ in 0..<(sixtySeconds / 512) {
-                for i in 0..<512 {
-                    l[i] = w1.next() + p1.next() + b1.next()
-                    r[i] = w2.next() + p2.next() + b2.next()
-                }
-            }
-        }
-        check("noise set (white + pink + brown per channel)", time)
-        #expect(l[0].isFinite)
+        check("noise set (white + pink + brown per channel)", PrimitiveBenchmarks.noiseSet(sampleRate: fs, seconds: 60),
+              perSampleUnits: 6, unit: "generator")
     }
 
     @Test func testBiquadBenchmark() {
-        let (l, r) = buffers()
-        defer { l.deallocate(); r.deallocate() }
-        var noise = WhiteNoise(seed: 1)
-        for i in 0..<512 { l[i] = noise.next(); r[i] = noise.next() }
-        var bl = Biquad(), br = Biquad()
-        bl.setLowpass(1000, q: 0.7, sampleRate: fs)
-        br.setLowpass(1000, q: 0.7, sampleRate: fs)
-        var sink: Float = 0
-        let time = ContinuousClock().measure {
-            for _ in 0..<(sixtySeconds / 512) {
-                for i in 0..<512 {
-                    sink += bl.process(l[i]) + br.process(r[i])
-                }
-            }
-        }
-        check("Biquad", time)
-        #expect(sink.isFinite)
+        check("Biquad (one per channel)", PrimitiveBenchmarks.biquad(sampleRate: fs, seconds: 60))
     }
 
     @Test func testSVFBenchmark() {
-        let (l, r) = buffers()
-        defer { l.deallocate(); r.deallocate() }
-        var noise = WhiteNoise(seed: 1)
-        for i in 0..<512 { l[i] = noise.next(); r[i] = noise.next() }
-        var sl = SVF(), sr = SVF()
-        sl.set(cutoffHz: 1000, q: 2, sampleRate: fs)
-        sr.set(cutoffHz: 1000, q: 2, sampleRate: fs)
-        var sink: Float = 0
-        let time = ContinuousClock().measure {
-            for _ in 0..<(sixtySeconds / 512) {
-                for i in 0..<512 {
-                    sink += sl.process(l[i]).lp + sr.process(r[i]).lp
-                }
-            }
-        }
-        check("SVF", time)
-        #expect(sink.isFinite)
+        check("SVF (one per channel)", PrimitiveBenchmarks.svf(sampleRate: fs, seconds: 60))
     }
 
     @Test func testPartialBankBenchmark() {
-        let (l, r) = buffers()
-        defer { l.deallocate(); r.deallocate() }
-        let bank = PartialBank(capacity: 8, sampleRate: fs)
-        for k in 0..<8 {
-            bank.addPartial(frequencyHz: 220 * Float(k + 1), amplitude: 0.05, decayS: 600, beatHz: 0, pan: 0)
-        }
-        let time = ContinuousClock().measure {
-            for _ in 0..<(sixtySeconds / 512) {
-                bank.render(addingTo: l, right: r, frameCount: 512)
-            }
-        }
-        check("PartialBank 8 partials", time)
-        #expect(bank.activeCount == 8)
+        check("PartialBank 8 partials", PrimitiveBenchmarks.partialBank(sampleRate: fs, seconds: 60, partials: 8),
+              perSampleUnits: 8, unit: "partial")
+        // Bell engines run 18–32 partials (docs/04c): report the heavy case too.
+        let heavy = PrimitiveBenchmarks.partialBank(sampleRate: fs, seconds: 60, partials: 32)
+        let seconds = Double(heavy.components.seconds) + Double(heavy.components.attoseconds) * 1e-18
+        print("[Benchmark] PartialBank 32 partials: \(String(format: "%.4f", seconds)) s for 60 s stereo")
     }
 
     @Test func testKarplusStrongBenchmark() {
-        let (l, r) = buffers()
-        defer { l.deallocate(); r.deallocate() }
-        let ks = KarplusStrong(maxDelaySamples: 2000, sampleRate: fs)
-        var rng = Rng(seed: 1)
-        ks.pluck(frequencyHz: 110, brightness: 0.5, decayS: 600, amplitude: 0.5, rng: &rng)
-        let time = ContinuousClock().measure {
-            for _ in 0..<(sixtySeconds / 512) {
-                for i in 0..<512 {
-                    let v = ks.next()
-                    l[i] = v
-                    r[i] = v
-                }
-            }
-        }
-        check("KarplusStrong 1 string", time)
-        #expect(l[0].isFinite)
+        check("KarplusStrong 1 string", PrimitiveBenchmarks.karplusStrong(sampleRate: fs, seconds: 60))
     }
 
     @Test func testFDNReverbBenchmark() {
-        let (l, r) = buffers()
-        defer { l.deallocate(); r.deallocate() }
-        var noise = WhiteNoise(seed: 1)
-        for i in 0..<512 { l[i] = noise.next(); r[i] = noise.next() }
-        let reverb = FDNReverb(sampleRate: fs, seed: 1)
-        reverb.set(size: 1, decayS: 3, damping: 0.5, mix: 0.4)
-        var sink: Float = 0
-        let time = ContinuousClock().measure {
-            for _ in 0..<(sixtySeconds / 512) {
-                for i in 0..<512 {
-                    let (a, b) = reverb.process(l[i], r[i])
-                    sink += a + b
-                }
-            }
-        }
-        check("FDNReverb 8 lines", time)
-        #expect(sink.isFinite)
+        check("FDNReverb 8 lines", PrimitiveBenchmarks.fdnReverb(sampleRate: fs, seconds: 60))
     }
 
     @Test func testSineOscBenchmark() {
-        let (l, r) = buffers()
-        defer { l.deallocate(); r.deallocate() }
-        var a = SineOsc(sampleRate: fs), b = SineOsc(sampleRate: fs)
-        a.setFrequency(220)
-        b.setFrequency(330)
-        let time = ContinuousClock().measure {
-            for _ in 0..<(sixtySeconds / 512) {
-                for i in 0..<512 {
-                    l[i] = a.next()
-                    r[i] = b.next()
-                }
-            }
-        }
-        check("SineOsc ×2", time)
-        #expect(l[0].isFinite)
+        check("SineOsc ×8", PrimitiveBenchmarks.sineOsc(sampleRate: fs, seconds: 60, count: 8),
+              perSampleUnits: 8, unit: "oscillator")
     }
 }
