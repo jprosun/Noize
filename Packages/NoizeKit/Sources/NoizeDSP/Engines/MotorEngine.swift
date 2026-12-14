@@ -171,6 +171,72 @@ final class LifeRoom {
         return (left * dry + (e0 - e2) * wet, right * dry + (e1 - e3) * wet)
     }
 
+    /// `process(_:_:)` cho cả khối, ghi đè tại chỗ. Cùng phép tính, cùng thứ tự (khớp từng bit), nhưng trạng thái nằm
+    /// trong biến cục bộ suốt vòng lặp thay vì nạp lại qua class mỗi mẫu.
+    func process(left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frameCount: Int) {
+        let buf = buffer
+        let p0 = buf + off.0, p1 = buf + off.1, p2 = buf + off.2, p3 = buf + off.3
+        let n0 = len.0, n1 = len.1, n2 = len.2, n3 = len.3
+        var i0 = idx.0, i1 = idx.1, i2 = idx.2, i3 = idx.3
+        var d0 = d.0, d1 = d.1, d2 = d.2, d3 = d.3
+        var l0 = lf.0, l1 = lf.1, l2 = lf.2, l3 = lf.3
+        var quiet = self.quiet, idle = self.idle
+        let a = damp, b = 1 - damp
+        let c = cutCoefficient, cb = 1 - cutCoefficient
+        let gain = self.gain, dry = self.dry, wet = self.wet
+        for frame in 0..<frameCount {
+            let left0 = left[frame], right0 = right[frame]
+            let input = 0.5 * (left0 + right0)
+            if abs(input) > 1e-7 {
+                quiet = 0
+                idle = false
+            } else if idle {
+                left[frame] = left0 * dry
+                right[frame] = right0 * dry
+                continue
+            } else {
+                quiet += 1
+                if quiet >= 512, quiet & 63 == 0, d0 * d0 + d1 * d1 + d2 * d2 + d3 * d3 < 1e-12 {
+                    buf.update(repeating: 0, count: capacity)
+                    i0 = 0; i1 = 0; i2 = 0; i3 = 0
+                    d0 = 0; d1 = 0; d2 = 0; d3 = 0
+                    l0 = 0; l1 = 0; l2 = 0; l3 = 0
+                    idle = true
+                    left[frame] = left0 * dry
+                    right[frame] = right0 * dry
+                    continue
+                }
+            }
+            let y0 = p0[i0], y1 = p1[i1]
+            let y2 = p2[i2], y3 = p3[i3]
+            d0 = b * y0 + a * d0 + 1e-20
+            d1 = b * y1 + a * d1 + 1e-20
+            d2 = b * y2 + a * d2 + 1e-20
+            d3 = b * y3 + a * d3 + 1e-20
+            l0 = cb * d0 + c * l0 + 1e-20
+            l1 = cb * d1 + c * l1 + 1e-20
+            l2 = cb * d2 + c * l2 + 1e-20
+            l3 = cb * d3 + c * l3 + 1e-20
+            let e0 = d0 - l0, e1 = d1 - l1, e2 = d2 - l2, e3 = d3 - l3
+            let sum = 0.5 * (e0 + e1 + e2 + e3)
+            p0[i0] = (e0 - sum) * gain + input
+            p1[i1] = (e1 - sum) * gain - input
+            p2[i2] = (e2 - sum) * gain + input
+            p3[i3] = (e3 - sum) * gain - input
+            i0 += 1; if i0 >= n0 { i0 = 0 }
+            i1 += 1; if i1 >= n1 { i1 = 0 }
+            i2 += 1; if i2 >= n2 { i2 = 0 }
+            i3 += 1; if i3 >= n3 { i3 = 0 }
+            left[frame] = left0 * dry + (e0 - e2) * wet
+            right[frame] = right0 * dry + (e1 - e3) * wet
+        }
+        idx = (i0, i1, i2, i3)
+        d = (d0, d1, d2, d3)
+        lf = (l0, l1, l2, l3)
+        self.quiet = quiet
+        self.idle = idle
+    }
+
     /// Xóa đuôi vang (cho `SoundGenerator.reset()`).
     func reset() {
         clear()

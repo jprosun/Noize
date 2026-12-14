@@ -156,6 +156,44 @@ public final class LayerChain: @unchecked Sendable {
 
         let gStep = (g1 - g0) / Float(n)
         let calibration = self.calibration
+        // Steady state (smoothers at an exact fixed point, no fade, no removal, no cut filter and none about to
+        // start): the same arithmetic as the general loop below without the per-sample smoother updates, bit for bit.
+        let edge = Float(min(19_900, 0.45 * sampleRate))
+        if audible && !st.removing && st.fadeInCount >= st.fadeInLength && !st.lowEnabled && !st.highEnabled
+            && st.lowCutTarget <= LayerChain.lowCutBypassHz && st.highCutTarget >= edge
+            && st.layerSmoother.isSettled(at: layerTarget) && st.panLeft.isSettled(at: panLeftTarget)
+            && st.panRight.isSettled(at: panRightTarget) {
+            let fadeIn: Float = 1
+            let envelope = st.layerSmoother.current * fadeIn * st.removalLevel
+            let panLeft = st.panLeft.current, panRight = st.panRight.current
+            if envelope < 1e-6 {
+                st.silentFrames = st.silentFrames > Int.max - n ? Int.max : st.silentFrames + n
+            } else {
+                st.silentFrames = 0
+            }
+            // Runs end on control-tick boundaries, so the tick happens at the same frames as in the loop below.
+            let interval = LayerChain.controlInterval
+            var i = 0
+            while i < n {
+                let phase = Int(st.frame & Int64(interval - 1))
+                if phase == 0 { LayerChain.controlTick(&st, sampleRate: sampleRate) }
+                let end = min(n, i + interval - phase)
+                var animateGain = st.animateGain
+                let animateStep = st.animateStep
+                for j in i..<end {
+                    animateGain += animateStep
+                    let master = g0 + gStep * Float(j)
+                    let g = envelope * animateGain * calibration * master
+                    left[j] = left[j] * (panLeft * g)
+                    right[j] = right[j] * (panRight * g)
+                }
+                st.animateGain = animateGain
+                st.frame += Int64(end - i)
+                i = end
+            }
+            state.pointee = st
+            return
+        }
         for i in 0..<n {
             if st.frame & Int64(LayerChain.controlInterval - 1) == 0 {
                 LayerChain.controlTick(&st, sampleRate: sampleRate)
@@ -238,8 +276,12 @@ public final class LayerChain: @unchecked Sendable {
         let target = powf(10, (2 * w - 1) * 6 * amount / 20)
         st.animateStep = (target - st.animateGain) / Float(controlInterval)
 
-        // Low cut.
-        let lowTarget = log2f(st.lowCutTarget)
+        // Low cut. log2f only when the target changes (same input, same result).
+        if !(st.lowCutTarget == st.lowLogSource) {
+            st.lowLogSource = st.lowCutTarget
+            st.lowLogTarget = log2f(st.lowCutTarget)
+        }
+        let lowTarget = st.lowLogTarget
         if !st.lowEnabled {
             if st.lowCutTarget > lowCutBypassHz {
                 st.lowEnabled = true
@@ -268,7 +310,11 @@ public final class LayerChain: @unchecked Sendable {
         // High cut.
         let edge = Float(min(19_900, 0.45 * sampleRate))
         let highClamped = min(st.highCutTarget, edge)
-        let highTarget = log2f(highClamped)
+        if !(highClamped == st.highLogSource) {
+            st.highLogSource = highClamped
+            st.highLogTarget = log2f(highClamped)
+        }
+        let highTarget = st.highLogTarget
         if !st.highEnabled {
             if st.highCutTarget < edge {
                 st.highEnabled = true
@@ -361,6 +407,8 @@ public final class LayerChain: @unchecked Sendable {
         var lowMixDirection: Float = -1
         var lowLogSmoother: Smoother
         var lowDesignedLog: Float = .nan
+        var lowLogSource: Float = .nan
+        var lowLogTarget: Float = 0
         var lowL1 = Biquad(), lowL2 = Biquad(), lowR1 = Biquad(), lowR2 = Biquad()
 
         var highCutTarget: Float = 20_000
@@ -369,6 +417,8 @@ public final class LayerChain: @unchecked Sendable {
         var highMixDirection: Float = -1
         var highLogSmoother: Smoother
         var highDesignedLog: Float = .nan
+        var highLogSource: Float = .nan
+        var highLogTarget: Float = 0
         var highL1 = Biquad(), highL2 = Biquad(), highR1 = Biquad(), highR2 = Biquad()
 
         init(sampleRate: Double, seed: UInt64) {

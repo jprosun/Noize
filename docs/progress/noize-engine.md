@@ -107,3 +107,13 @@ Manifest fixture riêng (`RecordingFixture`, 22 recording trỏ tới mp3 thật
 - `gustiness` → `motionDb` chỉ đổi độ dao động mức, không đổi mức trung bình (test đo độ lệch chuẩn mức 500 ms).
 - Đề xuất cho dsp: đánh dấu `@inlinable` các primitive nóng (`Biquad.process`, `SoftClip`) để mọi engine nhanh hơn.
 - Không đổi hợp đồng.
+
+## W4 tối ưu hiệu năng (wave4/noize-perf)
+
+- **Benchmark 8 lớp** (`testEightHeavyLayersRecordedAndAlgorithmicBenchmark`, Release, CPU luồng render, lần tốt nhất của 3 lần chạy): **0,789 s → 0,684 s** (các lần: 0,684–0,696 s).
+- **Khớp từng bit:** dấu vân tay FNV của 89 âm thuật toán (20 s, có đổi tham số), LayerChain (âm lượng, pan, mute, low/high cut, animate, fade master) và đồ thị 7 lớp không có sự kiện đều trùng với main 237eb46.
+- **Đã đổi:**
+  - `LayerChain`: đường chạy nhanh khi đứng yên (smoother ở điểm bất động chính xác, `Smoother.isSettled(at:)`), chạy theo khối 32 mẫu theo nhịp control tick; `log2f` của cutoff chỉ tính lại khi target đổi. Đây là phần lợi chính (~0,08 s cho 8 lớp).
+  - `FDNReverb.process(left:right:frameCount:)` và `LifeRoom.process(left:right:frameCount:)` xử lý theo khối, state nằm trong biến cục bộ; DroneEngine (space) và BabbleEngine dùng chúng. BabbleEngine chép state dùng mỗi mẫu ra biến cục bộ.
+  - Không thêm `@inlinable`: engine nằm cùng module với primitive, WMO đã inline sẵn.
+- **Sự kiện oneshot** (`RecordingEventStream`): mỗi lần phát đổi tốc độ ±3 % (nội suy tuyến tính), theo dãy tỉ lệ vàng của từng bản thu, điểm bắt đầu theo seed, nên hai lần phát cùng bản thu không bao giờ có tốc độ gần nhau. Audit không lặp §6 (10 phút): thunder_distant 0,971 → 0,607; singing_bowl 1,000 → 0,934. Các cặp > 0,9 của bowl đều là hai cửa sổ liền nhau (một tiếng chuông ngân vắt qua ranh giới 20 s), các cặp không liền nhau < 0,74. Tốc độ ±5 % cho 0,938, không khá hơn.
