@@ -61,7 +61,6 @@ Giấy phép CC0 1.0 đã đối chiếu trên trang Freesound của từng âm.
 | rain-tin-tropical.mp3 | Rain on metal sheet roof starts at 4 30 and gets louder… — https://freesound.org/people/felix.blume/sounds/673487/ (French Guiana; chỉ lấy khoảng 100 s quanh phút thứ 5, tải theo HTTP Range, cắt đúng khung MP3, không mã hóa lại) | felix.blume |
 | rain-tin-heavy.mp3 | 230729 Rain, on metallic tin roof, heavy med light, rolling thunder… — https://freesound.org/people/TRP/sounds/717874/ (chỉ lấy khoảng 80 s quanh phút thứ 5, cách cắt như trên) | TRP |
 | rain-leaves-close.mp3 | Rain, on leaves, close up, popping, brittle, NOTL, 2011.wav — https://freesound.org/people/TRP/sounds/577303/ | TRP |
-| rain-porch-plants.mp3 | rain on plants and porch and ground.flac — https://freesound.org/people/kyles/sounds/637783/ | kyles |
 
 Đợt 5 (nhóm chuông, tải ngày 14/12/2026 từ bản xem trước mp3 của Freesound, không xử lý thêm; giấy phép CC0 đối chiếu trên từng trang Freesound). Ba nhát gõ của cùng một chuông xoay (gốc khoảng 182 Hz, dùi mềm), thay bowl-1, bowl-2 là hai chuông khác tông:
 
@@ -87,11 +86,10 @@ Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-rec
 | fire-forest.mp3 | texture | campfire (nền), fireplace (nền) |
 | ocean-gentle.mp3 | cycles | ocean_waves (nền), distant_surf (nền) |
 | ocean-waves.mp3 | cycles | ocean_waves (nền), distant_surf (nền) |
-| rain-forest.mp3 | texture | rain_light (nền), rain_leaves (nền, mưa nhẹ) |
-| rain-heavy.mp3 | texture | rain_light (nền, mưa to), rain_leaves (nền, mưa to), rain_heavy (nền, mưa nhẹ hơn) |
+| rain-forest.mp3 | texture | rain_leaves (nền, mưa nhẹ) |
+| rain-heavy.mp3 | texture | rain_leaves (nền, mưa to), rain_heavy (nền, mưa nhẹ hơn) |
 | rain-leaves-close.mp3 | texture | rain_leaves (nền chính) |
-| rain-monsoon-muine.mp3 | texture | rain_heavy (nền chính) |
-| rain-porch-plants.mp3 | texture | rain_light (nền, mưa nhẹ) |
+| rain-monsoon-muine.mp3 | texture | rain_heavy (nền chính), rain_light (nền, mưa vừa) |
 | rain-tent.mp3 | texture | rain_tent (nền) |
 | rain-tin-heavy.mp3 | texture | rain_tin_roof (nền, mưa to) |
 | rain-tin-medium.mp3 | texture | rain_tin_roof (nền, mưa nhẹ) |
@@ -180,3 +178,15 @@ Hai mươi file `night-*.mp3` thay bốn file cũ của dế và chim (`crickets
 | night-owl-castle.mp3 | Tawny owl hooting — https://freesound.org/people/Patrick_Corra/sounds/745208/ | Patrick_Corra | 6 đoạn, 7 tiếng kêu | owl (sự kiện) |
 | night-cat-purr.mp3 | Purring Cat — https://freesound.org/people/gecop/sounds/522115/ | gecop | 220–320 s | cat_purr (nền) |
 | night-owl-air.mp3 | Crickets At Night - Raw sound — https://freesound.org/people/Defelozedd94/sounds/522299/ | Defelozedd94 | 42–82 s, mono, hạ rất nhỏ (−57 dBFS) làm không khí đêm dưới tiếng cú | owl (nền) |
+
+## Đợt 6 · nhóm RAIN (rain-light-…, rain-ending-…)
+
+Thay `rain-porch-plants.mp3` (mưa hiên, hạt to và gần, chủ nhân nghe như mưa đá) và làm âm mới `rain_ending` "Mưa sắp tạnh". Nguồn là bản nghe thử HQ (mp3) của Freesound tải ngày 15/12/2026; giấy phép **CC0 1.0** đã đối chiếu trên trang từng âm. Không mã hóa lại; bản nào cắt thì cắt đúng khung mp3, khoảng đã lấy ghi ở cột "Đoạn".
+
+| File | Bản gốc | Người thu | Đoạn (s của bản gốc) | Dùng cho âm |
+| --- | --- | --- | --- | --- |
+| rain-light-puddle.mp3 | Rain in puddle mud on ground, drops on soil, traffic hum, recorded in Amazon rainforest — https://freesound.org/people/felix.blume/sounds/673946/ | felix.blume | cả bản (114 s) | rain_light (nền, mưa lâm râm) |
+| rain-light-banana.mp3 | Light rain in a field of bananas trees — https://freesound.org/people/felix.blume/sounds/512334/ (Veracruz, Mexico; tải theo HTTP Range) | felix.blume | 200–320 | rain_light (nền, mưa nhẹ; ở mặc định trộn gần nửa–nửa với rain-light-puddle) |
+| rain-ending-leaves.mp3 | rain drips on wet leaves.flac — https://freesound.org/people/kyles/sounds/452297/ | kyles | 0–86 | rain_ending (nền, gần tạnh) |
+| rain-ending-drizzle.mp3 | Light rain — https://freesound.org/people/morsine/sounds/607070/ (Tehran) | morsine | cả bản (87 s) | rain_ending (nền, còn mưa nhỏ) |
+| rain-ending-gutter.mp3 | Water dripping on rain gutter — https://freesound.org/people/majkanolan/sounds/384971/ | majkanolan | 7–51, 99 giọt cắt rời | rain_ending (sự kiện, giọt máng xối) |

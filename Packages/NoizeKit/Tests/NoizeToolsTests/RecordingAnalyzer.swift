@@ -130,7 +130,12 @@ enum RecordingProfiles {
         "rain-tin-tropical": .init(kind: .texture, segmentSeconds: [5, 12]),
         "rain-tin-heavy": .init(kind: .texture, segmentSeconds: [6, 14]),
         "rain-leaves-close": .init(kind: .texture, segmentSeconds: [3, 7]),
-        "rain-porch-plants": .init(kind: .texture, segmentSeconds: [3, 7]),
+        // Wave 6 RAIN (docs/progress/noize-w6-rain.md): soft fine light rain (rain_light); thin rain, leaf drips and gutter drips (rain_ending).
+        "rain-light-puddle": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 1.0),
+        "rain-light-banana": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 1.0),
+        "rain-ending-drizzle": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 1.0),
+        "rain-ending-leaves": .init(kind: .texture, segmentSeconds: [4, 9], crossfadeSeconds: 1.0, excludeRiseDb: nil),
+        "rain-ending-gutter": .init(kind: .oneshot, cuts: .drips),
     ]
 }
 

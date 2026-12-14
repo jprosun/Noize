@@ -54,10 +54,12 @@ Cùng một loại xuất hiện nhiều lần: các loại dB cộng dồn, lo�
 
 | Âm | Bản thu | Tham số → điều khiển gợi ý |
 |---|---|---|
-| rain_light, rain_leaves | rain-forest (+ rain-heavy ở cường độ cao) | intensity → bedPosition, gainDb, overlay giọt; distance → lowpassHz, wet |
+| rain_light | đợt 6: rain-light-puddle, rain-light-banana, rain-monsoon-muine | intensity → bedPosition, gainDb, motionDb; distance → gainDb, lowpassHz, wet |
+| rain_ending | đợt 6: nền rain-ending-leaves, rain-ending-drizzle + events rain-ending-gutter | intensity → bedPosition, gainDb, eventsPerMinute; distance → gainDb, eventGainDb, lowpassHz, wet, space |
+| rain_leaves | rain-forest (+ rain-heavy ở cường độ cao) | intensity → bedPosition, gainDb, overlay giọt; distance → lowpassHz, wet |
 | rain_heavy | rain-heavy, storm-downpour | như trên |
 | rain_tent | rain-tent | intensity → gainDb, overlay; distance → lowpassHz |
-| thunder_distant | events thunder-1…6 (+ nền storm-thunder nhỏ) | interval → eventsPerMinute; intensity → eventGainDb, lowpassHz |
+| thunder_distant | events thunder-1…6 (+ nền storm-thunder nhỏ) | interval → eventsPerMinute; intensity → eventGainDb, lowpassHz; `regularity` 0,45 (đợt 6: hai tiếng sấm cách nhau ít nhất 0,45 × khoảng trung bình) |
 | stream, waterfall | river-babbling, river-flowing, waterfall | flow → bedPosition, gainDb |
 | ocean_waves, distant_surf | ocean-gentle, ocean-waves (cycles) | size → bedPosition, gainDb; period → cycleSeconds; distant_surf thêm lowpass, wet |
 | cave_drips | cave-natural, cave-echo (có thể cắt thành oneshot) | rate → eventsPerMinute; space → wet, bedPosition |
