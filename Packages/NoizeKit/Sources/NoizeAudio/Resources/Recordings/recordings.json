@@ -1,22 +1,6 @@
 {
   "schemaVersion": 1,
   "recordings": {
-    "birds-dawn": {
-      "file": "birds-dawn.mp3",
-      "kind": "texture",
-      "gainDb": 3.6,
-      "trim": [1.4, 119.7],
-      "segmentSeconds": [5, 12],
-      "crossfadeSeconds": 1.0
-    },
-    "birds-forest": {
-      "file": "birds-forest.mp3",
-      "kind": "texture",
-      "gainDb": 6.1,
-      "trim": [0, 121.9],
-      "segmentSeconds": [5, 12],
-      "crossfadeSeconds": 0.5
-    },
     "bowl-1": {
       "file": "bowl-1.mp3",
       "kind": "oneshot",
@@ -52,21 +36,6 @@
       "segmentSeconds": [4, 9],
       "crossfadeSeconds": 1,
       "rootHz": 1617.9
-    },
-    "crickets-close": {
-      "file": "crickets-close.mp3",
-      "kind": "texture",
-      "gainDb": 4.1,
-      "trim": [3.8, 65.009],
-      "segmentSeconds": [4, 10],
-      "rootHz": 4348.5
-    },
-    "crickets-night": {
-      "file": "crickets-night.mp3",
-      "kind": "texture",
-      "gainDb": 4.3,
-      "segmentSeconds": [4, 10],
-      "rootHz": 6126.6
     },
     "fire-crackling": {
       "file": "fire-crackling.mp3",
@@ -548,6 +517,159 @@
       "trim": [0.2, 119.6],
       "segmentSeconds": [3, 7],
       "crossfadeSeconds": 0.75
+    },
+    "night-frogs-calls": {
+      "file": "night-frogs-calls.mp3",
+      "kind": "oneshot",
+      "gainDb": -4.4,
+      "trim": [0, 54.57],
+      "cuts": [0.0, 1.78, 3.91, 5.62, 6.77, 8.75, 10.06, 13.21, 14.42, 15.59, 16.8, 20.51, 24.61, 28.53, 30.1, 31.73, 33.67, 35.34, 36.95, 38.41, 39.96, 41.16, 42.88, 44.52, 47.24, 49.54, 51.22, 53.04, 54.57]
+    },
+    "night-owl-tawny": {
+      "file": "night-owl-tawny.mp3",
+      "kind": "oneshot",
+      "gainDb": 0.8,
+      "trim": [0, 14.2],
+      "cuts": [0, 3.66, 7.34, 10.82, 14.2],
+      "rootHz": 746.5
+    },
+    "night-cat-purr": {
+      "file": "night-cat-purr.mp3",
+      "kind": "texture",
+      "gainDb": 2.4,
+      "trim": [0.5, 98],
+      "segmentSeconds": [4, 9],
+      "crossfadeSeconds": 1.0
+    },
+    "night-birds-calls-dawn": {
+      "file": "night-birds-calls-dawn.mp3",
+      "kind": "oneshot",
+      "gainDb": 2.4,
+      "trim": [0, 49.95],
+      "cuts": [0.0, 3.33, 6.13, 8.26, 11.59, 13.46, 16.68, 18.74, 20.49, 22.0, 25.09, 27.16, 30.83, 33.61, 36.47, 38.68, 41.51, 44.06, 46.63, 49.95]
+    },
+    "night-crickets-tree": {
+      "file": "night-crickets-tree.mp3",
+      "kind": "texture",
+      "gainDb": 2.4,
+      "trim": [0.3, 72],
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1.0,
+      "rootHz": 2990
+    },
+    "night-frogs-marsh": {
+      "file": "night-frogs-marsh.mp3",
+      "kind": "texture",
+      "gainDb": 2.4,
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1.0,
+      "rootHz": 2138.2
+    },
+    "night-owl-calm": {
+      "file": "night-owl-calm.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.4,
+      "trim": [0, 46.8],
+      "cuts": [0, 4.14, 9.54, 13.7, 18.0, 22.12, 27.54, 31.7, 37.04, 41.26, 46.8],
+      "rootHz": 975
+    },
+    "night-birds-calls-spring": {
+      "file": "night-birds-calls-spring.mp3",
+      "kind": "oneshot",
+      "gainDb": -0.7,
+      "trim": [0, 35.69],
+      "cuts": [0.0, 1.74, 6.15, 9.23, 10.34, 11.53, 15.79, 18.02, 20.87, 25.0, 28.67, 32.37, 35.69]
+    },
+    "night-owl-air": {
+      "file": "night-owl-air.mp3",
+      "kind": "texture",
+      "gainDb": -12.0,
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1.0
+    },
+    "night-crickets-field": {
+      "file": "night-crickets-field.mp3",
+      "kind": "texture",
+      "gainDb": 2.5,
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1.0,
+      "rootHz": 4346.2
+    },
+    "night-insects-jungle": {
+      "file": "night-insects-jungle.mp3",
+      "kind": "texture",
+      "gainDb": 1.5,
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1.0
+    },
+    "night-birds-calls-morning": {
+      "file": "night-birds-calls-morning.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.5,
+      "trim": [0, 33.5],
+      "cuts": [0.0, 1.62, 3.04, 5.17, 7.47, 9.4, 11.78, 13.89, 15.41, 17.41, 18.86, 20.53, 22.3, 23.89, 25.43, 26.73, 27.9, 29.66, 30.98, 32.21, 33.5]
+    },
+    "night-frogs-paddy": {
+      "file": "night-frogs-paddy.mp3",
+      "kind": "texture",
+      "gainDb": 2.4,
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1.0,
+      "rootHz": 2202.9
+    },
+    "night-birds-bed-spring": {
+      "file": "night-birds-bed-spring.mp3",
+      "kind": "texture",
+      "gainDb": 2,
+      "segmentSeconds": [4, 10],
+      "crossfadeSeconds": 0.8
+    },
+    "night-owl-castle": {
+      "file": "night-owl-castle.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.5,
+      "trim": [0, 25.6],
+      "cuts": [0, 4.86, 7.94, 11.8, 14.76, 21.88, 25.6],
+      "rootHz": 914.8
+    },
+    "night-birds-bed-woods": {
+      "file": "night-birds-bed-woods.mp3",
+      "kind": "texture",
+      "gainDb": 2.5,
+      "trim": [0, 30.6],
+      "segmentSeconds": [4, 9],
+      "crossfadeSeconds": 0.8
+    },
+    "night-cicadas-pulse": {
+      "file": "night-cicadas-pulse.mp3",
+      "kind": "texture",
+      "gainDb": 4.5,
+      "trim": [0.5, 43.05],
+      "segmentSeconds": [4, 10],
+      "crossfadeSeconds": 0.8,
+      "rootHz": 4056.2
+    },
+    "night-cicadas-orchestra": {
+      "file": "night-cicadas-orchestra.mp3",
+      "kind": "texture",
+      "gainDb": 2.6,
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1.0,
+      "rootHz": 5619
+    },
+    "night-birds-calls-woods": {
+      "file": "night-birds-calls-woods.mp3",
+      "kind": "oneshot",
+      "gainDb": -1.4,
+      "trim": [0, 29.33],
+      "cuts": [0.0, 1.72, 5.29, 7.98, 9.21, 11.33, 13.08, 14.26, 15.97, 18.12, 20.98, 22.27, 25.53, 28.22, 29.33]
+    },
+    "night-insects-mulu": {
+      "file": "night-insects-mulu.mp3",
+      "kind": "texture",
+      "gainDb": 2.4,
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1.0
     }
   },
   "sounds": {
@@ -1377,21 +1499,25 @@
     "crickets": {
       "beds": [
         {
-          "rec": "crickets-close",
+          "rec": "night-crickets-tree",
           "at": 0.0
         },
         {
-          "rec": "crickets-night",
+          "rec": "night-crickets-field",
           "at": 1.0
         }
       ],
       "controls": [
         {
+          "control": "gainDb",
+          "value": 0.9
+        },
+        {
           "control": "bedPosition",
           "map": {
             "param": "density",
             "input": [0, 1],
-            "output": [0.0, 0.8]
+            "output": [0.1, 0.9]
           }
         },
         {
@@ -1406,30 +1532,46 @@
           "control": "rate",
           "map": {
             "param": "pitchHz",
-            "input": [3450.0, 5980.0],
-            "output": [0.75, 1.3]
+            "input": [2000, 8000],
+            "output": [0.87, 1.17]
           }
+        },
+        {
+          "control": "motionDb",
+          "value": 1.5
+        },
+        {
+          "control": "lowpassHz",
+          "value": 6500
+        },
+        {
+          "control": "tilt",
+          "value": -0.4
         }
       ]
     },
     "night_insects": {
       "beds": [
         {
-          "rec": "crickets-close",
+          "rec": "night-insects-jungle",
           "at": 0.0
         },
         {
-          "rec": "crickets-night",
+          "rec": "night-insects-mulu",
           "at": 1.0
         }
       ],
       "controls": [
         {
+          "control": "gainDb",
+          "value": 2.5
+        },
+        {
           "control": "bedPosition",
           "map": {
             "param": "density",
             "input": [0, 1],
-            "output": [0.2, 1.0]
+            "output": [0.0, 1.0]
           }
         },
         {
@@ -1437,49 +1579,70 @@
           "map": {
             "param": "density",
             "input": [0, 1],
-            "output": [-4.8, 3.2]
+            "output": [-4.0, 4.0]
           }
         },
         {
           "control": "rate",
           "map": {
             "param": "pitchHz",
-            "input": [3525.0, 6110.0],
-            "output": [0.75, 1.3]
+            "input": [2000, 8000],
+            "output": [0.9, 1.2]
           }
+        },
+        {
+          "control": "motionDb",
+          "value": 1.0
+        },
+        {
+          "control": "lowpassHz",
+          "value": 6000
+        },
+        {
+          "control": "tilt",
+          "value": -0.5
         }
       ]
     },
     "birds_morning": {
       "beds": [
         {
-          "rec": "birds-forest",
+          "rec": "night-birds-bed-woods",
           "at": 0.0
         },
         {
-          "rec": "birds-dawn",
+          "rec": "night-birds-bed-spring",
           "at": 1.0
         }
       ],
+      "events": {
+        "recs": ["night-birds-calls-dawn", "night-birds-calls-morning", "night-birds-calls-woods"],
+        "pan": [-0.7, 0.7],
+        "regularity": 0.0
+      },
       "controls": [
         {
           "control": "gainDb",
-          "value": 1.2
+          "value": -0.3
+        },
+        {
+          "control": "eventGainDb",
+          "value": 3.0
         },
         {
           "control": "bedPosition",
           "map": {
             "param": "density",
             "input": [0, 1],
-            "output": [0.2, 1.0]
+            "output": [0.2, 0.9]
           }
         },
         {
-          "control": "gainDb",
+          "control": "eventsPerMinute",
           "map": {
             "param": "density",
             "input": [0, 1],
-            "output": [-3.6, 2.4]
+            "output": [2.0, 14.0]
           }
         }
       ]
@@ -1487,34 +1650,55 @@
     "birds_forest": {
       "beds": [
         {
-          "rec": "birds-forest",
+          "rec": "night-birds-bed-spring",
           "at": 0.0
         },
         {
-          "rec": "birds-dawn",
+          "rec": "night-birds-bed-woods",
           "at": 1.0
         }
       ],
+      "events": {
+        "recs": ["night-birds-calls-woods", "night-birds-calls-spring"],
+        "pan": [-0.8, 0.8],
+        "regularity": 0.0
+      },
       "controls": [
         {
-          "control": "gainDb",
-          "value": 1.2
+          "control": "eventGainDb",
+          "value": 4.0
         },
         {
           "control": "bedPosition",
           "map": {
             "param": "density",
             "input": [0, 1],
-            "output": [0.0, 0.7]
+            "output": [0.0, 0.5]
           }
         },
         {
-          "control": "gainDb",
+          "control": "eventsPerMinute",
           "map": {
             "param": "density",
             "input": [0, 1],
-            "output": [-2.1, 3.9]
+            "output": [1.0, 7.0]
           }
+        },
+        {
+          "control": "lowpassHz",
+          "value": 7500
+        },
+        {
+          "control": "tilt",
+          "value": -0.2
+        },
+        {
+          "control": "width",
+          "value": 1.2
+        },
+        {
+          "control": "wet",
+          "value": 0.15
         }
       ]
     },
@@ -2361,6 +2545,180 @@
             "output": [0.75, 1.53],
             "curve": "log"
           }
+        }
+      ]
+    },
+    "cicadas": {
+      "beds": [
+        {
+          "rec": "night-cicadas-pulse",
+          "at": 0.0
+        },
+        {
+          "rec": "night-cicadas-orchestra",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 1.7
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [-4.0, 3.0]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "pitchHz",
+            "input": [2000, 8000],
+            "output": [0.8, 1.1]
+          }
+        },
+        {
+          "control": "motionDb",
+          "value": 1.0
+        },
+        {
+          "control": "lowpassHz",
+          "value": 6500
+        },
+        {
+          "control": "tilt",
+          "value": -0.4
+        }
+      ]
+    },
+    "owl": {
+      "beds": [
+        {
+          "rec": "night-owl-air",
+          "at": 0.0
+        }
+      ],
+      "events": {
+        "recs": ["night-owl-calm", "night-owl-tawny", "night-owl-castle"],
+        "pan": [-0.6, 0.6],
+        "regularity": 0.0
+      },
+      "controls": [
+        {
+          "control": "eventsPerMinute",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [0.4, 5.0]
+          }
+        }
+      ]
+    },
+    "frogs": {
+      "beds": [
+        {
+          "rec": "night-frogs-paddy",
+          "at": 0.0
+        },
+        {
+          "rec": "night-frogs-marsh",
+          "at": 1.0
+        }
+      ],
+      "events": {
+        "recs": ["night-frogs-calls"],
+        "pan": [-0.7, 0.7],
+        "regularity": 0.0
+      },
+      "controls": [
+        {
+          "control": "eventsPerMinute",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [1.5, 12.0]
+          }
+        },
+        {
+          "control": "eventGainDb",
+          "value": -2.0
+        },
+        {
+          "control": "gainDb",
+          "value": -0.1
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [-4.0, 4.0]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "pitchHz",
+            "input": [150, 900],
+            "output": [0.838, 1.288]
+          }
+        },
+        {
+          "control": "motionDb",
+          "value": 1.0
+        }
+      ]
+    },
+    "cat_purr": {
+      "beds": [
+        {
+          "rec": "night-cat-purr",
+          "at": 0.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.4
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "rateHz",
+            "input": [18, 32],
+            "output": [-1.2, 1.2]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "rateHz",
+            "input": [18, 32],
+            "output": [0.79, 1.21]
+          }
+        },
+        {
+          "control": "motionDb",
+          "value": 1.2
         }
       ]
     }

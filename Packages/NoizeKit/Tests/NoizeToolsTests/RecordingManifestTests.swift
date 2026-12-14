@@ -211,7 +211,7 @@ private func evaluate(_ sound: RecordedSoundSpec, params: [String: Double]) -> [
 
     @Test func testPitchedRecordingsDeclareRootHz() throws {
         let manifest = try loadManifest()
-        for id in ["tanpura", "bowl-1", "bowl-2", "chimes", "crickets-close", "crickets-night"] {
+        for id in ["tanpura", "bowl-1", "bowl-2", "chimes", "night-crickets-tree", "night-crickets-field"] {
             let spec = try #require(manifest.recordings[id])
             #expect((spec.rootHz ?? 0) > 40, "\(id): rootHz missing")
         }
