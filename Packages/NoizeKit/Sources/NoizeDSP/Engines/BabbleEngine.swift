@@ -591,40 +591,63 @@ public final class BabbleEngine: SoundGenerator {
         var ga = groups[0]
         var gb = groups[1]
         let k = outputGain
+        // Trạng thái dùng mỗi mẫu chép ra biến cục bộ (cùng phép tính, khớp từng bit), ghi lại sau vòng lặp.
+        var parity = st.pointee.parity
+        var prevV = st.pointee.prevV, curV = st.pointee.curV
+        var bedNoise = st.pointee.bedNoise
+        var bedA = st.pointee.bedA, bedB = st.pointee.bedB
+        var bedGainA = st.pointee.bedGainA, bedGainB = st.pointee.bedGainB
+        var presence = st.pointee.presence, crowdLP = st.pointee.crowdLP
+        var pageBp = st.pointee.pageBp, white = st.pointee.white
+        let pageAmp = st.pointee.pageAmp
+        var hp = st.pointee.hp
         for i in 0..<n {
             // Giọng ở nửa tần số lấy mẫu, nội suy tuyến tính (trễ 2 mẫu); chẵn lẻ theo mẫu tuyệt đối.
             var y: SIMD2<Float>
-            if st.pointee.parity == 0 {
+            if parity == 0 {
                 var v = BabbleEngine.renderGroup(&ga)
                 if two { v += BabbleEngine.renderGroup(&gb) }
                 if bedOn {
-                    let nz = st.pointee.bedNoise.next()
-                    v += st.pointee.bedA.process(nz) * st.pointee.bedGainA.next() + st.pointee.bedB.process(nz) * st.pointee.bedGainB.next()
+                    let nz = bedNoise.next()
+                    v += bedA.process(nz) * bedGainA.next() + bedB.process(nz) * bedGainB.next()
                 }
-                v = st.pointee.presence.process(v)
-                if crowd { v = st.pointee.crowdLP.process(v) }
-                st.pointee.prevV = st.pointee.curV
-                st.pointee.curV = v
-                y = st.pointee.prevV
+                v = presence.process(v)
+                if crowd { v = crowdLP.process(v) }
+                prevV = curV
+                curV = v
+                y = prevV
             } else {
-                y = 0.5 * (st.pointee.prevV + st.pointee.curV)
+                y = 0.5 * (prevV + curV)
             }
-            st.pointee.parity ^= 1
+            parity ^= 1
             if paging {
-                let page = st.pointee.pageBp.process(st.pointee.white.next()) * st.pointee.pageAmp * 2.8
+                let page = pageBp.process(white.next()) * pageAmp * 2.8
                 y += SIMD2(page, page)
             }
-            y -= st.pointee.hp.lowpass(y)
+            y -= hp.lowpass(y)
             left[i] = y.x * k
             right[i] = y.y * k
         }
+        st.pointee.parity = parity
+        st.pointee.prevV = prevV
+        st.pointee.curV = curV
+        st.pointee.bedNoise = bedNoise
+        st.pointee.bedA = bedA
+        st.pointee.bedB = bedB
+        st.pointee.bedGainA = bedGainA
+        st.pointee.bedGainB = bedGainB
+        st.pointee.presence = presence
+        st.pointee.crowdLP = crowdLP
+        st.pointee.pageBp = pageBp
+        st.pointee.white = white
+        st.pointee.hp = hp
         groups[0] = ga
         groups[1] = gb
         if variant == 0 { clinkBank.render(addingTo: left, right: right, frameCount: n) }
+        room.process(left: left, right: right, frameCount: n)
         for i in 0..<n {
-            let (wl, wr) = room.process(left[i], right[i])
-            left[i] = LifePeak.limit(wl)
-            right[i] = LifePeak.limit(wr)
+            left[i] = LifePeak.limit(left[i])
+            right[i] = LifePeak.limit(right[i])
         }
     }
 }

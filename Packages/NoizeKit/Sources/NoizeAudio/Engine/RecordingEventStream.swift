@@ -4,7 +4,10 @@ import NoizeDSP
 
 /// Feeder-side producer of a sound's events (docs/10 §3 "oneshot"): schedules events from `eventsPerMinute` and
 /// `regularity`, picks a recording (the whole file, or one slice between adjacent `cuts`), and mixes up to six
-/// voices with a random pan and a ±3 dB level offset into a ring of source-rate stereo frames. Times are on the
+/// voices with a random pan, a ±3 dB level offset and a ±3 % playback speed into a ring of source-rate stereo frames.
+/// The speed (linear interpolation) follows a golden-ratio sequence per recording from a seeded start, so no two plays
+/// of one recording get nearly the same speed: with only a few recordings (two bowls, six thunders) a random speed
+/// still let two plays far apart line up almost exactly. Times are on the
 /// stream timeline, which the render thread plays at `rate`, so intervals are scaled by `rate` to stay in wall time.
 /// Feeder queue only, except `ring`.
 final class RecordingEventStream {
@@ -12,6 +15,9 @@ final class RecordingEventStream {
     static let chunkSeconds = 0.25
     static let maxVoices = 6
     static let maxFailures = 6
+    /// Each event plays at 1 ± up to this much speed (and pitch).
+    static let speedSpread = 0.03
+    private static let goldenStep = 0.618_033_988_749_895
 
     private struct Source {
         let recID: String
@@ -26,7 +32,9 @@ final class RecordingEventStream {
         var source = 0
         var file: AVAudioFile?
         var buffer: AVAudioPCMBuffer?
-        var position = 0
+        /// Next output frame's source position (fractional, in file frames).
+        var position = 0.0
+        var speed = 1.0
         var end = 0
         var played = 0
         var total = 0
@@ -51,6 +59,8 @@ final class RecordingEventStream {
     private var rateAtDraw = 0.0
     private var lastSource = -1
     private var lastSlice = -1
+    /// Position in 0..<1 of each recording's speed sequence.
+    private var speedPhases: [Double]
     private var failures = 0
     private let outLeft: UnsafeMutablePointer<Float>
     private let outRight: UnsafeMutablePointer<Float>
@@ -91,6 +101,8 @@ final class RecordingEventStream {
         panHigh = Float(pan.high)
         self.regularity = regularity
         rng = Rng(seed: seed)
+        var speedRng = Rng(seed: Rng.derive(seed, 0x5EED))
+        speedPhases = sources.map { _ in Double(speedRng.uniform()) }
         voices = (0..<Self.maxVoices).map { _ in Voice() }
         ring = FloatRingBuffer(capacity: Int(Self.ringSeconds * rate))
         chunkFrames = Int(Self.chunkSeconds * rate)
@@ -186,17 +198,24 @@ final class RecordingEventStream {
         let offsetDb = rng.range(-3, 3)
         guard let file = takeFile(sourceIndex) else { return }
         let slice = source.slices[sliceIndex]
+        let phase = (speedPhases[sourceIndex] + Self.goldenStep).truncatingRemainder(dividingBy: 1)
+        speedPhases[sourceIndex] = phase
+        let speed = 1 + Self.speedSpread * (2 * phase - 1)
         if voice.buffer == nil || voice.buffer?.format != file.processingFormat {
-            voice.buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(chunkFrames))
+            // One chunk of output at the fastest speed, plus the frame after it for interpolation.
+            let capacity = Int(Double(chunkFrames) * (1 + Self.speedSpread)) + 4
+            voice.buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(capacity))
         }
         let theta = (pan + 1) * Float.pi / 4
         let level = source.gain * powf(10, offsetDb / 20)
         voice.active = true
         voice.source = sourceIndex
         voice.file = file
-        voice.position = slice.start
+        voice.position = Double(slice.start)
+        voice.speed = speed
         voice.end = min(slice.end, Int(file.length))
-        voice.total = max(1, voice.end - slice.start)
+        // Output frames: every source position start + k·speed that stays on or before the last frame.
+        voice.total = max(1, Int((Double(voice.end - 1 - slice.start) / speed).rounded(.down)) + 1)
         voice.played = 0
         voice.fadeIn = max(1, min(Int(0.005 * sampleRate), voice.total / 4))
         voice.fadeOut = max(1, min(Int(0.03 * sampleRate), voice.total / 4))
@@ -214,17 +233,23 @@ final class RecordingEventStream {
         }
         let begin = voice.startOffset
         voice.startOffset = 0
-        let count = min(voice.end - voice.position, chunkFrames - begin)
+        let last = voice.end - 1
+        let speed = voice.speed
+        let framesLeft = Int(((Double(last) - voice.position) / speed).rounded(.down)) + 1
+        let count = min(chunkFrames - begin, framesLeft, voice.total - voice.played)
         guard count > 0 else {
             finish(voice)
             return
         }
+        // Source frames this chunk reads: from the current one to the one after the last output position.
+        let first = Int(voice.position)
+        let lastNeeded = min(last, Int(voice.position + Double(count - 1) * speed) + 1)
         var got = 0
         do {
-            if file.framePosition != AVAudioFramePosition(voice.position) {
-                file.framePosition = AVAudioFramePosition(voice.position)
+            if file.framePosition != AVAudioFramePosition(first) {
+                file.framePosition = AVAudioFramePosition(first)
             }
-            try file.read(into: buffer, frameCount: AVAudioFrameCount(count))
+            try file.read(into: buffer, frameCount: AVAudioFrameCount(lastNeeded - first + 1))
             got = Int(buffer.frameLength)
         } catch {
             got = 0
@@ -238,19 +263,32 @@ final class RecordingEventStream {
             finish(voice)
             return
         }
-        let right = buffer.format.channelCount > 1 ? data[1] : data[0]
-        for index in 0..<got {
+        let sourceLeft = data[0]
+        let sourceRight = buffer.format.channelCount > 1 ? data[1] : data[0]
+        var produced = 0
+        var position = voice.position
+        let origin = Double(first)
+        for index in 0..<count {
+            let offset = position - origin
+            let j = Int(offset)
+            guard j < got else { break }
+            let j1 = min(j + 1, got - 1)
+            let fraction = Float(offset - Double(j))
+            let sampleLeft = sourceLeft[j] + (sourceLeft[j1] - sourceLeft[j]) * fraction
+            let sampleRight = sourceRight[j] + (sourceRight[j1] - sourceRight[j]) * fraction
             let n = voice.played + index
             var envelope: Float = 1
             if n < voice.fadeIn { envelope = Float(n + 1) / Float(voice.fadeIn) }
             let remaining = voice.total - n
             if remaining < voice.fadeOut { envelope = min(envelope, Float(remaining) / Float(voice.fadeOut)) }
-            outLeft[begin + index] += data[0][index] * voice.gainLeft * envelope
-            outRight[begin + index] += right[index] * voice.gainRight * envelope
+            outLeft[begin + index] += sampleLeft * voice.gainLeft * envelope
+            outRight[begin + index] += sampleRight * voice.gainRight * envelope
+            position += speed
+            produced += 1
         }
-        voice.position += got
-        voice.played += got
-        if voice.position >= voice.end || got < count { finish(voice) }
+        voice.position = position
+        voice.played += produced
+        if produced < count || voice.played >= voice.total || voice.position > Double(last) { finish(voice) }
     }
 
     private func finish(_ voice: Voice) {

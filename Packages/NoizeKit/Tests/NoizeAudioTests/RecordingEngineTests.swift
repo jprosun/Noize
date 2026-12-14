@@ -67,6 +67,25 @@ private func noiseLibrary(sampleRate: Double, rmsDb: Float, segment: [Double], c
         #expect(defaults.lowpassHz == 20_000 && defaults.highpassHz == 20 && defaults.width == 1 && defaults.rate == 1)
     }
 
+    /// `recip`: output = k / input with k = output[0]·input[0], so an interval maps to exactly 60/interval events per
+    /// minute at both ends and in between (where `log` was only right at the ends of its own output range).
+    @Test func testRecipCurveIsTheExactReciprocalAndClamps() {
+        let interval = ParamMap(param: "interval", input: [15, 240], output: [4, 0.25], curve: "recip")
+        for seconds in [15.0, 20, 30, 60, 90, 120, 240] {
+            #expect(abs(RecordingControlValues.mapValue(seconds, map: interval) - 60 / seconds) < 1e-12, "\(seconds) s")
+        }
+        #expect(abs(RecordingControlValues.mapValue(5, map: interval) - 4) < 1e-12)
+        #expect(abs(RecordingControlValues.mapValue(1000, map: interval) - 0.25) < 1e-12)
+        let bowl = ParamMap(param: "interval", input: [4, 120], output: [15, 0.5], curve: "recip")
+        #expect(abs(RecordingControlValues.mapValue(4, map: bowl) - 15) < 1e-12)
+        #expect(abs(RecordingControlValues.mapValue(12, map: bowl) - 5) < 1e-12)
+        let controls = [ControlSpec(control: .eventsPerMinute, value: nil, map: interval)]
+        #expect(abs(RecordingControlValues.evaluate(controls, params: ["interval": 40], hasOverlay: false).eventsPerMinute - 1.5) < 1e-12)
+        // An input range touching 0 has no reciprocal: falls back to the linear map.
+        let bad = ParamMap(param: "p", input: [0, 10], output: [4, 2], curve: "recip")
+        #expect(RecordingControlValues.mapValue(5, map: bad) == 3)
+    }
+
     @Test func testFixtureManifestPlansEverySound() throws {
         let library = try RecordingFixture.library()
         for soundID in RecordingFixture.sounds {

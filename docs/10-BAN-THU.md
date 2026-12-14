@@ -16,7 +16,7 @@ Kiểu Swift: `Packages/NoizeKit/Sources/NoizeAudio/Contracts/RecordingContracts
 
 - `recordings[recID]`: `file`, `kind` (`texture` nền đều · `cycles` có chu kỳ như sóng · `oneshot` sự kiện), `gainDb`, `trim`, `segmentSeconds`, `crossfadeSeconds`, `cuts`, `exclude`, `rootHz`.
 - `sounds[soundID]`: `beds` (các bản thu nền, mỗi bản có vị trí `at` trên trục `bedPosition`), `events` (kho sự kiện), `overlay` (chạy kèm engine thuật toán của chính âm đó), `controls`.
-- `controls`: danh sách điều khiển chung. Mỗi điều khiển là hằng số (`value`) hoặc ánh xạ từ tham số catalog (`map`: `param`, `input [a,b]`, `output [x,y]`, `curve` lin/log, kẹp ngoài miền).
+- `controls`: danh sách điều khiển chung. Mỗi điều khiển là hằng số (`value`) hoặc ánh xạ từ tham số catalog (`map`: `param`, `input [a,b]`, `output [x,y]`, `curve` lin/log/recip, kẹp ngoài miền). `recip`: output = k / input với k = output[0] · input[0], dùng khi tham số là khoảng cách giữa hai sự kiện (`interval` → `eventsPerMinute` đúng 60/interval ở mọi giá trị).
 
 | Điều khiển | Ý nghĩa | Mặc định |
 |---|---|---|

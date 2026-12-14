@@ -22,6 +22,14 @@ public struct Smoother {
         return Float(y)
     }
 
+    /// True when `next(target)` would return the current value and leave the state unchanged (exact fixed point),
+    /// so a caller may skip the per-sample update without changing a single bit.
+    @inline(__always)
+    public func isSettled(at target: Float) -> Bool {
+        let t = Double(target)
+        return t + a * (y - t) + 1e-20 == y
+    }
+
     /// Jumps straight to `value`.
     public mutating func snap(_ value: Float) {
         y = Double(value)

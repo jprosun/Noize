@@ -490,7 +490,8 @@ public final class DroneEngine: SoundGenerator {
         let isSpace = mode == .space
         let notes = noteCount
         let rotors = self.rotors, amp = self.amp, drive = self.drive
-        let tail = reverb
+        // The space reverb runs over the whole block afterwards (same per-sample arithmetic, state kept in locals).
+        let tail = isSpace ? reverb : nil
         for i in 0..<n {
             // Each voice: SoftClip(drive · sin φ) + 0.3 · sin 2φ, with sin 2φ = 2 sin φ cos φ.
             var sumA: Float = 0
@@ -513,12 +514,21 @@ public final class DroneEngine: SoundGenerator {
                 }
                 l += glitter
                 r += glitter
-                if let tail {
-                    (l, r) = tail.process(l, r)
-                }
             }
-            left[i] = SoftClip.ceiling(l * gain)
-            right[i] = SoftClip.ceiling(r * gain)
+            if tail != nil {
+                left[i] = l
+                right[i] = r
+            } else {
+                left[i] = SoftClip.ceiling(l * gain)
+                right[i] = SoftClip.ceiling(r * gain)
+            }
+        }
+        if let tail {
+            tail.process(left: left, right: right, frameCount: n)
+            for i in 0..<n {
+                left[i] = SoftClip.ceiling(left[i] * gain)
+                right[i] = SoftClip.ceiling(right[i] * gain)
+            }
         }
         svfL = lowL
         svfR = lowR

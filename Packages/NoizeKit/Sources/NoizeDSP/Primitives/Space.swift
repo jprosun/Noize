@@ -176,6 +176,74 @@ public final class FDNReverb {
         return (left * dryGain + wetL * wetGain, right * dryGain + wetR * wetGain)
     }
 
+    /// `process(_:_:)` over a block, in place. Same arithmetic in the same order (bit-identical output), with the
+    /// line state held in locals for the loop instead of being reloaded through the class every sample.
+    public func process(left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frameCount: Int) {
+        guard frameCount > 0 else { return }
+        hasProcessed = true
+        let a = dampCoefficient
+        let b = 1 - a
+        let dry = dryGain, wet = wetGain
+        let p0 = storage + offsets[0], p1 = storage + offsets[1], p2 = storage + offsets[2], p3 = storage + offsets[3]
+        let p4 = storage + offsets[4], p5 = storage + offsets[5], p6 = storage + offsets[6], p7 = storage + offsets[7]
+        let n0 = lengths[0], n1 = lengths[1], n2 = lengths[2], n3 = lengths[3]
+        let n4 = lengths[4], n5 = lengths[5], n6 = lengths[6], n7 = lengths[7]
+        let f0 = feedback[0], f1 = feedback[1], f2 = feedback[2], f3 = feedback[3]
+        let f4 = feedback[4], f5 = feedback[5], f6 = feedback[6], f7 = feedback[7]
+        let s0 = signs[0], s1 = signs[1], s2 = signs[2], s3 = signs[3]
+        let s4 = signs[4], s5 = signs[5], s6 = signs[6], s7 = signs[7]
+        var i0 = indices[0], i1 = indices[1], i2 = indices[2], i3 = indices[3]
+        var i4 = indices[4], i5 = indices[5], i6 = indices[6], i7 = indices[7]
+        var d0 = damp[0], d1 = damp[1], d2 = damp[2], d3 = damp[3]
+        var d4 = damp[4], d5 = damp[5], d6 = damp[6], d7 = damp[7]
+        for frame in 0..<frameCount {
+            let inLeft = left[frame], inRight = right[frame]
+            let input = 0.5 * (inLeft + inRight)
+            d0 = b * p0[i0] + a * d0 + 1e-20
+            d1 = b * p1[i1] + a * d1 + 1e-20
+            d2 = b * p2[i2] + a * d2 + 1e-20
+            d3 = b * p3[i3] + a * d3 + 1e-20
+            d4 = b * p4[i4] + a * d4 + 1e-20
+            d5 = b * p5[i5] + a * d5 + 1e-20
+            d6 = b * p6[i6] + a * d6 + 1e-20
+            d7 = b * p7[i7] + a * d7 + 1e-20
+            var sum: Float = 0
+            sum += d0
+            sum += d1
+            sum += d2
+            sum += d3
+            sum += d4
+            sum += d5
+            sum += d6
+            sum += d7
+            let mean = 0.25 * sum
+            p0[i0] = (d0 - mean) * f0 + input * s0
+            p1[i1] = (d1 - mean) * f1 + input * s1
+            p2[i2] = (d2 - mean) * f2 + input * s2
+            p3[i3] = (d3 - mean) * f3 + input * s3
+            p4[i4] = (d4 - mean) * f4 + input * s4
+            p5[i5] = (d5 - mean) * f5 + input * s5
+            p6[i6] = (d6 - mean) * f6 + input * s6
+            p7[i7] = (d7 - mean) * f7 + input * s7
+            i0 += 1; if i0 >= n0 { i0 = 0 }
+            i1 += 1; if i1 >= n1 { i1 = 0 }
+            i2 += 1; if i2 >= n2 { i2 = 0 }
+            i3 += 1; if i3 >= n3 { i3 = 0 }
+            i4 += 1; if i4 >= n4 { i4 = 0 }
+            i5 += 1; if i5 >= n5 { i5 = 0 }
+            i6 += 1; if i6 >= n6 { i6 = 0 }
+            i7 += 1; if i7 >= n7 { i7 = 0 }
+            let wetL = 0.5 * (d0 - d2 + d4 - d6)
+            let wetR = 0.5 * (d1 - d3 + d5 - d7)
+            left[frame] = inLeft * dry + wetL * wet
+            right[frame] = inRight * dry + wetR * wet
+        }
+        indices[0] = i0; indices[1] = i1; indices[2] = i2; indices[3] = i3
+        indices[4] = i4; indices[5] = i5; indices[6] = i6; indices[7] = i7
+        damp[0] = d0; damp[1] = d1; damp[2] = d2; damp[3] = d3
+        damp[4] = d4; damp[5] = d5; damp[6] = d6; damp[7] = d7
+    }
+
     /// Clears every line; the next `set` may change `size` again.
     public func reset() {
         storage.update(repeating: 0, count: totalCapacity)
