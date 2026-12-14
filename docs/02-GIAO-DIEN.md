@@ -361,7 +361,7 @@ Thuộc noize-ui-sessions, file `App/Features/Sessions/BreathingOrb.swift`.
 | `QuickSleepTimerSheet` | Nút hẹn giờ ở tab Nghe |
 | `LayerSheet` | LayerChip (Nghe, bảng đầy đủ như ở tab Âm thanh), LayerRow (khay trộn), nút "Chỉnh lớp" ở thẻ âm tần số (Tần số) |
 | `SoundDetailSheet` | Giữ lâu ô âm (Âm thanh) |
-| `SaveMixSheet` | Nút "Lưu mix" ở tab Đã lưu và ở khay trộn; "Lưu thành mix mới" ở tab Nghe (khi đang chỉnh một mix đã lưu); vuốt hoặc menu giữ lâu "Đổi tên" một mix đã lưu |
+| `SaveMixSheet` | Nút "Lưu mix" ở tab Đã lưu và ở khay trộn; "Lưu mới" ở hàng ĐANG PHÁT của tab Nghe (khi đang chỉnh một mix đã lưu); vuốt hoặc menu giữ lâu "Đổi tên" một mix đã lưu |
 | Sheet thiết lập 4 loại phiên | 4 thẻ ở tab Phiên |
 | `SessionRunView` (phủ toàn màn hình) | Nút "Bắt đầu" của sheet thiết lập; băng "Đang chạy" ở tab Phiên |
 | `fileImporter` âm thanh | Ô "Nhập âm" (Âm thanh) |
@@ -386,11 +386,11 @@ Từ trên xuống, lề trái phải 20, nội dung không cuộn trên máy ca
    - Không phiên, đang phát: "Đang phát · \(n) lớp".
    - Không phiên, đang dừng: "Đã dừng · chạm để phát".
    - Mix trống: "Chưa có âm nào · chọn một bộ bên dưới".
-   3b. Hàng lưu, cách dòng phụ 4, chỉ hiện khi mix đang chỉnh bắt nguồn từ một mix đã lưu và đã bị sửa (`mix.sourceID == "saved:<id>"` và `mix.isEdited == true`, tức tên đang có hậu tố "(đã chỉnh)"): hai capsule cao 36 (vùng chạm 44), căn giữa, cách nhau 8:
-   - "Lưu thay đổi" (nền `accent`, chữ `onAccent`): `model.overwriteSaved(id:)` ghi đè mix đã lưu, `success()`; toast "Đã lưu thay đổi vào “\(tên)”" do AppModel đặt; hàng biến mất vì `isEdited` về `false`. VoiceOver đọc "Lưu thay đổi vào “\(tên)”". Mix đã lưu không còn (bị xóa) thì không có nút này.
-   - "Lưu thành mix mới" (viền `accent`): mở `SaveMixSheet(mode: .new)`; lưu xong mix hiện tại trỏ sang mix mới (`sourceID` đổi), hàng biến mất.
-   - Cỡ chữ lớn không đủ chỗ hai nút một dòng thì xếp thành hai dòng (`ViewThatFits`).
-4. SectionHeader "ĐANG PHÁT" (ẩn khi mix trống). Hàng LayerChip cuộn ngang, khoảng cách 10, mỗi lớp một chip theo thứ tự `model.mix.layers`; chạm chip mở `LayerSheet(layerID:)` (6.3) đầy đủ: âm lượng, trái phải, cắt trầm/chói, độ sống, thông số riêng. Cuối hàng là chip "+" 56 × 56 → chuyển sang tab Âm thanh.
+4. SectionHeader "ĐANG PHÁT" (ẩn khi mix trống; `ListenLayersHeader`). Khi mix đang chỉnh bắt nguồn từ một mix đã lưu và đã bị sửa (`mix.sourceID == "saved:<id>"` và `mix.isEdited == true`, tức tên có hậu tố "(đã chỉnh)") thì cùng hàng, bên phải, có hai capsule cao 30 (vùng chạm 44, cách nhau 8). Hàng giữ đúng chiều cao của SectionHeader thường (đệm trên 10, dưới 4) để trang không cao thêm và bố cục `ViewThatFits` không đổi:
+   - "Lưu thay đổi" (nền `accent`, chữ `onAccent`): `model.overwriteSaved(id:)` ghi đè mix đã lưu, `success()`; toast "Đã lưu thay đổi vào “\(tên)”" do AppModel đặt; nút biến mất vì `isEdited` về `false`. VoiceOver đọc "Lưu thay đổi vào “\(tên)”". Mix đã lưu không còn (bị xóa) thì không có nút này.
+   - "Lưu mới" (viền `accent`; VoiceOver "Lưu thành mix mới"): mở `SaveMixSheet(mode: .new)`; lưu xong mix hiện tại trỏ sang mix mới (`sourceID` đổi), hai nút biến mất.
+   - Từ Dynamic Type `accessibility1`, hai nút xuống một dòng riêng dưới nhãn, chữ đầy đủ "Lưu thay đổi" và "Lưu thành mix mới".
+   Hàng LayerChip cuộn ngang, khoảng cách 10, mỗi lớp một chip theo thứ tự `model.mix.layers`; chạm chip mở `LayerSheet(layerID:)` (6.3) đầy đủ: âm lượng, trái phải, cắt trầm/chói, độ sống, thông số riêng. Cuối hàng là chip "+" 56 × 56 → chuyển sang tab Âm thanh.
 5. SectionHeader "BỘ NHANH" với nút phải "Xem tất cả" → tab Đã lưu. Hàng SceneCard gọn cuộn ngang, 12 thẻ đầu theo thứ tự: bộ có `purpose` nằm trong `settings.purposes` (theo đúng thứ tự trong mảng), rồi các bộ còn lại theo thứ tự trong `model.scenes`.
 6. Hàng điều khiển cách trên 20: nút tròn 48 `timer` → `QuickSleepTimerSheet`; khi có phiên ngủ, dưới biểu tượng hiện số phút còn lại `caption` (vd "42'"); ở giữa capsule âm lượng cao 48 nền `surface`: `speaker.fill` 18 pt, NoizeSlider (rãnh 6, `value` = `model.mix.masterVolume`, gọi `model.setMasterVolume(_:)`, nấc mỗi 10%), `speaker.wave.3.fill` 18 pt; bên phải nút tròn 48 `moon.zzz` → `model.isSleepScreenPresented = true`.
 
@@ -597,7 +597,7 @@ Phủ toàn màn hình, nền `AppBackground`, 3 bước trong `TabView` kiểu 
 | Tab | Nghe · Âm thanh · Tần số · Phiên · Đã lưu |
 | Tiêu đề tab | Âm thanh · Tần số · Phiên · Đã lưu (tab Nghe dùng lời chào theo giờ) |
 | Nhãn mục | ĐANG PHÁT · BỘ NHANH · CỦA BẠN · GỢI Ý · ÂM TẦN SỐ |
-| Nút chung | Phát · Tạm dừng · Tiếp tục · Kết thúc · Bắt đầu · Lưu · Lưu mix · Xong · Hủy · Xóa · Sửa · Đặt lại · Nghe thử · Dừng · Thêm vào mix · Bỏ khỏi mix · Xem tất cả · Mở · Đóng · Đổi tên · Lưu thay đổi · Lưu thành mix mới |
+| Nút chung | Phát · Tạm dừng · Tiếp tục · Kết thúc · Bắt đầu · Lưu · Lưu mix · Xong · Hủy · Xóa · Sửa · Đặt lại · Nghe thử · Dừng · Thêm vào mix · Bỏ khỏi mix · Xem tất cả · Mở · Đóng · Đổi tên · Lưu thay đổi · Lưu mới |
 | Khay trộn | Đang trộn · \(n)/8 lớp · Xóa hết |
 | Âm thanh | Tìm âm, ví dụ: mưa, quạt, chuông · Tất cả · Của bạn · Nhập âm · \(n) kết quả · Không có âm nào khớp "\(q)". · Đang nhập… |
 | Bảng chỉnh lớp | Âm lượng · Trái phải · Trái · Giữa · Phải · Tông riêng · Cắt trầm · Cắt chói · Tắt · Độ sống · Thông số riêng · Đặt lại lớp này · Cần tai nghe. |

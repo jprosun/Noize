@@ -69,13 +69,8 @@ struct ListenView: View {
             ListenMixInfoView()
                 .padding(.top, NoizeSpacing.sm)
 
-            if model.isEditingSavedMix {
-                ListenSaveChangesRow { activeSheet = .saveNew }
-                    .padding(.top, NoizeSpacing.xxs)
-            }
-
             if !model.mix.layers.isEmpty {
-                SectionHeader("Đang phát")
+                ListenLayersHeader { activeSheet = .saveNew }
                 ListenLayerRow(onOpenLayer: { activeSheet = .layer($0) }, onAdd: { goToTab(.library) })
             }
 
