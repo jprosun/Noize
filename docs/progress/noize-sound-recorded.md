@@ -68,7 +68,7 @@ RMS và đỉnh là dBFS. "RMS sau" và "đỉnh sau" là số sau `gainDb`. "LU
 
 Nhận xét số đo:
 
-- Các file đã được kho nguồn cân mức gần đỉnh −1 dBFS, nên RMS thô thấp hơn −20 nhiều ở file có xung (mưa trên lá/lều, lửa, chim): **hệ số đỉnh 25–30 dB**. Với `gainDb` đưa về −20, đỉnh vượt −1 dBFS tới 8 dB (rain-tent +8,4; rain-forest +6,5; fire-crackling +6,3; birds-forest +4,8; storm-thunder +4,0; birds-dawn +2,4; …). Đã thử loại cửa sổ có xung: với mưa thì xung nằm ở mọi giây của file (loại sẽ mất 100%), nên không loại được. Giữ mức ≥ −21,5 theo §4 và gắn cờ cho lead (mục 4).
+- Các file đã được kho nguồn cân mức gần đỉnh −1 dBFS, nên RMS thô thấp hơn −20 nhiều ở file có xung (mưa trên lá/lều, lửa, chim): **hệ số đỉnh 25–30 dB**. Với `gainDb` đưa về −20, đỉnh vượt −1 dBFS tới 8 dB (rain-tent +8,4; rain-forest +6,5; fire-crackling +6,3; birds-forest +4,8; storm-thunder +4,0; birds-dawn +2,4; …). Đã thử loại cửa sổ có xung: với mưa thì xung nằm ở mọi giây của file (loại sẽ mất 100%), nên không loại được. Giữ mức ≥ −21,5 theo §4 và gắn cờ cho lead; đo bằng engine thật cho thấy trần mềm chỉ lấy đi ≤ 1,4 dB (mục 7.1).
 - Độ to K-weighted cao hơn RMS 2,5–8 dB (file sáng cao hơn), cùng quan sát với QA (`docs/progress/noize-qa.md`). Âm thuật toán hiện ở RMS −20 với `gainDb` catalog = 0, nên `gainDb` bản thu theo RMS (§4) để cùng mức. Nếu lead áp bảng `gainDb` K-weighted của QA vào catalog thì bảng đó **không còn đúng cho các âm dùng bản thu** (nó được hiệu chỉnh trên engine thuật toán, mà catalog `gainDb` vẫn áp lên cả lớp bản thu).
 - `storm-thunder` bị loại 61 s (5 đoạn) là các tiếng sấm lớn, đúng ý: sấm do sự kiện thunder-N cấp; phần còn lại là mưa và ầm xa làm nền.
 - Phát hiện bằng phổ (dải trầm-trung 125–1000 Hz nổi lên mà dải > 4 kHz không nổi theo) chỉ thấy **2 chỗ**: `rain-forest` 41,75–43,25 s và `river-babbling` 8,25–10,25 s (có thể là va chạm, xe hay tiếng người); đã loại, chưa nghe lại nên chưa biết đó có thật là tạp âm. Các bản thu khác không có cửa sổ trầm-trung trội. Thêm loại theo đỉnh: `storm-downpour` 6,5 s (tiếng sấm xa), `wind-trees` 8 s, `waterfall` 4 s.
@@ -78,40 +78,40 @@ Nhận xét số đo:
 
 ## 3. 23 âm dùng bản thu
 
-Mọi id, engine/variant, tham số có nhãn giữ nguyên. Mọi tham số có nhãn đều nối với ít nhất một điều khiển đổi tiếng (test `testEveryLabelledParamChangesAControl`). Cột "mức mặc định" và "đỉnh mặc định" là **dự đoán bằng mô hình dải octave** (công cụ ngoài repo, không thay được đo thật ở bước 4): trộn equal-power các bed, cộng `gainDb`, lọc, tilt.
+Mọi id, engine/variant, tham số có nhãn giữ nguyên. Mọi tham số có nhãn đều nối với ít nhất một điều khiển đổi tiếng (test `testEveryLabelledParamChangesAControl`, và đo bằng engine thật ở mục 7.2). Cột mức và đỉnh là **số đo bằng engine bản thu thật** ở tham số mặc định (mục 7.1; RMS có cổng cho âm thưa), không phải dự đoán.
 
-| âm | nguồn | tham số có nhãn → điều khiển | mức mặc định (mô hình) | đỉnh mặc định | ghi chú |
-|---|---|---|---|---|---|
-| rain_light | bed rain-forest → rain-heavy | intensity → bedPosition, gainDb; distance → gainDb, lowpassHz, wet | -21.3 | 6.8 | |
-| rain_leaves | bed rain-forest → rain-heavy | intensity → bedPosition, gainDb, tilt; distance → gainDb, lowpassHz, wet | -20.9 | 6.5 | |
-| rain_heavy | bed rain-forest → rain-heavy → storm-downpour | intensity → bedPosition, gainDb; distance → gainDb, lowpassHz, wet | -20.2 | -1.0 | |
-| rain_tent | bed rain-tent | intensity → gainDb, tilt; distance → gainDb, lowpassHz | -21.3 | 8.6 | |
-| thunder_distant | bed storm-thunder; sự kiện thunder-1, thunder-2, thunder-3, thunder-4, thunder-5, thunder-6 | interval → eventsPerMinute; intensity → eventGainDb, lowpassHz | -27.2 | -2.0 | |
-| stream | bed river-flowing → river-babbling → waterfall | flow → bedPosition, gainDb, tilt | -21.1 | -0.8 | |
-| waterfall | bed river-babbling → waterfall | flow → bedPosition, gainDb, tilt | -20.1 | -0.8 | |
-| ocean_waves | bed ocean-gentle → ocean-waves | period → cycleSeconds, rate; size → bedPosition, gainDb | -21.2 | 0.2 | |
-| distant_surf | bed ocean-gentle → ocean-waves | period → cycleSeconds, rate; size → bedPosition, gainDb | -21.0 | 0.2 | |
-| cave_drips | sự kiện cave-echo, cave-natural | rate → eventsPerMinute; space → lowpassHz, wet | -31.5 | -2.0 | |
-| wind_soft | bed wind-trees → wind-howling | strength → bedPosition, gainDb; gustiness → gainDb, motionDb | -20.0 | -1.1 | |
-| wind_forest | bed wind-trees → wind-howling | strength → bedPosition, gainDb; gustiness → gainDb, motionDb | -20.0 | -1.1 | |
-| wind_strong | bed wind-trees → wind-howling | strength → bedPosition, gainDb; gustiness → gainDb, motionDb | -20.2 | -1.1 | |
-| wind_mountain | bed wind-trees → wind-howling | strength → bedPosition, gainDb; gustiness → gainDb, motionDb | -20.2 | -1.1 | |
-| campfire | bed fire-forest → fire-crackling | crackle → bedPosition, tilt | -21.3 | 7.0 | |
-| fireplace | bed fire-forest → fire-crackling | crackle → bedPosition, tilt | -21.3 | 7.0 | |
-| crickets | bed crickets-close → crickets-night | density → bedPosition, gainDb; pitchHz → rate | -20.0 | -4.6 | |
-| night_insects | bed crickets-close → crickets-night | density → bedPosition, gainDb; pitchHz → rate | -20.1 | -4.6 | |
-| birds_morning | bed birds-forest → birds-dawn | density → bedPosition, gainDb | -21.3 | 5.0 | |
-| birds_forest | bed birds-forest → birds-dawn | density → bedPosition, gainDb | -21.3 | 5.0 | |
-| wind_chimes | bed chimes | wind → gainDb, motionDb; rootHz → rate | -21.3 | 0.9 | |
-| singing_bowl | sự kiện bowl-1, bowl-2 | rootHz → rate; interval → eventsPerMinute | -20.1 | -3.0 | |
-| tanpura | bed tanpura; overlay thuật toán | rootHz → rate; tempo → overlayDb | -20.0 | -6.1 | |
+| âm | nguồn | tham số có nhãn → điều khiển | RMS (dBFS) | RMS có cổng | đỉnh (dBFS) | ghi chú |
+|---|---|---|---|---|---|---|
+| rain_light | bed rain-forest → rain-heavy | intensity → bedPosition, gainDb; distance → gainDb, lowpassHz, wet | -21.0 | -20.9 | -1.0 |  |
+| rain_leaves | bed rain-forest → rain-heavy | intensity → bedPosition, gainDb, tilt; distance → gainDb, lowpassHz, wet | -20.6 | -20.6 | -1.0 |  |
+| rain_heavy | bed rain-forest → rain-heavy → storm-downpour | intensity → bedPosition, gainDb; distance → gainDb, lowpassHz, wet | -20.1 | -20.1 | -2.6 |  |
+| rain_tent | bed rain-tent | intensity → gainDb, tilt; distance → gainDb, lowpassHz | -21.3 | -21.3 | -1.0 | mất 1,4 dB do trần (crest cao) |
+| thunder_distant | bed storm-thunder; sự kiện thunder-1, thunder-2, thunder-3, thunder-4, thunder-5, thunder-6 | interval → eventsPerMinute; intensity → eventGainDb, lowpassHz | -20.9 | -21.0 | -1.0 | mức theo RMS có cổng; lặp 0,971, xem 7.4 |
+| stream | bed river-flowing → river-babbling → waterfall | flow → bedPosition, gainDb, tilt | -21.1 | -21.0 | -1.3 |  |
+| waterfall | bed river-babbling → waterfall | flow → bedPosition, gainDb, tilt | -19.9 | -19.9 | -3.1 |  |
+| ocean_waves | bed ocean-gentle → ocean-waves | period → cycleSeconds, rate; size → bedPosition, gainDb | -20.2 | -20.4 | -1.1 |  |
+| distant_surf | bed ocean-gentle → ocean-waves | period → cycleSeconds, rate; size → bedPosition, gainDb | -20.5 | -20.6 | -2.5 | bù −4,7 dB cho bộ vang `wet` |
+| cave_drips | sự kiện cave-echo, cave-natural | rate → eventsPerMinute; space → lowpassHz, wet | -29.6 | -27.5 | -1.0 | thấp hơn mục tiêu ~9 dB, xem 7.4 |
+| wind_soft | bed wind-trees → wind-howling | strength → bedPosition, gainDb; gustiness → gainDb, motionDb | -20.1 | -20.1 | -3.3 |  |
+| wind_forest | bed wind-trees → wind-howling | strength → bedPosition, gainDb; gustiness → gainDb, motionDb | -20.1 | -20.1 | -2.7 |  |
+| wind_strong | bed wind-trees → wind-howling | strength → bedPosition, gainDb; gustiness → gainDb, motionDb | -20.7 | -20.8 | -1.9 |  |
+| wind_mountain | bed wind-trees → wind-howling | strength → bedPosition, gainDb; gustiness → gainDb, motionDb | -19.7 | -19.8 | -1.4 |  |
+| campfire | bed fire-forest → fire-crackling | crackle → bedPosition, tilt | -20.5 | -20.5 | -1.0 |  |
+| fireplace | bed fire-forest → fire-crackling | crackle → bedPosition, tilt | -20.3 | -20.4 | -1.0 |  |
+| crickets | bed crickets-close → crickets-night | density → bedPosition, gainDb; pitchHz → rate | -19.9 | -19.9 | -5.1 |  |
+| night_insects | bed crickets-close → crickets-night | density → bedPosition, gainDb; pitchHz → rate | -20.0 | -20.0 | -4.8 |  |
+| birds_morning | bed birds-forest → birds-dawn | density → bedPosition, gainDb | -20.5 | -20.6 | -1.0 |  |
+| birds_forest | bed birds-forest → birds-dawn | density → bedPosition, gainDb | -20.2 | -20.2 | -1.0 |  |
+| wind_chimes | bed chimes | wind → gainDb, motionDb; rootHz → rate | -20.9 | -21.0 | -1.0 |  |
+| singing_bowl | sự kiện bowl-1, bowl-2 | rootHz → rate; interval → eventsPerMinute | -21.0 | -20.5 | -1.3 | mức theo RMS có cổng; lặp 1,000, xem 7.4 |
+| tanpura | bed tanpura; overlay thuật toán | rootHz → rate; tempo → overlayDb | -19.9 | -19.9 | -6.8 | `tempo` qua overlay, xem 7.4 |
 
 Quy ước ánh xạ:
 
-- Mọi chênh gain theo tham số đều **tương đối so với mặc định** của từng âm (bằng 0 ở giá trị mặc định), để âm khởi đầu ở mức chuẩn rồi mới đổi theo thanh chỉnh. Hằng số bù `gainDb` (0,2–0,7 dB) chỉ có ở âm mà phép trộn bed ra dưới −21,5.
+- Mọi chênh gain theo tham số đều **tương đối so với mặc định** của từng âm (bằng 0 ở giá trị mặc định), để âm khởi đầu ở mức chuẩn rồi mới đổi theo thanh chỉnh. Hằng số bù `gainDb` được chỉnh theo số đo thật ở mục 7.1 (từ −4,7 đến +1,5 dB).
 - `curve: "log"` của engine là nội suy log(output) tuyến tính theo input (đã đọc code của noize-engine), nên `interval → eventsPerMinute` chỉ xấp xỉ 60/interval: mặc định đúng (thunder 1,05 lần/phút; bowl 3,45 lần/phút), đầu mút lệch (interval 15 s thành 1,5 lần/phút thay vì 4; interval 4 s thành 4,5 lần/phút thay vì 15). Nếu cần chính xác: đề xuất thêm `curve: "recip"` (output = k/input) vào hợp đồng, xem `docs/CONTRACT-CHANGES.md`.
 - Cao độ: bowl `rate = rootHz/158,7` (bowl-2 lên đúng một quãng tám so với bowl-1); tanpura `rate = rootHz/155,6` (cùng tên nốt Eb với 77,8 Hz nhưng một quãng tám trên, để mặc định 130,8 Hz ra rate 0,84 thay vì 1,68); chimes và dế dùng `rate` **tương đối** (đúng 1,0 ở mặc định) vì nhãn Hz của engine thuật toán không trùng cao độ thật của bản thu (dế đêm thật ở 6,1 kHz, dế gần 4,35 kHz).
-- **thunder_distant:** thêm nền `storm-thunder` (đã loại các cú sấm lớn) hạ 12 dB, sự kiện được cộng lại 12 dB (`gainDb −12`, `eventGainDb +16` rồi ±theo `intensity`), để giữa hai tiếng sấm không im lặng chết. Xóa mục `beds` là bỏ nền.
+- **thunder_distant:** thêm nền `storm-thunder` (đã loại các cú sấm lớn) hạ 12 dB, sự kiện được cộng lại: `gainDb −12`, `eventGainDb +23` (đã chỉnh theo số đo thật, đưa RMS có cổng về −21,0) rồi ±theo `intensity`, để giữa hai tiếng sấm không im lặng chết. Xóa mục `beds` là bỏ nền.
 - **tanpura:** `rootHz → rate`; `tempo` không có tương đương trong bản thu (không đổi được nhịp gảy mà giữ cao độ), nên `tempo → overlayDb` đưa engine tanpura thuật toán chạy kèm: tắt khi tempo ≤ 0,4, vào dần tới −1 dB ở tempo 1. Ở mặc định (0,5) overlay đã nhỏ hơn −50 dB tức là chỉ nghe bản thu; kéo tempo lên mới nghe thêm tiếng gảy tổng hợp.
 - **cave_drips:** `rate` 0,2–10 giọt/giây → `eventsPerMinute = 60·rate` (12–600) chính xác; `space → wet` và `lowpassHz`.
 - **wind_chimes:** `wind → gainDb, motionDb`; bản thu chimes là một nền (không đổi được số lần chạm), `rootHz → rate` tương đối.
