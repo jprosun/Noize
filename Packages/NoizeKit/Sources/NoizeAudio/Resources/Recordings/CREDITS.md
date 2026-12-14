@@ -28,10 +28,6 @@ fire-crackling; các bản còn lại theo CREDITS.md của kho nguồn. CC0 kh�
 | cave-natural.mp3 | Drops in the small cave — https://freesound.org/people/Selector/sounds/402929/ | Selector |
 | fire-crackling.mp3 | crackling_fire_021012.wav — https://freesound.org/people/moxobna/sounds/145774/ | moxobna |
 | fire-forest.mp3 | campfire in a forest at night.wav — https://freesound.org/people/Duophonic/sounds/248303/ | Duophonic |
-| birds-dawn.mp3 | Dawn Chorus Birdsong — https://freesound.org/people/squashy555/sounds/573080/ | squashy555 |
-| birds-forest.mp3 | sfx_amb_forest_spring_afternoon-01.wav — https://freesound.org/people/bajko/sounds/385280/ | bajko |
-| crickets-night.mp3 | AMBIENCE NIGHT FIELD CRICKET 01.wav — https://freesound.org/people/sengjinn/sounds/175020/ | sengjinn |
-| crickets-close.mp3 | cricket — https://freesound.org/people/FunkApache/sounds/393389/ | FunkApache |
 | chimes.mp3 | Wind chimes 1 — https://freesound.org/people/giddster/sounds/437337/ | giddster |
 | bowl-1.mp3 | Tibetan singing bowl — https://freesound.org/people/enhuber/sounds/400819/ | enhuber |
 | bowl-2.mp3 | singing bell hit 2.wav — https://freesound.org/people/ryancacophony/sounds/202017/ | ryancacophony |
@@ -43,15 +39,11 @@ Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-rec
 
 | File | Loại | Âm dùng |
 | --- | --- | --- |
-| birds-dawn.mp3 | texture | birds_morning (nền), birds_forest (nền) |
-| birds-forest.mp3 | texture | birds_morning (nền), birds_forest (nền) |
 | bowl-1.mp3 | oneshot | singing_bowl (sự kiện) |
 | bowl-2.mp3 | oneshot | singing_bowl (sự kiện) |
 | cave-echo.mp3 | oneshot | cave_drips (sự kiện) |
 | cave-natural.mp3 | oneshot | cave_drips (sự kiện) |
 | chimes.mp3 | texture | wind_chimes (nền) |
-| crickets-close.mp3 | texture | crickets (nền), night_insects (nền) |
-| crickets-night.mp3 | texture | crickets (nền), night_insects (nền) |
 | fire-crackling.mp3 | texture | campfire (nền), fireplace (nền) |
 | fire-forest.mp3 | texture | campfire (nền), fireplace (nền) |
 | ocean-gentle.mp3 | cycles | ocean_waves (nền), distant_surf (nền) |
@@ -75,3 +67,26 @@ Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-rec
 | wind-trees.mp3 | texture | wind_soft (nền), wind_forest (nền), wind_strong (nền), wind_mountain (nền) |
 
 Muốn thêm bản thu: chỉ nhận CC0 (hoặc CC-BY và ghi tên ở đây), đặt file vào thư mục này, thêm dòng vào bảng và vào `recordings.json`.
+
+## Bản thu nhóm NIGHT (đợt 5, "Đêm và sinh vật")
+
+Mười sáu file `night-*.mp3` thay bốn file cũ của dế và chim (`crickets-close`, `crickets-night`, `birds-dawn`, `birds-forest`: bản lọc bỏ tần thấp, một con dế đơn không nền) và thêm bản thu cho ve sầu, ếch nhái, cú, mèo gừ gừ. Bản gốc là bản nghe thử chất lượng cao của Freesound (`cdn.freesound.org/previews/.../*-hq.mp3`). Mỗi file là một đoạn cắt từ bản gốc (có loại bỏ chỗ có chuông nhà thờ, khỉ, va chạm), lọc nhẹ tần thấp để bỏ tiếng ù gió, rồi mã hóa lại MP3 64–96 kbps cho vừa ngân sách dung lượng. Giấy phép: mọi bản gốc là **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/), đã đối chiếu dòng giấy phép trên trang từng âm ngày 14/12/2026.
+
+| File | Bản gốc | Người thu | Đoạn dùng | Âm dùng |
+| --- | --- | --- | --- | --- |
+| night-crickets-tree.mp3 | 120724 Night tree crickets, summer, urban residential, Toronto.wav — https://freesound.org/people/TRP/sounds/616609/ | TRP | 0,4–72,5 s | crickets, night_insects (nền) |
+| night-crickets-field.mp3 | Crickets At Night - Raw sound — https://freesound.org/people/Defelozedd94/sounds/522299/ | Defelozedd94 | 3–26, 30–38, 42–100 s | crickets, night_insects (nền) |
+| night-insects-jungle.mp3 | Jungle nighttime 2 — https://freesound.org/people/SarahAGGross/sounds/737478/ | SarahAGGross | 3–105 s | night_insects (nền) |
+| night-insects-mulu.mp3 | Insect Buildup Forest — https://freesound.org/people/absent1010/sounds/615011/ | absent1010 | 2–100 s | night_insects (nền) |
+| night-cicadas-orchestra.mp3 | Cicada's orchestra — https://freesound.org/people/Jedo/sounds/396810/ | Jedo | 45–135 s | cicadas (nền) |
+| night-cicadas-pulse.mp3 | Cicadas — https://freesound.org/people/dethrok/sounds/272169/ | dethrok | 2–45 s | cicadas (nền) |
+| night-frogs-marsh.mp3 | Frogs at night — https://freesound.org/people/spiritvegetable/sounds/391437/ | spiritvegetable | 4–70 s | frogs (nền) |
+| night-frogs-paddy.mp3 | ambience ricefield at night — https://freesound.org/people/rakun_id123/sounds/770270/ | rakun_id123 | 1,5–58,9 s | frogs (nền) |
+| night-birds-dawn.mp3 | Dawn chorus.wav — https://freesound.org/people/Synge101/sounds/611453/ | Synge101 | 3–95 s | birds_morning, birds_forest (nền) |
+| night-birds-woods.mp3 | forest-birds3a.WAV — https://freesound.org/people/pborel/sounds/474342/ | pborel | 6–87 s | birds_morning, birds_forest (nền) |
+| night-birds-spring.mp3 | Spring Forest Birds [surround] — https://freesound.org/people/unfa/sounds/188838/ | unfa | 5–40, 52–100 s | birds_forest (nền) |
+| night-owl-calm.mp3 | TAWNY OWL in calm Environment-natural reverb_4-Channel_44kHz.wav — https://freesound.org/people/BlueDelta/sounds/367964/ | BlueDelta | 10 tiếng kêu (loại chuông nhà thờ 37–49 s) | owl (sự kiện) |
+| night-owl-tawny.mp3 | Tawny owl.wav — https://freesound.org/people/Elanor1995/sounds/688869/ | Elanor1995 | 4 tiếng kêu | owl (sự kiện) |
+| night-owl-castle.mp3 | Tawny owl hooting — https://freesound.org/people/Patrick_Corra/sounds/745208/ | Patrick_Corra | 6 đoạn, 7 tiếng kêu | owl (sự kiện) |
+| night-cat-purr.mp3 | Purring Cat — https://freesound.org/people/gecop/sounds/522115/ | gecop | 220–320 s | cat_purr (nền) |
+| night-owl-air.mp3 | Crickets At Night - Raw sound — https://freesound.org/people/Defelozedd94/sounds/522299/ | Defelozedd94 | 42–82 s, mono, hạ rất nhỏ (−57 dBFS) làm không khí đêm dưới tiếng cú | owl (nền) |
