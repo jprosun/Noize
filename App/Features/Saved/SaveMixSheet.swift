@@ -1,6 +1,6 @@
-// Sheet lưu mix và sửa mix đã lưu (docs/02 mục 6.7 điểm 4, docs/01 F08).
+// Sheet lưu mix mới và đổi tên, biểu tượng, màu của mix đã lưu (docs/02 mục 6.7 điểm 4, docs/01 F08).
 // Dùng: `.sheet(item: $mode) { SaveMixSheet(mode: $0) }` với `SaveMixSheet.Mode` là `.new` hoặc `.edit(SavedMix)`.
-// noize-ui-library gọi `SaveMixSheet(mode: .new)` từ nút "Lưu mix" của khay trộn.
+// Gọi `SaveMixSheet(mode: .new)` từ: nút "Lưu mix" của khay trộn, tab Đã lưu, và "Lưu thành mix mới" ở tab Nghe.
 
 import SwiftUI
 import NoizeCore
@@ -65,7 +65,7 @@ struct SaveMixSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ListenSheetHeader(title: isEditing ? "Sửa mix" : "Lưu mix", trailingTitle: "Hủy") { dismiss() }
+            ListenSheetHeader(title: isEditing ? "Đổi tên mix" : "Lưu mix", trailingTitle: "Hủy") { dismiss() }
                 .padding(.horizontal, NoizeSpacing.screen)
 
             ScrollView {

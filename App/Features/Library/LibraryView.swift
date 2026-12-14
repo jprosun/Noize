@@ -117,7 +117,7 @@ struct LibraryView: View {
                     MixerTray(isExpanded: $isTrayExpanded,
                               maxExpandedHeight: maxTrayHeight,
                               onOpenLayer: { activeSheet = .layer($0) },
-                              onSave: { activeSheet = .save })
+                              onSave: openSaveSheet)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -373,7 +373,17 @@ struct LibraryView: View {
         case .layer(let id):
             LayerSheet(layerID: id)
         case .save:
-            MixerSaveSheetLocal()
+            SaveMixSheet(mode: .new)
+        }
+    }
+
+    /// "Lưu mix" của khay: đủ 100 mix thì chỉ báo lý do (R-F08-4), còn lại mở `SaveMixSheet` lưu mới.
+    private func openSaveSheet() {
+        if model.savedMixes.count >= SavedText.maxSaved {
+            NoizeHaptics.warning()
+            model.toast = AppText.maxSaved
+        } else {
+            activeSheet = .save
         }
     }
 
