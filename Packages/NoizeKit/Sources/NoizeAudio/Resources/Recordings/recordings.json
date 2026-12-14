@@ -4,153 +4,1226 @@
     "birds-dawn": {
       "file": "birds-dawn.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 3.6,
+      "trim": [1.4, 119.7],
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 0.5
     },
     "birds-forest": {
       "file": "birds-forest.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 6.1,
+      "trim": [0, 121.9],
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 0.5
     },
     "bowl-1": {
       "file": "bowl-1.mp3",
       "kind": "oneshot",
-      "gainDb": 0.0
+      "gainDb": -1.6,
+      "trim": [0.05, 39.31],
+      "rootHz": 158.7
     },
     "bowl-2": {
       "file": "bowl-2.mp3",
       "kind": "oneshot",
-      "gainDb": 0.0
+      "gainDb": -3.1,
+      "trim": [0.04, 25.83],
+      "rootHz": 316.3
     },
     "cave-echo": {
       "file": "cave-echo.mp3",
-      "kind": "texture",
-      "gainDb": 0.0
+      "kind": "oneshot",
+      "gainDb": -4.7,
+      "trim": [0.95, 84.68],
+      "cuts": [0.995, 1.375, 1.525, 3.405, 5.81, 5.96, 8.22, 10.64, 11.02, 13.7, 13.985, 14.27, 15.465, 15.775, 16.14, 18.84, 18.99, 19.565, 19.82, 19.99, 20.505, 23.97, 24.26, 24.96, 25.11, 26.58, 33.64, 34.215, 34.655, 34.805, 35.585, 41.3, 41.795, 42.07, 49.18, 49.33, 49.48, 50.08, 51.78, 56.54, 56.69, 64.59, 65.635, 66.175, 66.325, 66.475, 66.705, 68.78, 71.095, 71.245, 73.595, 73.935, 75.315, 75.935, 76.085, 76.4, 78.47, 84.68]
     },
     "cave-natural": {
       "file": "cave-natural.mp3",
-      "kind": "texture",
-      "gainDb": 0.0
+      "kind": "oneshot",
+      "gainDb": -5.6,
+      "cuts": [0.625, 0.875, 1.3, 2.56, 3.05, 3.645, 4.14, 4.33, 4.5, 5.47, 6.16, 6.725, 8.345, 8.535, 8.8, 9.375, 9.525, 10.24, 10.54, 12.455, 13.355, 14.01, 14.16, 14.855, 15.175, 15.54, 15.815, 16.73, 16.88, 17.03, 18.27, 18.42, 19.09, 19.395, 20.495, 21.095, 21.245, 21.71, 22.18, 22.77, 24.67, 24.935, 25.3, 25.45, 25.6, 26.92, 28.26, 28.655, 29.03, 29.35, 29.71, 29.865, 30.42, 32.195, 33.245, 33.4, 33.55, 34, 34.22, 34.88, 35.265, 36.025, 36.66, 38.22, 39.53, 40.58, 40.785, 41.295, 41.92, 42.865, 43.165, 43.695, 45.105, 45.255, 45.925, 46.18, 46.79, 46.975, 47.735, 48.435, 48.75, 49.17, 49.32, 49.825, 50, 50.36, 50.885, 51.24, 51.67, 51.9, 52.115, 53.275, 54.365, 55.415, 55.98, 56.13, 56.585, 57.115, 57.5, 58.075, 58.495, 58.665, 58.915, 59.885, 60.12, 60.375, 61.145, 61.5, 62.09, 62.29, 63.255, 64.1, 65.29, 65.935, 66.25, 66.655, 66.95, 67.415, 67.87, 68.02, 68.49, 68.9, 70.11, 70.87, 72.35, 72.77, 73.325, 73.78, 74.175, 74.365, 75.615, 75.875, 76.53, 77.36, 77.98, 78.36, 79.525, 81.15, 82.285, 82.525, 83.305, 85.415, 86.68, 87.415, 87.63, 88.485, 88.64, 88.89, 89.42, 89.615, 90.985, 91.865, 92.27, 92.855, 93.005, 93.25, 94.46, 94.675, 95.255, 96.07, 96.295, 96.94, 97.495, 98.595, 98.745, 99.365, 100.04, 101.125, 103.005, 103.615, 103.765, 103.915, 104.235, 105.68, 106.04, 106.24, 106.405, 107.07, 108.21, 108.37, 109.35, 109.91, 110.785, 110.935, 111.105, 111.855, 112.665, 113.025, 113.27, 114.28, 114.54, 114.99, 115.165, 115.945, 116.49, 117.83, 118.855, 119.13, 120]
     },
     "chimes": {
       "file": "chimes.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 2.1,
+      "trim": [6.9, 74.3],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1,
+      "rootHz": 1617.9
     },
     "crickets-close": {
       "file": "crickets-close.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 4.1,
+      "trim": [3.8, 65.009],
+      "segmentSeconds": [4, 10],
+      "rootHz": 4348.5
     },
     "crickets-night": {
       "file": "crickets-night.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 4.3,
+      "segmentSeconds": [4, 10],
+      "rootHz": 6126.6
     },
     "fire-crackling": {
       "file": "fire-crackling.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 6.4,
+      "segmentSeconds": [4, 10]
     },
     "fire-forest": {
       "file": "fire-forest.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 2.1,
+      "segmentSeconds": [4, 10]
     },
     "ocean-gentle": {
       "file": "ocean-gentle.mp3",
       "kind": "cycles",
-      "gainDb": 0.0
+      "gainDb": 1.2,
+      "crossfadeSeconds": 0.6,
+      "cuts": [7.15, 21.65, 28.05, 36.55, 42.75, 52.05, 60.55, 66.35, 76.95, 83.45, 91.85, 97.45, 105.35, 112.15, 116.65]
     },
     "ocean-waves": {
       "file": "ocean-waves.mp3",
       "kind": "cycles",
-      "gainDb": 0.0
+      "gainDb": 1.3,
+      "crossfadeSeconds": 0.6,
+      "cuts": [4.55, 8.65, 14.35, 21.75, 28.45, 36.05, 40.25, 46.35, 55.05, 62.75, 69.75, 76.75, 83.65, 90.15, 99.75, 106.75, 114.65, 123.55, 132.35, 140.45]
     },
     "rain-forest": {
       "file": "rain-forest.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 7.6,
+      "trim": [0, 81.9],
+      "segmentSeconds": [5, 12],
+      "exclude": [[41.75, 43.25]]
     },
     "rain-heavy": {
       "file": "rain-heavy.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 3.3,
+      "segmentSeconds": [5, 12]
     },
     "rain-tent": {
       "file": "rain-tent.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 9.7,
+      "segmentSeconds": [5, 12]
     },
     "river-babbling": {
       "file": "river-babbling.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 0.6,
+      "segmentSeconds": [5, 12],
+      "exclude": [[8.25, 10.25]]
     },
     "river-flowing": {
       "file": "river-flowing.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 1.4,
+      "segmentSeconds": [5, 12]
     },
     "storm-downpour": {
       "file": "storm-downpour.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 2.7,
+      "segmentSeconds": [5, 12],
+      "exclude": [[88.75, 95.25]]
     },
     "storm-thunder": {
       "file": "storm-thunder.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 9.1,
+      "trim": [0, 179.7],
+      "segmentSeconds": [5, 12],
+      "exclude": [[14.75, 36.25], [63.25, 69.25], [88.25, 110.25], [129.25, 132.25], [154.25, 162.75]]
     },
     "tanpura": {
       "file": "tanpura.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": -0.2,
+      "segmentSeconds": [8, 20],
+      "crossfadeSeconds": 1,
+      "rootHz": 77.8
     },
     "thunder-1": {
       "file": "thunder-1.mp3",
       "kind": "oneshot",
-      "gainDb": 0.0
+      "gainDb": -2,
+      "trim": [0, 13.21]
     },
     "thunder-2": {
       "file": "thunder-2.mp3",
       "kind": "oneshot",
-      "gainDb": 0.0
+      "gainDb": -4.5,
+      "trim": [0.11, 9.1]
     },
     "thunder-3": {
       "file": "thunder-3.mp3",
       "kind": "oneshot",
-      "gainDb": 0.0
+      "gainDb": -0.5,
+      "trim": [0, 11.85]
     },
     "thunder-4": {
       "file": "thunder-4.mp3",
       "kind": "oneshot",
-      "gainDb": 0.0
+      "gainDb": -5,
+      "trim": [0, 13.63]
     },
     "thunder-5": {
       "file": "thunder-5.mp3",
       "kind": "oneshot",
-      "gainDb": 0.0
+      "gainDb": -4.9,
+      "trim": [0, 46.17]
     },
     "thunder-6": {
       "file": "thunder-6.mp3",
       "kind": "oneshot",
-      "gainDb": 0.0
+      "gainDb": -3.7,
+      "trim": [0.02, 29.19]
     },
     "waterfall": {
       "file": "waterfall.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 1.9,
+      "segmentSeconds": [5, 12],
+      "exclude": [[6.25, 8.25], [28.25, 30.25]]
     },
     "wind-howling": {
       "file": "wind-howling.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 0.3,
+      "trim": [0, 81.5],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1
     },
     "wind-trees": {
       "file": "wind-trees.mp3",
       "kind": "texture",
-      "gainDb": 0.0
+      "gainDb": 3.7,
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1,
+      "exclude": [[20.25, 22.25], [71.75, 77.75]]
     }
   },
-  "sounds": {}
+  "sounds": {
+    "rain_light": {
+      "beds": [
+        {
+          "rec": "rain-forest",
+          "at": 0.0
+        },
+        {
+          "rec": "rain-heavy",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.3
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [0.0, 0.7]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [-2.4, 5.6]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [1.2, -2.8]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [16000, 2500],
+            "curve": "log"
+          }
+        },
+        {
+          "control": "wet",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [0.0, 0.5]
+          }
+        }
+      ]
+    },
+    "rain_leaves": {
+      "beds": [
+        {
+          "rec": "rain-forest",
+          "at": 0.0
+        },
+        {
+          "rec": "rain-heavy",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [-4.0, 4.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [1.0, -3.0]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [16000, 2500],
+            "curve": "log"
+          }
+        },
+        {
+          "control": "wet",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [0.0, 0.5]
+          }
+        },
+        {
+          "control": "tilt",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [-0.15, 0.15]
+          }
+        }
+      ]
+    },
+    "rain_heavy": {
+      "beds": [
+        {
+          "rec": "rain-forest",
+          "at": 0.0
+        },
+        {
+          "rec": "rain-heavy",
+          "at": 0.55
+        },
+        {
+          "rec": "storm-downpour",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [-6.8, 1.2]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [1.0, -3.0]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [16000, 2500],
+            "curve": "log"
+          }
+        },
+        {
+          "control": "wet",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [0.0, 0.5]
+          }
+        }
+      ]
+    },
+    "rain_tent": {
+      "beds": [
+        {
+          "rec": "rain-tent",
+          "at": 0.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.2
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [-4.0, 4.0]
+          }
+        },
+        {
+          "control": "tilt",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [-0.3, 0.3]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [0.2, -3.8]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [16000, 2000],
+            "curve": "log"
+          }
+        }
+      ]
+    },
+    "thunder_distant": {
+      "beds": [
+        {
+          "rec": "storm-thunder",
+          "at": 0.0
+        }
+      ],
+      "events": {
+        "recs": [
+          "thunder-1",
+          "thunder-2",
+          "thunder-3",
+          "thunder-4",
+          "thunder-5",
+          "thunder-6"
+        ],
+        "pan": [-0.6, 0.6],
+        "regularity": 0.0
+      },
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": -12.0
+        },
+        {
+          "control": "eventsPerMinute",
+          "map": {
+            "param": "interval",
+            "input": [15, 240],
+            "output": [1.5, 0.25],
+            "curve": "log"
+          }
+        },
+        {
+          "control": "eventGainDb",
+          "value": 16.0
+        },
+        {
+          "control": "eventGainDb",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [-4.8, 3.2]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [800, 12000],
+            "curve": "log"
+          }
+        }
+      ]
+    },
+    "stream": {
+      "beds": [
+        {
+          "rec": "river-flowing",
+          "at": 0.0
+        },
+        {
+          "rec": "river-babbling",
+          "at": 0.55
+        },
+        {
+          "rec": "waterfall",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "flow",
+            "input": [0, 1],
+            "output": [0.0, 0.75]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "flow",
+            "input": [0, 1],
+            "output": [-3.0, 3.0]
+          }
+        },
+        {
+          "control": "tilt",
+          "map": {
+            "param": "flow",
+            "input": [0, 1],
+            "output": [-0.2, 0.2]
+          }
+        }
+      ]
+    },
+    "waterfall": {
+      "beds": [
+        {
+          "rec": "river-babbling",
+          "at": 0.0
+        },
+        {
+          "rec": "waterfall",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "flow",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "flow",
+            "input": [0, 1],
+            "output": [-5.4, 0.6]
+          }
+        },
+        {
+          "control": "tilt",
+          "map": {
+            "param": "flow",
+            "input": [0, 1],
+            "output": [-0.2, 0.2]
+          }
+        }
+      ]
+    },
+    "ocean_waves": {
+      "beds": [
+        {
+          "rec": "ocean-gentle",
+          "at": 0.0
+        },
+        {
+          "rec": "ocean-waves",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "size",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "size",
+            "input": [0, 1],
+            "output": [-4.2, 1.8]
+          }
+        },
+        {
+          "control": "cycleSeconds",
+          "map": {
+            "param": "period",
+            "input": [4, 20],
+            "output": [4.5, 18.5]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "period",
+            "input": [4, 20],
+            "output": [1.12, 0.8]
+          }
+        }
+      ]
+    },
+    "distant_surf": {
+      "beds": [
+        {
+          "rec": "ocean-gentle",
+          "at": 0.0
+        },
+        {
+          "rec": "ocean-waves",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "size",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "size",
+            "input": [0, 1],
+            "output": [-3.0, 3.0]
+          }
+        },
+        {
+          "control": "cycleSeconds",
+          "map": {
+            "param": "period",
+            "input": [4, 20],
+            "output": [4.5, 18.5]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "period",
+            "input": [4, 20],
+            "output": [1.15, 0.85]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [16000, 1800],
+            "curve": "log"
+          }
+        },
+        {
+          "control": "wet",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [0.0, 0.6]
+          }
+        }
+      ]
+    },
+    "cave_drips": {
+      "beds": [],
+      "events": {
+        "recs": [
+          "cave-echo",
+          "cave-natural"
+        ],
+        "pan": [-0.7, 0.7],
+        "regularity": 0.0
+      },
+      "controls": [
+        {
+          "control": "eventsPerMinute",
+          "map": {
+            "param": "rate",
+            "input": [0.2, 10],
+            "output": [12, 600]
+          }
+        },
+        {
+          "control": "eventGainDb",
+          "value": 4.0
+        },
+        {
+          "control": "wet",
+          "map": {
+            "param": "space",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "space",
+            "input": [0, 1],
+            "output": [14000, 5000],
+            "curve": "log"
+          }
+        }
+      ]
+    },
+    "wind_soft": {
+      "beds": [
+        {
+          "rec": "wind-trees",
+          "at": 0.0
+        },
+        {
+          "rec": "wind-howling",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "strength",
+            "input": [0, 1],
+            "output": [0.0, 0.6]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "strength",
+            "input": [0, 1],
+            "output": [-2.4, 5.6]
+          }
+        },
+        {
+          "control": "motionDb",
+          "map": {
+            "param": "gustiness",
+            "input": [0, 1],
+            "output": [0.0, 6.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "gustiness",
+            "input": [0, 1],
+            "output": [-0.9, 2.1]
+          }
+        }
+      ]
+    },
+    "wind_forest": {
+      "beds": [
+        {
+          "rec": "wind-trees",
+          "at": 0.0
+        },
+        {
+          "rec": "wind-howling",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "strength",
+            "input": [0, 1],
+            "output": [0.0, 0.5]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "strength",
+            "input": [0, 1],
+            "output": [-4.0, 4.0]
+          }
+        },
+        {
+          "control": "motionDb",
+          "map": {
+            "param": "gustiness",
+            "input": [0, 1],
+            "output": [0.0, 6.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "gustiness",
+            "input": [0, 1],
+            "output": [-1.5, 1.5]
+          }
+        }
+      ]
+    },
+    "wind_strong": {
+      "beds": [
+        {
+          "rec": "wind-trees",
+          "at": 0.0
+        },
+        {
+          "rec": "wind-howling",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "strength",
+            "input": [0, 1],
+            "output": [0.3, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "strength",
+            "input": [0, 1],
+            "output": [-6.4, 1.6]
+          }
+        },
+        {
+          "control": "motionDb",
+          "map": {
+            "param": "gustiness",
+            "input": [0, 1],
+            "output": [0.0, 6.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "gustiness",
+            "input": [0, 1],
+            "output": [-2.1, 0.9]
+          }
+        }
+      ]
+    },
+    "wind_mountain": {
+      "beds": [
+        {
+          "rec": "wind-trees",
+          "at": 0.0
+        },
+        {
+          "rec": "wind-howling",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "strength",
+            "input": [0, 1],
+            "output": [0.4, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "strength",
+            "input": [0, 1],
+            "output": [-4.8, 3.2]
+          }
+        },
+        {
+          "control": "motionDb",
+          "map": {
+            "param": "gustiness",
+            "input": [0, 1],
+            "output": [0.0, 6.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "gustiness",
+            "input": [0, 1],
+            "output": [-1.8, 1.2]
+          }
+        }
+      ]
+    },
+    "campfire": {
+      "beds": [
+        {
+          "rec": "fire-forest",
+          "at": 0.0
+        },
+        {
+          "rec": "fire-crackling",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.7
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "crackle",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "tilt",
+          "map": {
+            "param": "crackle",
+            "input": [0, 1],
+            "output": [-0.1, 0.2]
+          }
+        }
+      ]
+    },
+    "fireplace": {
+      "beds": [
+        {
+          "rec": "fire-forest",
+          "at": 0.0
+        },
+        {
+          "rec": "fire-crackling",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.7
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "crackle",
+            "input": [0, 1],
+            "output": [0.15, 1.0]
+          }
+        },
+        {
+          "control": "tilt",
+          "map": {
+            "param": "crackle",
+            "input": [0, 1],
+            "output": [-0.1, 0.2]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "value": 7000
+        }
+      ]
+    },
+    "crickets": {
+      "beds": [
+        {
+          "rec": "crickets-close",
+          "at": 0.0
+        },
+        {
+          "rec": "crickets-night",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [0.0, 0.8]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [-4.0, 4.0]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "pitchHz",
+            "input": [3450.0, 5980.0],
+            "output": [0.75, 1.3]
+          }
+        }
+      ]
+    },
+    "night_insects": {
+      "beds": [
+        {
+          "rec": "crickets-close",
+          "at": 0.0
+        },
+        {
+          "rec": "crickets-night",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [0.2, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [-4.8, 3.2]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "pitchHz",
+            "input": [3525.0, 6110.0],
+            "output": [0.75, 1.3]
+          }
+        }
+      ]
+    },
+    "birds_morning": {
+      "beds": [
+        {
+          "rec": "birds-forest",
+          "at": 0.0
+        },
+        {
+          "rec": "birds-dawn",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.2
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [0.2, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [-3.6, 2.4]
+          }
+        }
+      ]
+    },
+    "birds_forest": {
+      "beds": [
+        {
+          "rec": "birds-forest",
+          "at": 0.0
+        },
+        {
+          "rec": "birds-dawn",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.2
+        },
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [0.0, 0.7]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "density",
+            "input": [0, 1],
+            "output": [-2.1, 3.9]
+          }
+        }
+      ]
+    },
+    "wind_chimes": {
+      "beds": [
+        {
+          "rec": "chimes",
+          "at": 0.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": 0.2
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "wind",
+            "input": [0, 1],
+            "output": [-3.2, 4.8]
+          }
+        },
+        {
+          "control": "motionDb",
+          "map": {
+            "param": "wind",
+            "input": [0, 1],
+            "output": [0.0, 6.0]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "rootHz",
+            "input": [200, 1200],
+            "output": [0.6, 1.85]
+          }
+        }
+      ]
+    },
+    "singing_bowl": {
+      "beds": [],
+      "events": {
+        "recs": [
+          "bowl-1",
+          "bowl-2"
+        ],
+        "pan": [-0.4, 0.4],
+        "regularity": 0.4
+      },
+      "controls": [
+        {
+          "control": "eventsPerMinute",
+          "map": {
+            "param": "interval",
+            "input": [4, 120],
+            "output": [4.5, 0.5],
+            "curve": "log"
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "rootHz",
+            "input": [79.35, 317.4],
+            "output": [0.5, 2.0]
+          }
+        },
+        {
+          "control": "eventGainDb",
+          "value": 3.0
+        }
+      ]
+    },
+    "tanpura": {
+      "beds": [
+        {
+          "rec": "tanpura",
+          "at": 0.0
+        }
+      ],
+      "overlay": {},
+      "controls": [
+        {
+          "control": "rate",
+          "map": {
+            "param": "rootHz",
+            "input": [93.4, 264.5],
+            "output": [0.6, 1.7]
+          }
+        },
+        {
+          "control": "overlayDb",
+          "map": {
+            "param": "tempo",
+            "input": [0.4, 1],
+            "output": [-60, -1]
+          }
+        }
+      ]
+    }
+  }
 }
