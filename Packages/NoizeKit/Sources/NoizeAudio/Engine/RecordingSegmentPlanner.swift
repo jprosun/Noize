@@ -3,7 +3,8 @@ import NoizeDSP
 
 /// Chooses the source spans one bed plays (docs/10 §3). Feeder queue only.
 /// - texture: random start in the usable region (`trim` minus `exclude`), random length in `segmentSeconds`,
-///   never overlapping what was played in the last 30 s when avoidable.
+///   never overlapping what was played recently when avoidable. "Recently" grows with the file (60 % of the usable
+///   length, 30 s to 5 min), so a salient passage (a call, a car, a splash) comes back only after most of the file.
 /// - cycles: the span between two adjacent `cuts`, in random order, never one of the last two cycles nor a
 ///   transition used recently (so no sequence of cycles comes back); `cycleSeconds` makes cycles of a closer length
 ///   more likely.
@@ -31,6 +32,8 @@ struct RecordingSegmentPlanner {
     }
 
     static let recencySeconds = 30.0
+    static let maxRecencySeconds = 300.0
+    static let recencyFraction = 0.6
     static let defaultSegmentSeconds = (3.0, 8.0)
 
     let crossfadeFrames: Int
@@ -51,7 +54,6 @@ struct RecordingSegmentPlanner {
     init(spec: RecordingSpec, file: RecordingFileInfo, seed: UInt64) {
         sampleRate = file.sampleRate
         rng = Rng(seed: seed)
-        recencyFrames = Int(Self.recencySeconds * file.sampleRate)
         let rate = file.sampleRate
         let frames = file.frames
         func frame(_ seconds: Double) -> Int { min(frames, max(0, Int((seconds * rate).rounded()))) }
@@ -90,6 +92,9 @@ struct RecordingSegmentPlanner {
         let minimum = 2 * crossfadeFrames + Int(0.25 * rate)
         let kept = usable.filter { $0.end - $0.start >= minimum }
         spans = kept.isEmpty ? [(0, frames)] : kept
+        let usableFrames = spans.reduce(0) { $0 + ($1.end - $1.start) }
+        recencyFrames = max(Int(Self.recencySeconds * rate),
+                            min(Int(Self.recencyFraction * Double(usableFrames)), Int(Self.maxRecencySeconds * rate)))
 
         // Cycles between adjacent cuts that lie inside one usable span.
         var found: [Cycle] = []
@@ -143,21 +148,20 @@ struct RecordingSegmentPlanner {
             total = longest.end - longest.start
             length = total - crossfadeFrames
         }
-        // Free room: usable spans minus everything played in the last 30 s; pick a start uniformly in it.
-        let blocked = played.map { (start: $0.start, end: $0.end) }.sorted { $0.start < $1.start }
-        var free: [(start: Int, end: Int)] = []
-        for span in spans {
-            var cursor = span.start
-            for item in blocked where item.end > cursor && item.start < span.end {
-                if item.start > cursor { free.append((cursor, item.start)) }
-                cursor = max(cursor, item.end)
-            }
-            if cursor < span.end { free.append((cursor, span.end)) }
+        // Free room: usable spans minus everything played within the recency window; pick a start uniformly in it.
+        // When the full window leaves no gap long enough, shrink it step by step down to 30 s, so the most recent
+        // audio is always the last to be reused.
+        let floorFrames = min(recencyFrames, Int(Self.recencySeconds * sampleRate))
+        var window = recencyFrames
+        var fitting: [(start: Int, end: Int)] = []
+        while true {
+            fitting = freeRoom(since: streamFrame - window).filter { $0.end - $0.start >= total }
+            if !fitting.isEmpty || window <= floorFrames { break }
+            window = max(floorFrames, window * 3 / 4)
         }
-        let fitting = free.filter { $0.end - $0.start >= total }
         let segment: Segment
         if fitting.isEmpty {
-            segment = leastOverlapping(total: total)
+            segment = leastOverlapping(total: total, since: streamFrame - floorFrames)
         } else {
             let room = fitting.map { Double($0.end - $0.start - total + 1) }
             var pick = uniform() * room.reduce(0, +)
@@ -173,8 +177,26 @@ struct RecordingSegmentPlanner {
         return segment
     }
 
-    /// When the last 30 s cover too much of the file: the random candidate that overlaps them least.
-    private mutating func leastOverlapping(total: Int) -> Segment {
+    /// Usable spans minus the source played by segments that ended after `streamFrame`.
+    private func freeRoom(since streamFrame: Int) -> [(start: Int, end: Int)] {
+        let blocked = played.filter { $0.streamEnd >= streamFrame }
+            .map { (start: $0.start, end: $0.end) }
+            .sorted { $0.start < $1.start }
+        var free: [(start: Int, end: Int)] = []
+        for span in spans {
+            var cursor = span.start
+            for item in blocked where item.end > cursor && item.start < span.end {
+                if item.start > cursor { free.append((cursor, item.start)) }
+                cursor = max(cursor, item.end)
+            }
+            if cursor < span.end { free.append((cursor, span.end)) }
+        }
+        return free
+    }
+
+    /// When even the last 30 s cover too much of the file: the random candidate that overlaps them least.
+    private mutating func leastOverlapping(total: Int, since streamFrame: Int) -> Segment {
+        let recent = played.filter { $0.streamEnd >= streamFrame }
         let fitting = spans.filter { $0.end - $0.start >= total }
         let candidates = fitting.isEmpty ? [spans[0]] : fitting
         var best = Segment(start: candidates[0].start, end: candidates[0].start + total, cycle: -1)
@@ -183,7 +205,7 @@ struct RecordingSegmentPlanner {
             let span = candidates[Int(uniform() * Double(candidates.count)) % candidates.count]
             let start = span.start + Int(uniform() * Double(max(0, span.end - span.start - total)))
             let candidate = Segment(start: start, end: start + total, cycle: -1)
-            let overlap = played.reduce(0) { sum, item in
+            let overlap = recent.reduce(0) { sum, item in
                 sum + max(0, min(item.end, candidate.end) - max(item.start, candidate.start))
             }
             if overlap < bestOverlap {

@@ -37,7 +37,7 @@ Cùng một loại xuất hiện nhiều lần: các loại dB cộng dồn, lo�
 ## 3. Engine bản thu (NoizeAudio)
 
 - **Đọc file trên luồng nền**, không bao giờ trên luồng render. Luồng nền giải mã, chọn đoạn, làm crossfade rồi ghi vào ring buffer; luồng render chỉ đọc ring buffer và chạy DSP nhẹ (lọc, tilt, width, vang, gain). Dùng lại cách của `ImportedFeeder`/`ImportedLoopReader`/`FloatRingBuffer`.
-- **texture:** mỗi đoạn bắt đầu ở vị trí ngẫu nhiên trong vùng dùng được (`trim` trừ `exclude`), dài ngẫu nhiên trong `segmentSeconds`, nối bằng crossfade equal-power. Không chọn lại vùng vừa phát trong khoảng 30 giây gần nhất.
+- **texture:** mỗi đoạn bắt đầu ở vị trí ngẫu nhiên trong vùng dùng được (`trim` trừ `exclude`), dài ngẫu nhiên trong `segmentSeconds`, nối bằng crossfade equal-power. Không chọn lại vùng vừa phát trong một cửa sổ bằng 60% độ dài vùng dùng được (tối thiểu 30 giây, tối đa 5 phút), để một tiếng nổi bật (tiếng kêu, xe chạy qua, tiếng nước vỗ) chỉ quay lại sau khi phần lớn bản thu đã được phát.
 - **cycles:** mỗi chu kỳ là đoạn giữa hai `cuts` kề nhau; xếp ngẫu nhiên, không lặp chu kỳ vừa phát; `cycleSeconds` làm chu kỳ có độ dài gần hơn được chọn thường hơn.
 - **oneshot:** sự kiện là cả file hoặc từng lát giữa các `cuts`; thời điểm theo `eventsPerMinute` và `regularity`; mỗi sự kiện có pan ngẫu nhiên trong `pan` và mức lệch ±3 dB.
 - **overlay:** tạo engine thuật toán bằng `GeneratorFactory.make` với engine/variant của âm, tham số của lớp cộng ghi đè trong `overlay`, trộn ở `overlayDb`.

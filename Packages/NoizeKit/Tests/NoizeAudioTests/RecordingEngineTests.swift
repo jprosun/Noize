@@ -162,6 +162,33 @@ private func noiseLibrary(sampleRate: Double, rmsDb: Float, segment: [Double], c
         #expect(overlaps <= 3, "\(overlaps) of 300 segments reused audio from the last 30 s")
     }
 
+    /// Salient passages (a call, a splash) come back only after most of the file: the recency window is 60 % of the
+    /// usable length, shrinking toward 30 s only when no gap fits.
+    @Test func testTextureSegmentsWaitMostOfTheFileBeforeReusingAudio() throws {
+        let plan = try RecordingFixture.requirePlan("rain_light", library: try RecordingFixture.library())
+        let source = plan.beds[0].source   // rain-forest: 82 s, exclude [40, 44] → window ≈ 46 s
+        var planner = RecordingSegmentPlanner(spec: source.spec, file: source.file, seed: 5)
+        let rate = source.file.sampleRate
+        let crossfade = planner.crossfadeFrames
+        let usable = Double(source.file.frames) / rate - 4
+        let window = Int(RecordingSegmentPlanner.recencyFraction * usable * rate)
+        var stream = 0
+        var history: [(segment: RecordingSegmentPlanner.Segment, end: Int)] = []
+        var overlaps = 0
+        for _ in 0..<300 {
+            let segment = planner.next(streamFrame: stream, preferredCycleSeconds: 0)
+            if history.contains(where: { item in
+                item.end >= stream - window && min(item.segment.end, segment.end) > max(item.segment.start, segment.start)
+            }) { overlaps += 1 }
+            stream += segment.length - crossfade
+            history.append((segment, stream + crossfade))
+        }
+        print("Recording planner: \(overlaps) of 300 texture segments reuse audio from the last \(window / Int(rate)) s")
+        #expect(window > Int(40 * rate))
+        // A fixed 30 s window reused audio from the last 46 s in 227 of 300 segments; the scaled window ~57.
+        #expect(overlaps <= 75, "\(overlaps) of 300 segments reused audio within the recency window")
+    }
+
     @Test func testCyclesFollowCutsWithoutRecentRepeatsAndPreferCloserLengths() throws {
         let plan = try RecordingFixture.requirePlan("ocean_waves", library: try RecordingFixture.library())
         let source = plan.beds[1].source   // ocean-waves, 19 cuts → 18 cycles
