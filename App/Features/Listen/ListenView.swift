@@ -14,11 +14,13 @@ struct ListenView: View {
         case settings
         case timer
         case layer(UUID)
+        case saveNew
 
         var id: String {
             switch self {
             case .settings: return "settings"
             case .timer: return "timer"
+            case .saveNew: return "save-new"
             case .layer(let id): return "layer-\(id.uuidString)"
             }
         }
@@ -47,8 +49,9 @@ struct ListenView: View {
                                         ?? model.settings.lastSleepFadeSeconds
                                         ?? Int(model.settings.defaultFadeOutSeconds))
             case .layer(let id):
-                // TODO(contract): thay bằng `LayerSheet(layerID:)` của noize-ui-library khi nhánh đó được merge.
-                LayerSheetLocal(layerID: id)
+                LayerSheet(layerID: id)
+            case .saveNew:
+                SaveMixSheet(mode: .new)
             }
         }
     }
@@ -65,6 +68,11 @@ struct ListenView: View {
 
             ListenMixInfoView()
                 .padding(.top, NoizeSpacing.sm)
+
+            if model.isEditingSavedMix {
+                ListenSaveChangesRow { activeSheet = .saveNew }
+                    .padding(.top, NoizeSpacing.xxs)
+            }
 
             if !model.mix.layers.isEmpty {
                 SectionHeader("Đang phát")

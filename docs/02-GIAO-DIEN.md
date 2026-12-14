@@ -359,9 +359,9 @@ Thuộc noize-ui-sessions, file `App/Features/Sessions/BreathingOrb.swift`.
 |---|---|
 | `SettingsView` | Nút bánh răng ở tab Nghe |
 | `QuickSleepTimerSheet` | Nút hẹn giờ ở tab Nghe |
-| `LayerSheet` | LayerChip (Nghe), LayerRow (khay trộn), nút "Chỉnh lớp" ở thẻ âm tần số (Tần số) |
+| `LayerSheet` | LayerChip (Nghe, bảng đầy đủ như ở tab Âm thanh), LayerRow (khay trộn), nút "Chỉnh lớp" ở thẻ âm tần số (Tần số) |
 | `SoundDetailSheet` | Giữ lâu ô âm (Âm thanh) |
-| `SaveMixSheet` | Nút "Lưu mix" ở tab Đã lưu và ở khay trộn; vuốt "Sửa" một mix đã lưu |
+| `SaveMixSheet` | Nút "Lưu mix" ở tab Đã lưu và ở khay trộn; "Lưu thành mix mới" ở tab Nghe (khi đang chỉnh một mix đã lưu); vuốt hoặc menu giữ lâu "Đổi tên" một mix đã lưu |
 | Sheet thiết lập 4 loại phiên | 4 thẻ ở tab Phiên |
 | `SessionRunView` (phủ toàn màn hình) | Nút "Bắt đầu" của sheet thiết lập; băng "Đang chạy" ở tab Phiên |
 | `fileImporter` âm thanh | Ô "Nhập âm" (Âm thanh) |
@@ -386,7 +386,11 @@ Từ trên xuống, lề trái phải 20, nội dung không cuộn trên máy ca
    - Không phiên, đang phát: "Đang phát · \(n) lớp".
    - Không phiên, đang dừng: "Đã dừng · chạm để phát".
    - Mix trống: "Chưa có âm nào · chọn một bộ bên dưới".
-4. SectionHeader "ĐANG PHÁT" (ẩn khi mix trống). Hàng LayerChip cuộn ngang, khoảng cách 10, mỗi lớp một chip theo thứ tự `model.mix.layers`. Cuối hàng là chip "+" 56 × 56 → chuyển sang tab Âm thanh.
+   3b. Hàng lưu, cách dòng phụ 4, chỉ hiện khi mix đang chỉnh bắt nguồn từ một mix đã lưu và đã bị sửa (`mix.sourceID == "saved:<id>"` và `mix.isEdited == true`, tức tên đang có hậu tố "(đã chỉnh)"): hai capsule cao 36 (vùng chạm 44), căn giữa, cách nhau 8:
+   - "Lưu thay đổi" (nền `accent`, chữ `onAccent`): `model.overwriteSaved(id:)` ghi đè mix đã lưu, `success()`; toast "Đã lưu thay đổi vào “\(tên)”" do AppModel đặt; hàng biến mất vì `isEdited` về `false`. VoiceOver đọc "Lưu thay đổi vào “\(tên)”". Mix đã lưu không còn (bị xóa) thì không có nút này.
+   - "Lưu thành mix mới" (viền `accent`): mở `SaveMixSheet(mode: .new)`; lưu xong mix hiện tại trỏ sang mix mới (`sourceID` đổi), hàng biến mất.
+   - Cỡ chữ lớn không đủ chỗ hai nút một dòng thì xếp thành hai dòng (`ViewThatFits`).
+4. SectionHeader "ĐANG PHÁT" (ẩn khi mix trống). Hàng LayerChip cuộn ngang, khoảng cách 10, mỗi lớp một chip theo thứ tự `model.mix.layers`; chạm chip mở `LayerSheet(layerID:)` (6.3) đầy đủ: âm lượng, trái phải, cắt trầm/chói, độ sống, thông số riêng. Cuối hàng là chip "+" 56 × 56 → chuyển sang tab Âm thanh.
 5. SectionHeader "BỘ NHANH" với nút phải "Xem tất cả" → tab Đã lưu. Hàng SceneCard gọn cuộn ngang, 12 thẻ đầu theo thứ tự: bộ có `purpose` nằm trong `settings.purposes` (theo đúng thứ tự trong mảng), rồi các bộ còn lại theo thứ tự trong `model.scenes`.
 6. Hàng điều khiển cách trên 20: nút tròn 48 `timer` → `QuickSleepTimerSheet`; khi có phiên ngủ, dưới biểu tượng hiện số phút còn lại `caption` (vd "42'"); ở giữa capsule âm lượng cao 48 nền `surface`: `speaker.fill` 18 pt, NoizeSlider (rãnh 6, `value` = `model.mix.masterVolume`, gọi `model.setMasterVolume(_:)`, nấc mỗi 10%), `speaker.wave.3.fill` 18 pt; bên phải nút tròn 48 `moon.zzz` → `model.isSleepScreenPresented = true`.
 
@@ -417,7 +421,7 @@ Từ trên xuống, lề trái phải 20, nội dung không cuộn trên máy ca
 
 ### 6.3 Bảng chỉnh lớp (`LayerSheet`, noize-ui-library)
 
-`.presentationDetents([.medium, .large])`. Dữ liệu: lớp lấy lại từ `model.mix.layers` theo `id` mỗi lần vẽ; lớp không còn (bị bỏ) thì tự đóng sheet.
+`.presentationDetents([.medium, .large])`. Dùng chung một bảng cho mọi nơi mở (tab Nghe, tab Âm thanh, tab Tần số): không có bản rút gọn riêng ở tab nào. Dữ liệu: lớp lấy lại từ `model.mix.layers` theo `id` mỗi lần vẽ; lớp không còn (bị bỏ) thì tự đóng sheet. Chỉnh một lớp của mix đã lưu hay bộ âm thì mix thành "(đã chỉnh)" (R-F08-7).
 
 1. Đầu: vòng biểu tượng 44 màu nhóm; tên `title2` (`model.displayName(for:)`); dòng phụ tên nhóm (âm nhập: "Âm của bạn · \(m:ss)"); bên phải nút tròn `speaker.slash` (bật tắt `muted`) và `trash` (xác nhận "Bỏ lớp \(tên)?" → `model.removeLayer(id:)`, đóng sheet).
 2. GlassCard "Âm lượng": NoizeSlider 0–100%, nấc mỗi 10%, màu nhóm → `model.setLayerVolume(id:volume:)`.
@@ -508,16 +512,18 @@ Từ trên xuống, lề trái phải 20, nội dung không cuộn trên máy ca
    - Ô biểu tượng 44 bo 12, nền màu `colorHex` độ mờ 0,2, biểu tượng `symbol` 20 pt màu `colorHex`.
    - Tên `headline`; dòng phụ `caption` `textSecondary`: tóm tắt lớp (3.9) của `saved.mix`; nếu có cắt tần thì thêm " · \(cắt trầm)–\(cắt chói)" (vd "Nâu + Mưa nhẹ · 20 Hz–1,2 kHz").
    - Nút tròn 32 nền `accent`, `play.fill` → `model.applySaved(saved)`. Chạm hàng cũng làm vậy.
-   - Vuốt trái: "Xóa" (`.destructive`) → `model.deleteSaved(id:)` ngay, không hỏi; toast hiện `model.undoLabel` kèm nút "Hoàn tác" 5 giây gọi `model.undo()`. Vuốt phải: "Sửa" (nền `accent`) → `SaveMixSheet` ở chế độ sửa.
+   - Vuốt trái: "Xóa" (`.destructive`) → `model.deleteSaved(id:)` ngay, không hỏi; toast hiện `model.undoLabel` kèm nút "Hoàn tác" 5 giây gọi `model.undo()`. Vuốt phải: hai nút, "Sửa" (nền `accent`, `slider.horizontal.3`) và "Đổi tên" (nền xám đặc, `pencil`). Menu giữ lâu có cùng hai mục, thêm "Cập nhật bằng mix hiện tại" (`model.overwriteSaved(id:)`, tắt khi mix trống) và "Xóa".
+   - "Sửa" = vào trang chỉnh sửa: `model.applySaved(saved)` (phát luôn như chạm hàng) rồi chuyển sang tab Nghe (đổi `@SceneStorage("ui.tab")` sang `.listen`); ở đó thấy các lớp, chỉnh được mọi thứ như mix thường (6.1, 6.3) và có hàng "Lưu thay đổi" khi đã sửa. Nếu mix này đang là mix hiện tại (kể cả đã chỉnh dở) thì không nạp lại, chỉ chuyển tab, để không mất chỉnh sửa chưa lưu.
+   - "Đổi tên" → `SaveMixSheet` ở chế độ đổi tên (tên, biểu tượng, màu).
    - Kéo sắp xếp khi ở chế độ sửa → `model.moveSaved(from:to:)`.
    - Rỗng: biểu tượng `bookmark` 44 pt `textSecondary`, "Chưa có mix nào" `headline`, "Trộn âm bạn thích rồi bấm Lưu mix để dùng lại." `body`, nút "Mở Âm thanh" → tab Âm thanh.
 3. SectionHeader "GỢI Ý". Mỗi mục đích một nhóm: tên nhóm `headline` cách trên 16, rồi hàng SceneCard cỡ thường cuộn ngang. Thứ tự nhóm: các mục trong `settings.purposes` trước, rồi sleep, focus, relax, meditate, mask, baby, frequency. Tên nhóm: Ngủ, Tập trung, Thư giãn, Thiền, Che ồn, Ru bé, Tần số.
-4. `SaveMixSheet` (`.large`), hai chế độ: lưu mới và sửa.
-   - Ô tên (bo `field`, nền `surface`, tối đa 40 ký tự), mặc định `model.mix.title` khi lưu mới, tên cũ khi sửa. Tên chỉ có khoảng trắng thì nút Lưu tắt.
+4. `SaveMixSheet` (`.large`), hai chế độ: lưu mới (tiêu đề "Lưu mix") và đổi tên (tiêu đề "Đổi tên mix").
+   - Ô tên (bo `field`, nền `surface`, tối đa 40 ký tự), mặc định `model.mix.title` khi lưu mới, tên cũ khi đổi tên. Tên chỉ có khoảng trắng thì nút Lưu tắt.
    - "Biểu tượng": lưới 6 cột × 4 hàng ô 48 pt bo 12, 24 SF Symbols theo thứ tự: `moon.zzz`, `moon.stars`, `bed.double`, `sparkles`, `leaf`, `drop`, `cloud.rain`, `wind`, `flame`, `sun.max`, `sun.haze`, `cup.and.saucer`, `book`, `headphones`, `music.note`, `bell`, `heart`, `brain.head.profile`, `figure.mind.and.body`, `house`, `car`, `airplane`, `pawprint`, `waveform`. Ô chọn: nền màu đang chọn độ mờ 0,25, viền 2 pt màu đó.
    - "Màu": 12 chấm tròn 32 (3.3) chia 2 hàng; chấm chọn có vòng trắng 2 pt bao ngoài.
    - Xem trước hàng như ở danh sách.
-   - "Lưu": lưu mới → `model.saveCurrentMix(name:symbol:colorHex:)`, `success()`; sửa → `model.renameSaved(id:name:symbol:colorHex:)`. Đóng sheet.
+   - "Lưu": lưu mới → `model.saveCurrentMix(name:symbol:colorHex:)`, `success()`; đổi tên → `model.renameSaved(id:name:symbol:colorHex:)`. Đóng sheet.
 
 ### 6.8 Cài đặt (`SettingsView`, noize-ui-sessions)
 
@@ -591,7 +597,7 @@ Phủ toàn màn hình, nền `AppBackground`, 3 bước trong `TabView` kiểu 
 | Tab | Nghe · Âm thanh · Tần số · Phiên · Đã lưu |
 | Tiêu đề tab | Âm thanh · Tần số · Phiên · Đã lưu (tab Nghe dùng lời chào theo giờ) |
 | Nhãn mục | ĐANG PHÁT · BỘ NHANH · CỦA BẠN · GỢI Ý · ÂM TẦN SỐ |
-| Nút chung | Phát · Tạm dừng · Tiếp tục · Kết thúc · Bắt đầu · Lưu · Lưu mix · Xong · Hủy · Xóa · Sửa · Đặt lại · Nghe thử · Dừng · Thêm vào mix · Bỏ khỏi mix · Xem tất cả · Mở · Đóng |
+| Nút chung | Phát · Tạm dừng · Tiếp tục · Kết thúc · Bắt đầu · Lưu · Lưu mix · Xong · Hủy · Xóa · Sửa · Đặt lại · Nghe thử · Dừng · Thêm vào mix · Bỏ khỏi mix · Xem tất cả · Mở · Đóng · Đổi tên · Lưu thay đổi · Lưu thành mix mới |
 | Khay trộn | Đang trộn · \(n)/8 lớp · Xóa hết |
 | Âm thanh | Tìm âm, ví dụ: mưa, quạt, chuông · Tất cả · Của bạn · Nhập âm · \(n) kết quả · Không có âm nào khớp "\(q)". · Đang nhập… |
 | Bảng chỉnh lớp | Âm lượng · Trái phải · Trái · Giữa · Phải · Tông riêng · Cắt trầm · Cắt chói · Tắt · Độ sống · Thông số riêng · Đặt lại lớp này · Cần tai nghe. |

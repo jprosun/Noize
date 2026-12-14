@@ -46,6 +46,19 @@ enum ListenText {
 }
 
 extension AppModel {
+    /// Mix đã lưu mà mix hiện tại bắt nguồn (`mix.sourceID == "saved:<id>"`); nil khi mix không đến từ mix đã lưu hoặc mix đó đã bị xóa.
+    var sourceSavedMix: SavedMix? {
+        guard let source = mix.sourceID, source.hasPrefix("saved:"),
+              let id = UUID(uuidString: String(source.dropFirst("saved:".count))) else { return nil }
+        return savedMixes.first { $0.id == id }
+    }
+
+    /// Mix hiện tại bắt nguồn từ một mix đã lưu và đã bị chỉnh: tab Nghe mời "Lưu thay đổi" hoặc "Lưu thành mix mới" (docs/02 mục 6.1 điểm 3b).
+    var isEditingSavedMix: Bool {
+        guard mix.isEdited == true, let source = mix.sourceID else { return false }
+        return source.hasPrefix("saved:")
+    }
+
     /// Tên mix hiện tại kèm hậu tố "(đã chỉnh)" khi người dùng đã sửa mix bắt nguồn từ bộ âm hoặc mix đã lưu (01, label.edited).
     var listenDisplayTitle: String {
         mix.isEdited == true ? "\(mix.title) (đã chỉnh)" : mix.title

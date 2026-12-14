@@ -1,4 +1,4 @@
-// Tab Đã lưu (docs/02 mục 6.7): danh sách mix của bạn (vuốt Xóa/Sửa, kéo sắp xếp) và gợi ý theo mục đích.
+// Tab Đã lưu (docs/02 mục 6.7): danh sách mix của bạn (vuốt Xóa/Sửa/Đổi tên, kéo sắp xếp) và gợi ý theo mục đích.
 // Cả trang là một List để dùng được swipeActions và onMove; các hàng không phải mix tự vẽ nền.
 
 import SwiftUI
@@ -60,15 +60,22 @@ struct SavedView: View {
                         }
                         .swipeActions(edge: .leading, allowsFullSwipe: false) {
                             Button {
-                                sheetMode = .edit(saved)
+                                edit(saved)
                             } label: {
-                                Label("Sửa", systemImage: "pencil")
+                                Label("Sửa", systemImage: "slider.horizontal.3")
                             }
                             // Màu đặc (accent sáng) để chữ trắng của nút vuốt đủ tương phản ở cả hai giao diện.
                             .tint(Color(hex: "#4F5BD5"))
+                            Button {
+                                sheetMode = .edit(saved)
+                            } label: {
+                                Label("Đổi tên", systemImage: "pencil")
+                            }
+                            .tint(Color(hex: "#667085"))
                         }
                         .contextMenu {
-                            Button { sheetMode = .edit(saved) } label: { Label("Sửa", systemImage: "pencil") }
+                            Button { edit(saved) } label: { Label("Sửa", systemImage: "slider.horizontal.3") }
+                            Button { sheetMode = .edit(saved) } label: { Label("Đổi tên", systemImage: "pencil") }
                             Button { model.overwriteSaved(id: saved.id) } label: {
                                 Label("Cập nhật bằng mix hiện tại", systemImage: "arrow.triangle.2.circlepath")
                             }
@@ -158,6 +165,16 @@ struct SavedView: View {
         if model.mix.layers.isEmpty { return "Mix đang trống, chưa có gì để lưu." }
         if model.savedMixes.count >= SavedText.maxSaved { return "Đã đủ 100 mix. Xóa bớt để lưu mix mới." }
         return nil
+    }
+
+    /// "Sửa": nạp mix vào trang chỉnh sửa (tab Nghe) để thấy các lớp và chỉnh như mix thường.
+    /// Mix này đang là mix hiện tại (kể cả đã chỉnh dở) thì giữ nguyên, không nạp lại để khỏi mất chỉnh sửa chưa lưu.
+    private func edit(_ saved: SavedMix) {
+        NoizeHaptics.tap()
+        if model.mix.sourceID != "saved:\(saved.id.uuidString)" {
+            model.applySaved(saved)
+        }
+        goToTab(.listen)
     }
 
     private func goToTab(_ tab: AppTab) {
