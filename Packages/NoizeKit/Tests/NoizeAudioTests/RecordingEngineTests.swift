@@ -383,6 +383,65 @@ private func noiseLibrary(sampleRate: Double, rmsDb: Float, segment: [Double], c
         }
     }
 
+    /// `space` (wave 5): off it changes nothing (same samples as a sound without it); on it widens a mono bed and
+    /// keeps the level near the input; switching it on does not click.
+    @Test func testSpaceHallIsBitExactWhenOffWidensWhenOnAndKeepsTheLevel() throws {
+        let spaceControls = """
+        [{"control": "width", "value": 0},
+         {"control": "space", "map": {"param": "s", "input": [0, 1], "output": [0, 1]}}]
+        """
+        let (library, directory) = try noiseLibrary(sampleRate: fs, rmsDb: -26, segment: [2, 4], controls: spaceControls)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let (plainLibrary, plainDirectory) = try noiseLibrary(sampleRate: fs, rmsDb: -26, segment: [2, 4],
+                                                               controls: #"[{"control": "width", "value": 0}]"#)
+        defer { try? FileManager.default.removeItem(at: plainDirectory) }
+        let seconds = recordingLongTests ? 12.0 : 6
+        let off = RecordingHarness.render(plainGenerator(try RecordingFixture.requirePlan("test_noise", library: library),
+                                                         params: ["s": 0]), seconds: seconds)
+        let plain = RecordingHarness.render(plainGenerator(try RecordingFixture.requirePlan("test_noise", library: plainLibrary)),
+                                            seconds: seconds)
+        #expect(off.left == plain.left && off.right == plain.right, "space 0 must leave the sound untouched")
+
+        let generator = plainGenerator(try RecordingFixture.requirePlan("test_noise", library: library), params: ["s": 0])
+        let change = blockStart(1)
+        let on = RecordingHarness.render(generator, seconds: seconds) { frame in
+            if frame == change { generator.setParameter("s", value: 0.6) }
+        }
+        let settled = Int(5 * fs)
+        let level = RecordingSignal.rmsDb(on.left[settled...], on.right[settled...])
+        let offLevel = RecordingSignal.rmsDb(off.left[settled...], off.right[settled...])   // width 0: mid of the noise
+        var cross = 0.0, leftPower = 0.0, rightPower = 0.0
+        for frame in settled..<on.left.count {
+            cross += Double(on.left[frame] * on.right[frame])
+            leftPower += Double(on.left[frame] * on.left[frame])
+            rightPower += Double(on.right[frame] * on.right[frame])
+        }
+        let correlation = cross / (leftPower * rightPower).squareRoot()
+        print("Recording space: level \(level) dBFS (off \(offLevel)), L/R correlation \(correlation)")
+        // White noise loses a little in the hall's send high-pass and damping; tonal bells keep their level (HallReverbTests).
+        #expect(abs(level - offLevel) <= 2.5, "space 0.6: level \(level) dBFS against \(offLevel) off")
+        #expect(correlation < 0.8, "space 0.6 on a mono bed: L/R correlation \(correlation)")
+        let globalJump = RecordingSignal.maxJump(on.left[...])
+        #expect(RecordingSignal.maxJump(on.left[(change - 480)..<(change + 4_800)]) <= 1.5 * globalJump, "switching space on clicks")
+    }
+
+    /// Oneshot speed spread (wave 5): a recording's `speedSpread` bounds every event's speed; without it ±3 %.
+    @Test func testEventSpeedsStayWithinTheirRecordingSpread() throws {
+        let library = try RecordingFixture.library()
+        let catalog = try RecordingFixture.catalog()
+        for (soundID, spread, interval) in [("singing_bowl", 0.0015, 4.0), ("thunder_distant", 0.03, 15.0)] {
+            let generator = try RecordingFixture.generator(soundID, overrides: ["interval": interval], library: library,
+                                                           catalog: catalog, logStreams: true)
+            _ = RecordingHarness.render(generator, seconds: recordingLongTests ? 90 : 40)
+            let speeds = try #require(generator.events?.eventDetails).map(\.speed)
+            #expect(speeds.count >= 3, "\(soundID): \(speeds.count) events")
+            let deviation = speeds.map { abs($0 - 1) }.max() ?? 0
+            print("Recording speed: \(soundID) \(speeds.count) events, largest deviation \(deviation)")
+            #expect(deviation <= spread + 1e-9, "\(soundID): speed off by \(deviation)")
+            if spread > 0.01 { #expect(deviation > spread / 4, "\(soundID): speeds barely vary (\(deviation))") }
+        }
+    }
+
     @Test func testSameSeedGivesTheSameSamplesAndSlotsDiffer() throws {
         let library = try RecordingFixture.library()
         let catalog = try RecordingFixture.catalog()

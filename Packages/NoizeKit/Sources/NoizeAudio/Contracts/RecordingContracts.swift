@@ -30,6 +30,9 @@ public struct RecordingSpec: Codable, Sendable, Equatable {
     public var cuts: [Double]?            // cycles, oneshot: cut points in seconds, ascending
     public var exclude: [[Double]]?       // [start, end] spans never played (noise, voices, cars)
     public var rootHz: Double?            // fundamental of pitched recordings, for `rate`
+    /// oneshot: each event plays at 1 ± up to this much speed (and pitch), 0…0.1; nil = 0.03.
+    /// Pitched events (bowls, bells) use ≤ 0.003 so overlapping strikes stay in tune.
+    public var speedSpread: Double?
 }
 
 /// Generic controls the recording engine implements. Params of a sound drive them through `ParamMap`.
@@ -47,6 +50,7 @@ public enum ControlKind: String, Codable, Sendable, CaseIterable {
     case eventsPerMinute  // oneshot event rate (default 0)
     case eventGainDb      // dB added to events (default 0)
     case overlayDb        // level of the algorithmic engine run alongside; ≤ −60 = off (default 0 when `overlay` is set)
+    case space            // 0…1 send into a long wide hall (T60 4.5 s) after the room; default 0 = off (wave 5)
 }
 
 /// Maps a catalog param onto a control value: input [a, b] → output [x, y], clamped outside [a, b].

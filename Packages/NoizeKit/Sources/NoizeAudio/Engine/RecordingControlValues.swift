@@ -18,6 +18,8 @@ struct RecordingControlValues: Equatable {
     var eventGainDb: Double = 0
     /// −120 = off.
     var overlayDb: Double = -120
+    /// 0 = no hall.
+    var space: Double = 0
 
     static let overlayOffDb = -60.0
 
@@ -42,6 +44,7 @@ struct RecordingControlValues: Equatable {
             case .rate: values.rate = value
             case .cycleSeconds: values.cycleSeconds = value
             case .eventsPerMinute: values.eventsPerMinute = value
+            case .space: values.space = value
             }
         }
         values.overlayDb = hasOverlay ? overlaySum : -120
@@ -90,6 +93,7 @@ struct RecordingControlValues: Equatable {
         eventsPerMinute = Self.limit(eventsPerMinute, 0, 600, fallback: 0)
         eventGainDb = Self.limit(eventGainDb, -60, 24, fallback: 0)
         overlayDb = Self.limit(overlayDb, -120, 24, fallback: -120)
+        space = Self.limit(space, 0, 1, fallback: 0)
     }
 
     private static func limit(_ value: Double, _ low: Double, _ high: Double, fallback: Double) -> Double {

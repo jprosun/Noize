@@ -698,8 +698,10 @@ private func countAllocations(_ body: () -> Void) -> Int? {
         }
 
         @Test func testSingingBowlBeatsSlowly() {
-            // Mix the 220 Hz region down to DC, keep ±3 Hz, and read how fast the envelope breathes.
+            // Mix the 220 Hz region down to DC, keep ±3 Hz, and read how fast the envelope breathes. Measured dry: the
+            // hall (wave 5) smears the envelope of one partial pair with its own slow fluctuations.
             let g = sound("singing_bowl").make(overrides: ["interval": 120])
+            (g as? BellEngine)?.debugSetHallMix(0)
             let x = render(g, seconds: 22).left
             let events = debugEvents(g)
             let start = Int(events.first?.sample ?? Int64(0.3 * fs))
@@ -741,7 +743,9 @@ private func countAllocations(_ body: () -> Void) -> Int? {
         }
 
         @Test func testGongBrightensAfterTheStrike() {
+            // The bloom of the gong itself, measured dry: the hall (wave 5) damps the treble of its own tail.
             let g = sound("gong").make()
+            (g as? BellEngine)?.debugSetHallMix(0)
             let x = render(g, seconds: 6).left
             let start = Double(debugEvents(g).first?.sample ?? 0) / fs
             let early = SpectrumAnalyzer.centroidHz(slice(x, from: start + 0.05, to: start + 0.25), sampleRate: fs)
@@ -796,6 +800,8 @@ private func countAllocations(_ body: () -> Void) -> Int? {
         @Test(.enabled(if: runLongTests)) func testEveryStrikeSoundsOnATubeOfTheScale() {
             for id in ["wind_chimes", "bamboo_chimes"] {
                 let g = sound(id).make(overrides: ["wind": 0.5]) as! ChimesEngine
+                // The tube pitch is checked dry: the hall's comb ripple can move a 4 Hz-wide peak by a few Hz.
+                g.debugSetHallMix(0)
                 let x = render(g, seconds: 60).left
                 let root = sound(id).params["rootHz"] ?? 520
                 let tubes = (0..<g.debugTubeCount).map { Double(g.debugTubeFrequency($0, rootHz: root)) }
@@ -805,7 +811,8 @@ private func countAllocations(_ body: () -> Void) -> Int? {
                     guard t > 0.2, t < 58 else { continue }
                     let window = slice(x, from: t + 0.05, to: t + 0.30)
                     guard SignalStats.rmsDb(window) > -60 else { continue }
-                    let f = Double(peakHz(window, near: 6_000, search: 6_000))
+                    // Strongest peak among the fundamentals: a metal tube struck earlier still rings with its upper partials.
+                    let f = Double(peakHz(window, near: root * 1.55, search: root * 0.65))
                     let nearest = tubes.min(by: { abs($0 - f) < abs($1 - f) }) ?? 0
                     #expect(abs(f - nearest) / nearest <= 0.015, "\(id): peak \(f) Hz is not within 1.5% of a tube (\(nearest))")
                     checked += 1
@@ -828,7 +835,20 @@ private func countAllocations(_ body: () -> Void) -> Int? {
         }
 
         @Test(.enabled(if: runLongTests)) func testBambooDiesAwayFast() {
+            // The tubes themselves (hall off) die 40 dB in 1 s; with the hall (wave 5) the room tail stays above that
+            // but is still far down after 1 s, unlike the metal chimes that ring for seconds.
+            for (hallOn, threshold) in [(false, Float(40)), (true, BambooHall.downAfterOneSecondDb)] {
+                bambooDiesAway(hallOn: hallOn, threshold: threshold)
+            }
+        }
+
+        private enum BambooHall {
+            static let downAfterOneSecondDb: Float = 24
+        }
+
+        private func bambooDiesAway(hallOn: Bool, threshold: Float) {
             let g = sound("bamboo_chimes").make(overrides: ["wind": 0]) as! ChimesEngine
+            if !hallOn { g.debugSetHallMix(0) }
             let x = render(g, seconds: 90).left
             let times = g.debugEvents().map { Double($0.sample) / fs }
             var checked = 0
@@ -837,7 +857,7 @@ private func countAllocations(_ body: () -> Void) -> Int? {
                 guard isolated else { continue }
                 let peak = (0..<10).map { SignalStats.rmsDb(slice(x, from: t + Double($0) * 0.01, to: t + Double($0 + 1) * 0.01)) }.max() ?? -150
                 let later = SignalStats.rmsDb(slice(x, from: t + 1.0, to: t + 1.05))
-                #expect(peak - later >= 40, "strike at \(t) s: only \(peak - later) dB down after 1 s")
+                #expect(peak - later >= threshold, "hall \(hallOn): strike at \(t) s: only \(peak - later) dB down after 1 s")
                 checked += 1
             }
             #expect(checked >= 3, "only \(checked) isolated strikes")
@@ -1118,7 +1138,7 @@ private func countAllocations(_ body: () -> Void) -> Int? {
         }
 
         @Test func testPitches() {
-            let roots: [(Int32, Float)] = [(0, 220), (1, 82), (2, 70)]
+            let roots: [(Int32, Float)] = [(0, 165), (1, 82), (2, 70)]   // wave 5: bowl 220 → 165 Hz
             for (kind, root) in roots {
                 let voice = BellVoice(sampleRate: fs)
                 voice.strike(kind: kind, velocity: 1)
@@ -1198,7 +1218,7 @@ private func countAllocations(_ body: () -> Void) -> Int? {
                 voice.strike(kind: kind, velocity: 1)
                 let r = renderVoice(voice, seconds: 4)
                 #expect(SignalStats.maxSampleJump(r.left) <= 0.05 && SignalStats.maxSampleJump(r.right) <= 0.05,
-                        "strike \(kind): step \(SignalStats.maxSampleJump(r.left))")
+                        "strike \(kind): step \(SignalStats.maxSampleJump(r.left)) / \(SignalStats.maxSampleJump(r.right))")
             }
             for cue in Int32(0)..<4 {
                 let voice = BellVoice(sampleRate: fs)
@@ -1345,7 +1365,9 @@ private func countAllocations(_ body: () -> Void) -> Int? {
                 best = min(best, Double(elapsed) * 1e-9)
             }
             print(String(format: "BENCH BellVoice %.4f s per 60 s", best))
-            #expect(best < 0.1, "BellVoice: \(best) s")
+            // Wave 5: the hall (HallReverb with line modulation and wet level steadying, ≈ 0.05 s per 60 s) raised it
+            // from ≈ 0.08 to ≈ 0.13 s. One voice per session; 8 layers with five hall bells stay at ≈ 0.69 s.
+            #expect(best < 0.16, "BellVoice: \(best) s")
         }
     }
 

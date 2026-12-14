@@ -10,7 +10,7 @@ import NoizeCore
 private let controlRanges: [ControlKind: ClosedRange<Double>] = [
     .gainDb: -60...24, .bedPosition: 0...1, .lowpassHz: 20...20_000, .highpassHz: 20...20_000, .tilt: -1...1, .width: 0...2,
     .wet: 0...1, .motionDb: 0...12, .rate: 0.5...2, .cycleSeconds: 0...600, .eventsPerMinute: 0...600, .eventGainDb: -60...24,
-    .overlayDb: -120...24,
+    .overlayDb: -120...24, .space: 0...1,
 ]
 
 /// Mirrors the engine's `ParamMap` evaluation: lin, log = interpolate log(output) linearly in the input,
@@ -211,9 +211,13 @@ private func evaluate(_ sound: RecordedSoundSpec, params: [String: Double]) -> [
 
     @Test func testPitchedRecordingsDeclareRootHz() throws {
         let manifest = try loadManifest()
-        for id in ["tanpura", "bowl-1", "bowl-2", "chimes", "night-crickets-tree", "night-crickets-field"] {
+        for id in ["tanpura", "bell-bowl-1", "bell-bowl-2", "bell-bowl-3", "chimes", "night-crickets-tree", "night-crickets-field"] {
             let spec = try #require(manifest.recordings[id])
             #expect((spec.rootHz ?? 0) > 40, "\(id): rootHz missing")
+        }
+        // Pitched oneshots (bowls, bells) overlap: their speed spread must stay ≤ ±0.3 % (≈ 5 cents), wave 5.
+        for (id, spec) in manifest.recordings where spec.kind == .oneshot && spec.rootHz != nil {
+            #expect((spec.speedSpread ?? 0.03) <= 0.003, "\(id): pitched oneshot with speed spread \(spec.speedSpread ?? 0.03)")
         }
     }
 }

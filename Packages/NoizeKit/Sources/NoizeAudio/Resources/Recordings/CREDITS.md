@@ -1,6 +1,6 @@
 # Nguồn bản thu
 
-Đây là thư mục data âm duy nhất của Noize. 30 file mp3 lấy từ kho
+Đây là thư mục data âm duy nhất của Noize. 28 file mp3 lấy từ kho (30 file lúc đầu; đợt 5 bỏ bowl-1, bowl-2, xem bảng đợt 5 bên dưới)
 https://github.com/graphoflife/meditation-sounds (thư mục `sounds/`, tải ngày 14/12/2026).
 Kho đó cắt, cân mức, có file lọc bỏ tần thấp và mã hóa MP3 từ bản gốc trên Freesound.
 
@@ -29,8 +29,6 @@ fire-crackling; các bản còn lại theo CREDITS.md của kho nguồn. CC0 kh�
 | fire-crackling.mp3 | crackling_fire_021012.wav — https://freesound.org/people/moxobna/sounds/145774/ | moxobna |
 | fire-forest.mp3 | campfire in a forest at night.wav — https://freesound.org/people/Duophonic/sounds/248303/ | Duophonic |
 | chimes.mp3 | Wind chimes 1 — https://freesound.org/people/giddster/sounds/437337/ | giddster |
-| bowl-1.mp3 | Tibetan singing bowl — https://freesound.org/people/enhuber/sounds/400819/ | enhuber |
-| bowl-2.mp3 | singing bell hit 2.wav — https://freesound.org/people/ryancacophony/sounds/202017/ | ryancacophony |
 | tanpura.mp3 | Tambura_Eb_fat.aiff — https://freesound.org/people/Kaczinski/sounds/506312/ | Kaczinski |
 | travel-airplane-calm.mp3 | Airliner, Jet, Interior Ambience, Idle in flight — https://freesound.org/people/Kinoton/sounds/438972/ (đoạn 40–130 s của bản xem trước 66 kbps) | Kinoton |
 | travel-airplane-cruise.mp3 | Airplane cabin ambience / atmosphere Airbus A330-300 — https://freesound.org/people/FillSoko/sounds/456092/ (đoạn đầu, bản xem trước 66 kbps) | FillSoko |
@@ -65,14 +63,23 @@ Giấy phép CC0 1.0 đã đối chiếu trên trang Freesound của từng âm.
 | rain-leaves-close.mp3 | Rain, on leaves, close up, popping, brittle, NOTL, 2011.wav — https://freesound.org/people/TRP/sounds/577303/ | TRP |
 | rain-porch-plants.mp3 | rain on plants and porch and ground.flac — https://freesound.org/people/kyles/sounds/637783/ | kyles |
 
+Đợt 5 (nhóm chuông, tải ngày 14/12/2026 từ bản xem trước mp3 của Freesound, không xử lý thêm; giấy phép CC0 đối chiếu trên từng trang Freesound). Ba nhát gõ của cùng một chuông xoay (gốc khoảng 182 Hz, dùi mềm), thay bowl-1, bowl-2 là hai chuông khác tông:
+
+| File | Bản gốc | Người thu |
+| --- | --- | --- |
+| bell-bowl-1.mp3 | singing bowl - single strike 1 — https://freesound.org/people/s-light/sounds/415135/ | s-light |
+| bell-bowl-2.mp3 | singing bowl - single strike 2 — https://freesound.org/people/s-light/sounds/415139/ | s-light |
+| bell-bowl-3.mp3 | singing bowl - single strike 7 — https://freesound.org/people/s-light/sounds/415140/ | s-light |
+
 ## Dùng cho âm nào
 
 Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-recordings.sh` tạo; cách dùng từng bản thu nằm ở mục `sounds` của `recordings.json` (xem `docs/progress/noize-sound-recorded.md`).
 
 | File | Loại | Âm dùng |
 | --- | --- | --- |
-| bowl-1.mp3 | oneshot | singing_bowl (sự kiện) |
-| bowl-2.mp3 | oneshot | singing_bowl (sự kiện) |
+| bell-bowl-1.mp3 | oneshot | singing_bowl (sự kiện) |
+| bell-bowl-2.mp3 | oneshot | singing_bowl (sự kiện) |
+| bell-bowl-3.mp3 | oneshot | singing_bowl (sự kiện) |
 | cave-echo.mp3 | oneshot | cave_drips (sự kiện) |
 | cave-natural.mp3 | oneshot | cave_drips (sự kiện) |
 | chimes.mp3 | texture | wind_chimes (nền) |

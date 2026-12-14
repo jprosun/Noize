@@ -1,20 +1,6 @@
 {
   "schemaVersion": 1,
   "recordings": {
-    "bowl-1": {
-      "file": "bowl-1.mp3",
-      "kind": "oneshot",
-      "gainDb": -1.6,
-      "trim": [0.05, 39.31],
-      "rootHz": 158.7
-    },
-    "bowl-2": {
-      "file": "bowl-2.mp3",
-      "kind": "oneshot",
-      "gainDb": -3.1,
-      "trim": [0.04, 25.83],
-      "rootHz": 316.3
-    },
     "cave-echo": {
       "file": "cave-echo.mp3",
       "kind": "oneshot",
@@ -726,6 +712,30 @@
       "gainDb": 2.4,
       "segmentSeconds": [5, 12],
       "crossfadeSeconds": 1.0
+    },
+    "bell-bowl-3": {
+      "file": "bell-bowl-3.mp3",
+      "kind": "oneshot",
+      "gainDb": -5.6,
+      "trim": [0, 27.8],
+      "rootHz": 180.7,
+      "speedSpread": 0.0015
+    },
+    "bell-bowl-2": {
+      "file": "bell-bowl-2.mp3",
+      "kind": "oneshot",
+      "gainDb": -5.6,
+      "trim": [0, 34.08],
+      "rootHz": 182.3,
+      "speedSpread": 0.0015
+    },
+    "bell-bowl-1": {
+      "file": "bell-bowl-1.mp3",
+      "kind": "oneshot",
+      "gainDb": -5.6,
+      "trim": [0, 48.22],
+      "rootHz": 182.3,
+      "speedSpread": 0.0015
     }
   },
   "sounds": {
@@ -1859,7 +1869,7 @@
       "controls": [
         {
           "control": "gainDb",
-          "value": 1.2
+          "value": 0.9
         },
         {
           "control": "gainDb",
@@ -1884,13 +1894,21 @@
             "input": [200, 1200],
             "output": [0.6, 1.85]
           }
+        },
+        {
+          "control": "width",
+          "value": 1.3
+        },
+        {
+          "control": "space",
+          "value": 0.4
         }
       ]
     },
     "singing_bowl": {
       "beds": [],
       "events": {
-        "recs": ["bowl-1", "bowl-2"],
+        "recs": ["bell-bowl-1", "bell-bowl-2", "bell-bowl-3"],
         "pan": [-0.4, 0.4],
         "regularity": 0.4
       },
@@ -1908,13 +1926,29 @@
           "control": "rate",
           "map": {
             "param": "rootHz",
-            "input": [79.35, 317.4],
+            "input": [91.15, 364.6],
             "output": [0.5, 2.0]
           }
         },
         {
+          "control": "highpassHz",
+          "map": {
+            "param": "rootHz",
+            "input": [91.15, 364.6],
+            "output": [45.6, 182.3]
+          }
+        },
+        {
+          "control": "width",
+          "value": 0.8
+        },
+        {
+          "control": "space",
+          "value": 0.45
+        },
+        {
           "control": "eventGainDb",
-          "value": 6.2
+          "value": 3.0
         }
       ]
     },

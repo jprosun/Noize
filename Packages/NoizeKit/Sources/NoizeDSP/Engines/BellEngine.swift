@@ -320,12 +320,23 @@ struct GongBloom {
 }
 
 /// Engine "bell": one big struck bell, ringing for a long time, struck every `interval` seconds ± 20 %.
-/// Variants: singing_bowl, temple, gong. `debugEventCount` counts strikes.
+/// Variants: singing_bowl, temple, gong. Every variant rings in a wide `HallReverb` (wave 5: bells need space).
+/// `debugEventCount` counts strikes.
 public final class BellEngine: SoundGenerator {
     private enum Slot {
         static let rootHz = 0
         static let interval = 1
     }
+
+    /// Hall per variant (singing bowl, temple, gong): long, wide tails; the temple and the gong sit in bigger spaces.
+    static let hallSettings: [(decayS: Float, dampingHz: Float, preDelayMs: Float, mix: Float)] = [
+        (4.0, 4_500, 22, 0.42),
+        (5.5, 3_500, 30, 0.45),
+        (5.0, 3_800, 28, 0.42),
+    ]
+    /// Gain that keeps the active RMS at −20 dBFS with the hall (measured with testPrintCalibration): the send is
+    /// high-passed, so the low partials of the temple bell and the gong lose a little to the dry/wet balance.
+    static let hallGainCompensation: [Float] = [1.464, 1.572, 1.160]
 
     private let sampleRate: Double
     private let kind: Int
@@ -337,6 +348,7 @@ public final class BellEngine: SoundGenerator {
     private let recipe = BellRecipe()
     private let bank: PartialBank
     private let mallet: BellMallet
+    private let hall: HallReverb
     private var bloom: GongBloom
     private var rotation: SineLFO
     private var rng: Rng
@@ -356,9 +368,9 @@ public final class BellEngine: SoundGenerator {
         default: kind = BellRecipe.singingBowl
         }
         switch kind {
-        case BellRecipe.temple: kGain = 0.69
-        case BellRecipe.gong: kGain = 0.49
-        default: kGain = 0.70
+        case BellRecipe.temple: kGain = 0.69 * BellEngine.hallGainCompensation[1]
+        case BellRecipe.gong: kGain = 0.49 * BellEngine.hallGainCompensation[2]
+        default: kGain = 0.70 * BellEngine.hallGainCompensation[0]
         }
         // Order of seeds drawn from the seeder is fixed: strike rng, mallet noise, gong shimmer noise.
         var seeder = Rng(seed: config.seed)
@@ -366,6 +378,9 @@ public final class BellEngine: SoundGenerator {
         malletSeed = seeder.next()
         bloomSeed = seeder.next()
         rng = Rng(seed: rngSeed)
+        hall = HallReverb(sampleRate: sampleRate, seed: Rng.derive(config.seed, 0x4A11))
+        let space = BellEngine.hallSettings[kind]
+        hall.set(decayS: space.decayS, dampingHz: space.dampingHz, preDelayMs: space.preDelayMs, mix: space.mix)
         bank = PartialBank(capacity: 64, sampleRate: sampleRate)
         mallet = BellMallet(voices: 3, sampleRate: sampleRate, seed: malletSeed)
         bloom = GongBloom(sampleRate: sampleRate, seed: bloomSeed)
@@ -402,6 +417,11 @@ public final class BellEngine: SoundGenerator {
             sampleClock += Int64(n)
             done += n
         }
+        hall.process(left: left, right: right, frameCount: frameCount)
+        for i in 0..<frameCount {
+            left[i] = SoftClip.ceiling(left[i])
+            right[i] = SoftClip.ceiling(right[i])
+        }
     }
 
     public func reset() {
@@ -409,6 +429,7 @@ public final class BellEngine: SoundGenerator {
         bank.reset()
         mallet.reset(seed: malletSeed)
         bloom.reset()
+        hall.reset()
         rotation = SineLFO(rateHz: 0.15, sampleRate: sampleRate)
         sampleClock = 0
         controlPhase = 0
@@ -426,12 +447,19 @@ public final class BellEngine: SoundGenerator {
         }
     }
 
+    /// Tests: sets the hall's mix (0 = dry), to measure the bell itself.
+    internal func debugSetHallMix(_ mix: Float) {
+        let space = BellEngine.hallSettings[kind]
+        hall.set(decayS: space.decayS, dampingHz: space.dampingHz, preDelayMs: space.preDelayMs, mix: mix)
+    }
+
     /// Strike times (sample index) of the last 512 strikes; value is always 0.
     internal func debugEvents() -> [(sample: Int64, value: Int32)] {
         log.snapshot()
     }
 
-    /// Adds the mallet, applies the variant colouring (gong bloom, bowl rotation) and the soft ceiling in place.
+    /// Adds the mallet, applies the variant colouring (gong bloom, bowl rotation) and the gain in place (the hall and
+    /// the soft ceiling follow in `render`).
     /// State lives in locals during the loop to avoid exclusivity checks on class properties.
     private func finish(_ l: UnsafeMutablePointer<Float>, _ r: UnsafeMutablePointer<Float>, _ n: Int) {
         var bloom = self.bloom
@@ -452,8 +480,8 @@ public final class BellEngine: SoundGenerator {
                 outL *= 1 + 0.08 * lfo
                 outR *= 1 - 0.08 * lfo
             }
-            l[i] = SoftClip.ceiling(outL * gain)
-            r[i] = SoftClip.ceiling(outR * gain)
+            l[i] = outL * gain
+            r[i] = outR * gain
         }
         self.bloom = bloom
         self.rotation = rotation

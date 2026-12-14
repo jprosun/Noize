@@ -14,7 +14,7 @@ Quyết định của chủ nhân ngày 14/12/2026: âm thuật toán nghe chưa
 
 Kiểu Swift: `Packages/NoizeKit/Sources/NoizeAudio/Contracts/RecordingContracts.swift` (hợp đồng, lead sở hữu). Tóm tắt:
 
-- `recordings[recID]`: `file`, `kind` (`texture` nền đều · `cycles` có chu kỳ như sóng · `oneshot` sự kiện), `gainDb`, `trim`, `segmentSeconds`, `crossfadeSeconds`, `cuts`, `exclude`, `rootHz`.
+- `recordings[recID]`: `file`, `kind` (`texture` nền đều · `cycles` có chu kỳ như sóng · `oneshot` sự kiện), `gainDb`, `trim`, `segmentSeconds`, `crossfadeSeconds`, `cuts`, `exclude`, `rootHz`, `speedSpread` (tùy chọn, đợt 5: oneshot phát ở tốc độ 1 ± spread, 0…0,1, bỏ trống = 0,03; bản thu có cao độ rõ ≤ 0,003).
 - `sounds[soundID]`: `beds` (các bản thu nền, mỗi bản có vị trí `at` trên trục `bedPosition`), `events` (kho sự kiện), `overlay` (chạy kèm engine thuật toán của chính âm đó), `controls`.
 - `controls`: danh sách điều khiển chung. Mỗi điều khiển là hằng số (`value`) hoặc ánh xạ từ tham số catalog (`map`: `param`, `input [a,b]`, `output [x,y]`, `curve` lin/log/recip, kẹp ngoài miền). `recip`: output = k / input với k = output[0] · input[0], dùng khi tham số là khoảng cách giữa hai sự kiện (`interval` → `eventsPerMinute` đúng 60/interval ở mọi giá trị).
 
@@ -26,6 +26,7 @@ Kiểu Swift: `Packages/NoizeKit/Sources/NoizeAudio/Contracts/RecordingContracts
 | `tilt` | −1 trầm … +1 sáng (cặp shelf ±6 dB) | 0 |
 | `width` | 0 mono … 2 rộng | 1 |
 | `wet` | 0…1 độ vang | 0 |
+| `space` | 0…1 lượng gửi vào sảnh dài và rộng (`HallReverb`, T60 4,5 s, pre-delay 24 ms) sau `wet`; mix equal-power nên không đổi độ to; 0 = tắt, bit-exact như khi không khai báo (đợt 5) | 0 |
 | `motionDb` | 0…12 dB dao động ngẫu nhiên chậm (cơn giật, xa gần) | 0 |
 | `rate` | 0,5…2 tốc độ phát, đổi cao độ (âm có `rootHz`) | 1 |
 | `cycleSeconds` | độ dài chu kỳ ưu tiên (sóng) | không ưu tiên |
@@ -65,7 +66,7 @@ Cùng một loại xuất hiện nhiều lần: các loại dB cộng dồn, lo�
 | crickets, night_insects | crickets-close, crickets-night | density → gainDb, bedPosition; pitchHz → rate (hẹp) |
 | birds_morning, birds_forest | birds-dawn, birds-forest | density → bedPosition, gainDb |
 | wind_chimes | chimes | wind → motionDb, gainDb; rootHz → rate |
-| singing_bowl | events bowl-1, bowl-2 | interval → eventsPerMinute; rootHz → rate |
+| singing_bowl | events bell-bowl-1…3 (đợt 5: ba nhát của một chuông, `speedSpread` 0,0015) | interval → eventsPerMinute; rootHz → rate, highpassHz; width 0,8; space 0,45 |
 | tanpura | tanpura | rootHz → rate; tempo: overlay hoặc giữ thuật toán |
 
 Âm còn lại (ồn màu, tin_roof, window, fountain, lake, after_rain, underwater, aquarium, cicadas, frogs, owl, cat_purr, nhóm nhà và đi đường, cafe, library, crowd, chuông chùa, cồng, chuông tre, drone, kalimba, hộp nhạc, toàn bộ nhóm Tần số, shush, heartbeat, womb) giữ thuật toán; noize-sound-algo nâng độ thật cho nhóm thiên nhiên, sinh vật và đời sống trong số này.

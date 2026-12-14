@@ -556,7 +556,7 @@ Không phải âm trong catalog. NoizeAudio dùng BellVoice cho BellNode (đi th
 
 | Mã | strike(kind:) | cue(_:) |
 |---|---|---|
-| 0 | singing_bowl, rootHz 220 | breatheIn |
+| 0 | singing_bowl, rootHz 165 (đợt 5; trước 220) | breatheIn |
 | 1 | temple_bell, rootHz 82 | breatheOut |
 | 2 | gong, rootHz 70 | hold |
 | 3 | chime (Pomodoro) | tick |

@@ -4,8 +4,8 @@ import NoizeDSP
 
 /// Generator of a sound that plays from bundled recordings (docs/10 §3). The feeder queue decodes and joins segments
 /// into one ring per bed plus one for events; `render` only resamples those rings and runs light DSP:
-/// bed blend (`bedPosition`), events, high/low pass, tilt, width, room (`wet`), slow level motion, the algorithmic
-/// overlay, layer gain and the shared −1 dBFS soft ceiling. Every control moves linearly over at least 50 ms
+/// bed blend (`bedPosition`), events, high/low pass, tilt, width, room (`wet`), hall (`space`), slow level motion, the
+/// algorithmic overlay, layer gain and the shared −1 dBFS soft ceiling. Every control moves linearly over at least 50 ms
 /// (`bedPosition` 300 ms). If a file stops decoding, the feeder builds the sound's algorithmic engine and the render
 /// thread switches to it (faded in), so the layer never goes silent.
 final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendable {
@@ -22,12 +22,17 @@ final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendabl
     static let tiltDb: Float = 6
     static let filterQ: Float = 0.707_106_78
     static let filterUpdateFrames = 32
+    /// The `space` hall (wave 5): long and wide for bells and chimes, the same for every sound that sets `space`.
+    static let hallDecaySeconds: Float = 4.5
+    static let hallDampingHz: Float = 4_500
+    static let hallPreDelayMs: Float = 24
 
     /// Indices of the control target cells (main → render, feeder).
     private enum Cell {
         static let gainDb = 0, bedPosition = 1, lowpassHz = 2, highpassHz = 3, tilt = 4, width = 5, wet = 6
         static let motionDb = 7, rate = 8, cycleSeconds = 9, eventsPerMinute = 10, eventGainDb = 11, overlayDb = 12
-        static let count = 13
+        static let space = 13
+        static let count = 14
     }
 
     /// Linear move to a target over a fixed time; restarts whenever the target changes.
@@ -101,6 +106,7 @@ final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendabl
         var rate: Ramp
         var eventGainDb: Ramp
         var overlayDb: Ramp
+        var space: Ramp
         var lowpassFilter = RecordingStereoFilter()
         var highpassFilter = RecordingStereoFilter()
         var lowShelf = RecordingStereoFilter()
@@ -109,6 +115,7 @@ final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendabl
         /// Coefficients match the current (settled) lowpass, highpass and tilt values.
         var filtersDesigned = false
         var roomOn = false
+        var hallOn = false
         var motionGain: Float = 1
         var walk: Walk
         var fallbackGain: Float = 0
@@ -130,6 +137,8 @@ final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendabl
     private let bedReaders: [RecordingStreamReader]
     private let eventReader: RecordingStreamReader?
     private let room: RecordingRoom
+    /// Only for plans with a `space` control (its delay lines take ≈ 350 KB).
+    private let hall: HallReverb?
     private let overlay: SoundGenerator?
     private let overlayOverrides: Set<String>
     private let cells: UnsafeMutablePointer<Float>
@@ -177,6 +186,13 @@ final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendabl
                                   maxFrames: Self.maxFrames, maxRate: Self.maxRate)
         }
         room = RecordingRoom(sampleRate: sampleRate)
+        if plan.controls.contains(where: { $0.control == .space }) {
+            let hall = HallReverb(sampleRate: sampleRate, seed: Rng.derive(seed, 0x5ACE))
+            hall.set(decayS: Self.hallDecaySeconds, dampingHz: Self.hallDampingHz, preDelayMs: Self.hallPreDelayMs, mix: 1)
+            self.hall = hall
+        } else {
+            hall = nil
+        }
         let values = RecordingControlValues.evaluate(plan.controls, params: params, hasOverlay: self.overlay != nil)
         controls = values
         cells = .allocate(capacity: Cell.count)
@@ -209,6 +225,7 @@ final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendabl
             rate: Ramp(Float(values.rate), frames: control),
             eventGainDb: Ramp(Float(values.eventGainDb), frames: control),
             overlayDb: Ramp(Float(values.overlayDb), frames: control),
+            space: Ramp(Float(values.space), frames: control),
             walk: Walk(rng: Rng(seed: Rng.derive(seed, 0x30)), sampleRate: sampleRate)))
         writeCells(values)
         computeWeights(position: Float(values.bedPosition), into: weights)
@@ -258,6 +275,7 @@ final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendabl
         cells[Cell.eventsPerMinute] = Float(values.eventsPerMinute)
         cells[Cell.eventGainDb] = Float(values.eventGainDb)
         cells[Cell.overlayDb] = Float(values.overlayDb)
+        cells[Cell.space] = Float(values.space)
     }
 
     // MARK: - Feeder queue
@@ -337,6 +355,7 @@ final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendabl
         st.rate.retarget(cells[Cell.rate])
         st.eventGainDb.retarget(cells[Cell.eventGainDb])
         st.overlayDb.retarget(cells[Cell.overlayDb])
+        st.space.retarget(cells[Cell.space])
 
         left.update(repeating: 0, count: n)
         right.update(repeating: 0, count: n)
@@ -364,6 +383,7 @@ final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendabl
         applyFilters(&st, left, right, n)
         applyWidth(&st, left, right, n)
         applyRoom(&st, left, right, n)
+        applyHall(&st, left, right, n)
 
         // Slow level motion: motionDb × (0.5 − walk), so the level swings ±motionDb/2 around the set level.
         let motion = st.walk.advance(n)
@@ -491,6 +511,26 @@ final class RecordingGenerator: SoundGenerator, FeederClient, @unchecked Sendabl
         let dry = cosf(Float.pi / 2 * wet0), wet = sinf(Float.pi / 2 * wet0)
         room.mix(left, right, count: n, dry: dry, dryStep: (cosf(Float.pi / 2 * wet1) - dry) / Float(n),
                  wet: wet, wetStep: (sinf(Float.pi / 2 * wet1) - wet) / Float(n))
+    }
+
+    private func applyHall(_ st: inout RenderState, _ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>, _ n: Int) {
+        guard let hall else { return }
+        let space0 = st.space.value
+        st.space.advance(n)
+        let space1 = st.space.value
+        guard space0 > 0 || space1 > 0 else {
+            if st.hallOn {
+                hall.reset()
+                st.hallOn = false
+            }
+            return
+        }
+        st.hallOn = true
+        // Equal-power dry/wet like the room: the hall is normalised to the input level, so the level holds.
+        let dry = cosf(Float.pi / 2 * space0), wet = sinf(Float.pi / 2 * space0)
+        hall.process(left: left, right: right, frameCount: n,
+                     dry: dry, dryStep: (cosf(Float.pi / 2 * space1) - dry) / Float(n),
+                     wet: wet, wetStep: (sinf(Float.pi / 2 * space1) - wet) / Float(n))
     }
 
     private func renderFallback(_ generator: SoundGenerator, _ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>, _ n: Int) {

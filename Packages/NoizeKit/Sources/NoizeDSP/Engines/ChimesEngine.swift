@@ -2,7 +2,8 @@ import Foundation
 
 /// Engine "chimes": wind chimes. Owner: noize-sound-tonal. Spec: docs/04c, section 2.
 ///
-/// Variants: metal (free-free bar partials, long ring) and bamboo (two partials plus a knock, short ring).
+/// Variants: metal (free-free bar partials, long ring) and bamboo (two partials plus a knock, short ring). Both ring in
+/// a wide `HallReverb` (wave 5: bells need space); bamboo in a shorter, smaller one.
 /// Wind sets a Poisson rate of main strikes; a strike may drag a short chain of neighbouring tubes behind it.
 /// No two strikes are ever closer than 60 ms. `debugEventCount` counts main strikes (Poisson events), the debug
 /// ring records every strike that actually sounds as (sample, tube index).
@@ -20,6 +21,14 @@ public final class ChimesEngine: SoundGenerator {
         var gainR: Float = 0
         var level: Float = 0
     }
+
+    /// Hall per variant (metal, bamboo).
+    static let hallSettings: [(decayS: Float, dampingHz: Float, preDelayMs: Float, mix: Float)] = [
+        (4.5, 5_000, 20, 0.42),
+        (2.2, 3_500, 16, 0.32),
+    ]
+    /// Gain that keeps the active RMS at −20 dBFS with the hall (measured, see testPrintCalibration).
+    static let hallGainCompensation: [Float] = [1.205, 1.373]
 
     private static let minGapSeconds = 0.060
     private static let pendingCapacity = 8
@@ -44,7 +53,7 @@ public final class ChimesEngine: SoundGenerator {
     private let knocks: UnsafeMutablePointer<Knock>
 
     private let bank: PartialBank
-    private let reverb: FDNReverb
+    private let hall: HallReverb
     private var wind: Smoother
     private var windNow: Float               // last smoothed wind value, for tests
     private var poisson: PoissonClock
@@ -62,7 +71,7 @@ public final class ChimesEngine: SoundGenerator {
     public init(config: GeneratorConfig) {
         sampleRate = max(config.sampleRate, 1)
         isBamboo = config.variant == "bamboo"
-        kGain = isBamboo ? 1.37 : 0.546
+        kGain = isBamboo ? 1.37 * ChimesEngine.hallGainCompensation[1] : 0.546 * ChimesEngine.hallGainCompensation[0]
         let semitones: [Float] = isBamboo ? [0, 2, 4, 7, 9] : [0, 2, 4, 7, 9, 12]
         tubeCount = semitones.count
         minGap = Int64((ChimesEngine.minGapSeconds * sampleRate).rounded(.up))
@@ -72,8 +81,9 @@ public final class ChimesEngine: SoundGenerator {
         seeds = (seeder.next(), seeder.next(), seeder.next(), seeder.next())
         rng = Rng(seed: seeds.rng)
         poisson = PoissonClock(seed: seeds.clock, sampleRate: sampleRate)
-        reverb = FDNReverb(sampleRate: sampleRate, seed: seeds.reverb)
-        reverb.set(size: 0.35, decayS: 1.2, damping: 0.4, mix: isBamboo ? 0.08 : 0.15)
+        hall = HallReverb(sampleRate: sampleRate, seed: seeds.reverb)
+        let space = ChimesEngine.hallSettings[isBamboo ? 1 : 0]
+        hall.set(decayS: space.decayS, dampingHz: space.dampingHz, preDelayMs: space.preDelayMs, mix: space.mix)
         bank = PartialBank(capacity: 48, sampleRate: sampleRate)
 
         targets = .allocate(capacity: 2)
@@ -184,11 +194,11 @@ public final class ChimesEngine: SoundGenerator {
         windNow = w
         poisson = clock
         controlPhase = phase
+        hall.process(left: left, right: right, frameCount: frameCount)
         let gain = kGain
         for i in 0..<frameCount {
-            let (l, r) = reverb.process(left[i], right[i])
-            left[i] = SoftClip.ceiling(l * gain)
-            right[i] = SoftClip.ceiling(r * gain)
+            left[i] = SoftClip.ceiling(left[i] * gain)
+            right[i] = SoftClip.ceiling(right[i] * gain)
         }
     }
 
@@ -199,7 +209,7 @@ public final class ChimesEngine: SoundGenerator {
         windNow = targets[Slot.wind]
         poisson.setRate(ChimesEngine.strikeRate(wind: targets[Slot.wind]))
         bank.reset()
-        reverb.reset()
+        hall.reset()
         for k in 0..<ChimesEngine.knockVoices {
             knocks[k] = Knock(noise: WhiteNoise(seed: Rng.derive(seeds.noise, UInt64(k))))
         }
@@ -219,6 +229,12 @@ public final class ChimesEngine: SoundGenerator {
         case "rootHz": return targets[Slot.rootHz]
         default: return 0
         }
+    }
+
+    /// Tests: sets the hall's mix (0 = dry), to measure the chimes themselves.
+    internal func debugSetHallMix(_ mix: Float) {
+        let space = ChimesEngine.hallSettings[isBamboo ? 1 : 0]
+        hall.set(decayS: space.decayS, dampingHz: space.dampingHz, preDelayMs: space.preDelayMs, mix: mix)
     }
 
     /// Last 512 strikes that sounded: (sample index, tube index).
