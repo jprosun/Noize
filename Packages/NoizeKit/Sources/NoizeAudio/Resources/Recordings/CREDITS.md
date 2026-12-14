@@ -36,6 +36,22 @@ fire-crackling; các bản còn lại theo CREDITS.md của kho nguồn. CC0 kh�
 | bowl-1.mp3 | Tibetan singing bowl — https://freesound.org/people/enhuber/sounds/400819/ | enhuber |
 | bowl-2.mp3 | singing bell hit 2.wav — https://freesound.org/people/ryancacophony/sounds/202017/ | ryancacophony |
 | tanpura.mp3 | Tambura_Eb_fat.aiff — https://freesound.org/people/Kaczinski/sounds/506312/ | Kaczinski |
+| travel-airplane-calm.mp3 | Airliner, Jet, Interior Ambience, Idle in flight — https://freesound.org/people/Kinoton/sounds/438972/ (đoạn 40–130 s của bản xem trước 66 kbps) | Kinoton |
+| travel-airplane-cruise.mp3 | Airplane cabin ambience / atmosphere Airbus A330-300 — https://freesound.org/people/FillSoko/sounds/456092/ (đoạn đầu, bản xem trước 66 kbps) | FillSoko |
+| travel-road-night.mp3, travel-car-pass-1…7.mp3 | Country road at night, with some insect chirping and vehicle pass by — https://freesound.org/people/lastraindrop/sounds/751916/ (nền = đoạn vắng xe; mỗi file `travel-car-pass-N` là một lần xe chạy qua) | lastraindrop |
+| travel-train-smooth.mp3 | Empty train moving slowly (recorded inside passenger car) — https://freesound.org/people/avakas/sounds/197124/ | avakas |
+| travel-train-clack.mp3 | Thai National Railway Train Second Class Sleeper — https://freesound.org/people/Archos/sounds/468244/ | Archos |
+| travel-city-far.mp3 | City streets from far away.wav — https://freesound.org/people/BonnyOrbit/sounds/645851/ (bản xem trước 66 kbps) | BonnyOrbit |
+| travel-city-near.mp3 | City Ambience Distant Stereo.wav — https://freesound.org/people/Yakobb1/sounds/495866/ (bản xem trước 66 kbps) | Yakobb1 |
+| travel-highway-wash.mp3 | Freeway distant Ambience 405 West LA loop edlarez vsnr.wav — https://freesound.org/people/visionear/sounds/573322/ (bản xem trước 66 kbps) | visionear |
+| travel-highway-trucks.mp3 | Distant Highway Sound. — https://freesound.org/people/Tom_Kaszuba/sounds/658590/ (đoạn 330–430 s, bản xem trước 66 kbps) | Tom_Kaszuba |
+| travel-cafe-quiet.mp3 | small cafe ambience - room tone — https://freesound.org/s/746428/ | douglasbruce (Freesound) |
+| travel-cafe-chat.mp3 | People talking at cafe ambience — https://freesound.org/people/priesjensen/sounds/482990/ | priesjensen |
+| travel-cafe-busy.mp3 | Cafe Ambience — https://freesound.org/people/Vecera_999/sounds/706805/ | Vecera_999 |
+| travel-library-quiet.mp3 | Quiet library ambience — https://freesound.org/people/xkeril/sounds/620683/ | xkeril |
+| travel-library-whisper.mp3 | Library ambience — https://freesound.org/people/xkeril/sounds/613781/ | xkeril |
+| travel-crowd-market.mp3 | Cayenne Market Ambience from the Entrance - Wednesday Morning, French Guiana — https://freesound.org/people/felix.blume/sounds/868858/ | felix.blume |
+| travel-crowd-murmur.mp3 | geroezemoes.wav — https://freesound.org/people/gecop/sounds/640254/ | gecop |
 
 ## Dùng cho âm nào
 
@@ -70,6 +86,23 @@ Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-rec
 | thunder-4.mp3 | oneshot | thunder_distant (sự kiện) |
 | thunder-5.mp3 | oneshot | thunder_distant (sự kiện) |
 | thunder-6.mp3 | oneshot | thunder_distant (sự kiện) |
+| travel-airplane-calm.mp3 | texture | airplane (nền) |
+| travel-airplane-cruise.mp3 | texture | airplane (nền) |
+| travel-road-night.mp3 | texture | car_ride (nền) |
+| travel-car-pass-1.mp3 … travel-car-pass-7.mp3 | oneshot | car_ride (sự kiện: từng chiếc xe chạy qua) |
+| travel-train-smooth.mp3 | texture | train (nền) |
+| travel-train-clack.mp3 | texture | train (nền) |
+| travel-city-far.mp3 | texture | city_distant (nền) |
+| travel-city-near.mp3 | texture | city_distant (nền) |
+| travel-highway-wash.mp3 | texture | highway (nền) |
+| travel-highway-trucks.mp3 | texture | highway (nền) |
+| travel-cafe-quiet.mp3 | texture | cafe (nền) |
+| travel-cafe-chat.mp3 | texture | cafe (nền) |
+| travel-cafe-busy.mp3 | texture | cafe (nền) |
+| travel-library-quiet.mp3 | texture | library (nền) |
+| travel-library-whisper.mp3 | texture | library (nền) |
+| travel-crowd-market.mp3 | texture | crowd (nền) |
+| travel-crowd-murmur.mp3 | texture | crowd (nền) |
 | waterfall.mp3 | texture | stream (nền), waterfall (nền) |
 | wind-howling.mp3 | texture | wind_soft (nền), wind_forest (nền), wind_strong (nền), wind_mountain (nền) |
 | wind-trees.mp3 | texture | wind_soft (nền), wind_forest (nền), wind_strong (nền), wind_mountain (nền) |

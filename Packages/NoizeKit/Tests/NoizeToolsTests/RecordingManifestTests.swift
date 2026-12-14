@@ -50,15 +50,15 @@ private func evaluate(_ sound: RecordedSoundSpec, params: [String: Double]) -> [
         return Double(file.length) / file.processingFormat.sampleRate
     }
 
-    @Test func testManifestDecodesAndCoversAllThirtyRecordings() throws {
+    @Test func testManifestDecodesAndCoversAllBundledRecordings() throws {
         let manifest = try loadManifest()
         #expect(manifest.schemaVersion == 1)
-        #expect(manifest.recordings.count == 30)
+        #expect(manifest.recordings.count >= 30)   // 30 from wave 4, more from wave 5
         #expect(!manifest.sounds.isEmpty)
         for (id, spec) in manifest.recordings {
             #expect(spec.file == "\(id).mp3", "\(id): file name must be the recID")
             #expect(FileManager.default.fileExists(atPath: RecordingPaths.directory.appendingPathComponent(spec.file).path), "\(id): missing \(spec.file)")
-            #expect(spec.gainDb.isFinite && abs(spec.gainDb) <= 12, "\(id): gainDb \(spec.gainDb) outside ±12")
+            #expect(spec.gainDb.isFinite && abs(spec.gainDb) <= 36, "\(id): gainDb \(spec.gainDb) outside ±36")   // quiet room tones (library, café, night road) need up to +31 dB
         }
         let onDisk = try FileManager.default.contentsOfDirectory(atPath: RecordingPaths.directory.path).filter { $0.hasSuffix(".mp3") }
         #expect(Set(onDisk) == Set(manifest.recordings.values.map(\.file)), "every mp3 must be declared and every declaration must exist")

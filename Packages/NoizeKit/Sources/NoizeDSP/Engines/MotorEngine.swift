@@ -466,7 +466,7 @@ public final class MotorEngine: SoundGenerator {
             p.wobble = 0.01; p.wobbleMin = 3; p.wobbleMax = 10
             p.outputGain = 2.04
         default:  // spaceship
-            p.wBrown = 1; p.hp = 20; p.lpBase = 2500; p.levelBase = 0.6; p.rho = 0.8
+            p.wBrown = 1; p.hp = 20; p.lpBase = 2500; p.levelBase = 0.6; p.rho = 0.55
             p.humBase = 0.95; p.humSpeed = 0.1; p.harmonics = [1, 0.5, 0.35, 0.25, 0.15, 0.1]; p.humDb = -6
             p.detune = 0.0015
             p.outputGain = 1.35
@@ -626,11 +626,15 @@ public final class MotorEngine: SoundGenerator {
             level *= LifeMath.db(st.pointee.tireMod.next(st.pointee.roadTire)) * st.pointee.bumpBoost
             lp *= st.pointee.lpMod.next(st.pointee.roadLp)
             st.pointee.bumpBoost = 1 + (st.pointee.bumpBoost - 1) * expf(-dt / 0.06)   // tắt trong ~150 ms
-        default:  // spaceship: nhánh bandpass quét chậm
+        default:  // spaceship: nhánh bandpass quét chậm, mức thở ±1,5 dB, bộ lọc trôi 0,05 Hz (đợt 5: bớt tĩnh, bớt mono)
             extraLevel = 0.25
             extraCenter = 300 + 900 * wA
             extraQ = 2
             wobble = 0
+            st.pointee.amPhase += 0.05 * dt
+            st.pointee.amPhase -= st.pointee.amPhase.rounded(.down)
+            level *= LifeMath.db((2 * wB - 1) * 1.5)
+            lp *= 1 + 0.2 * sinf(2 * Float.pi * st.pointee.amPhase)
         }
 
         // Tần số ù: cập nhật bước quay mỗi 4 khối (128 mẫu); chuỗi họa âm tính bằng đệ quy Chebyshev.
