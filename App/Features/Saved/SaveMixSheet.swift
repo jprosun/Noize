@@ -98,6 +98,7 @@ struct SaveMixSheet: View {
             }
 
             ListenPrimaryButton(title: "Lưu", isEnabled: canSave, action: save)
+                .accessibilityIdentifier("save.confirm")
                 .padding(.horizontal, NoizeSpacing.screen)
                 .padding(.vertical, NoizeSpacing.md)
         }
@@ -129,6 +130,7 @@ struct SaveMixSheet: View {
                 if newValue.count > SavedText.maxNameLength { name = String(newValue.prefix(SavedText.maxNameLength)) }
             }
             .accessibilityLabel("Tên mix")
+            .accessibilityIdentifier("save.name")
     }
 
     private func symbolCell(_ item: String) -> some View {

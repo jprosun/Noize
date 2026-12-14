@@ -49,6 +49,7 @@ struct ListenControlRow: View {
         ListenRoundButton(symbol: "timer", caption: timerCaption,
                           accessibilityLabel: "Hẹn giờ ngủ", accessibilityValue: timerValue,
                           accessibilityHint: "Mở bảng hẹn giờ", action: onTimer)
+            .accessibilityIdentifier("listen.timer")
     }
 
     private var moonButton: some View {
@@ -56,6 +57,7 @@ struct ListenControlRow: View {
                           accessibilityHint: "Mở màn hình tối để ngủ") {
             model.isSleepScreenPresented = true
         }
+        .accessibilityIdentifier("listen.sleepScreen")
     }
 
     private var volumeCapsule: some View {
@@ -71,6 +73,7 @@ struct ListenControlRow: View {
                         detents: stride(from: 0.1, through: 0.9, by: 0.1).map { $0 },
                         accessibilityLabel: "Âm lượng tổng",
                         valueText: { NoizeFormat.percent($0) })
+                .accessibilityIdentifier("listen.volume")
             Image(systemName: "speaker.wave.3.fill")
                 .font(.system(size: 18))
                 .foregroundStyle(NoizeColor.textSecondary)

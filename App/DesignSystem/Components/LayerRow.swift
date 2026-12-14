@@ -29,9 +29,11 @@ struct LayerRow: View {
                     }
                     .frame(width: NoizeSize.layerIconCircle, height: NoizeSize.layerIconCircle)
                     Text(title)
-                        .noizeFont(.callout).lineLimit(1).truncationMode(.tail)
+                        .noizeFont(.callout).lineLimit(2).truncationMode(.tail)
+                        .minimumScaleFactor(0.85)
+                        .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(NoizeColor.textPrimary)
-                        .frame(width: 76, alignment: .leading)
+                        .frame(width: 96, alignment: .leading)
                 }
                 .frame(minHeight: NoizeSize.hitTarget)
                 .contentShape(Rectangle())

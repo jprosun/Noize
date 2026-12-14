@@ -165,6 +165,7 @@ struct ModelSoundTile: View {
             },
             onPreview: { model.preview(soundID: sound.id) },
             onDetail: onDetail)
+        .accessibilityIdentifier("sound.\(sound.id)")
     }
 }
 

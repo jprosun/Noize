@@ -61,6 +61,7 @@ struct QuickSleepTimerSheet: View {
                                 minutes = choice
                             }
                             .accessibilityLabel(choice == 480 ? "8 giờ" : "\(choice) phút")
+                            .accessibilityIdentifier("sleepTimer.minutes.\(choice)")
                         }
                     }
                     SectionHeader("Nhỏ dần trong")
@@ -83,6 +84,7 @@ struct QuickSleepTimerSheet: View {
                         .frame(maxWidth: .infinity)
                 }
                 ListenPrimaryButton(title: "Bắt đầu hẹn giờ", isEnabled: !model.mix.layers.isEmpty, action: start)
+                    .accessibilityIdentifier("sleepTimer.start")
             }
             .padding(.horizontal, NoizeSpacing.screen)
             .padding(.vertical, NoizeSpacing.md)
