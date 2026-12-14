@@ -43,7 +43,7 @@ struct SessionsView: View {
                 }
                 .padding(.horizontal, NoizeSpacing.screen)
                 .padding(.top, NoizeSpacing.sm)
-                .padding(.bottom, NoizeSpacing.md)
+                .noizeTabBottomInset()
             }
         }
         .sheet(item: $sheet, onDismiss: openPendingDestination) { item in

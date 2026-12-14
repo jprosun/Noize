@@ -9,27 +9,24 @@ struct SavedView: View {
     @SceneStorage("ui.tab") private var tabRaw: String = AppTab.listen.rawValue
     @State private var editMode: EditMode = .inactive
     @State private var sheetMode: SaveMixSheet.Mode?
+    @Environment(\.tabContentInset) private var tabInset
 
     private var plainRowInsets: EdgeInsets {
         EdgeInsets(top: 0, leading: NoizeSpacing.screen, bottom: 0, trailing: NoizeSpacing.screen)
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            list(bottomPadding: ListenTabInset.bottomPadding(measuredSafeBottom: proxy.safeAreaInsets.bottom,
-                                                             showsMiniPlayer: !model.mix.layers.isEmpty))
-                .frame(width: proxy.size.width, height: proxy.size.height)
-        }
-        .background(AppBackground().ignoresSafeArea())
-        .sheet(item: $sheetMode) { mode in
-            SaveMixSheet(mode: mode)
-        }
-        .onChange(of: model.savedMixes.isEmpty) { isEmpty in
-            if isEmpty { editMode = .inactive }
-        }
+        list
+            .background(AppBackground().ignoresSafeArea())
+            .sheet(item: $sheetMode) { mode in
+                SaveMixSheet(mode: mode)
+            }
+            .onChange(of: model.savedMixes.isEmpty) { isEmpty in
+                if isEmpty { editMode = .inactive }
+            }
     }
 
-    private func list(bottomPadding: CGFloat) -> some View {
+    private var list: some View {
         List {
             header.plainRow(insets: plainRowInsets)
 
@@ -90,12 +87,13 @@ struct SavedView: View {
             ForEach(SavedText.purposeOrder(selected: model.settings.purposes), id: \.self) { purpose in
                 let scenes = model.scenes.filter { $0.purpose == purpose }
                 if !scenes.isEmpty {
-                    SavedSceneGroup(title: SavedText.groupTitle(purpose), scenes: scenes)
+                    SavedSceneGroup(title: purpose.shortName, scenes: scenes)
                         .plainRow(insets: EdgeInsets())
                 }
             }
 
-            Color.clear.frame(height: bottomPadding)
+            // Chỗ cho thanh tab nổi và mini player (`\.tabContentInset` do RootView đặt).
+            Color.clear.frame(height: tabInset)
                 .plainRow(insets: EdgeInsets())
                 .accessibilityHidden(true)
         }

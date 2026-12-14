@@ -47,11 +47,11 @@ struct OnboardingPurposeStep: View {
             }
         } label: {
             HStack(spacing: NoizeSpacing.xs) {
-                SymbolImage(name: PurposeInfoLocal.symbol(purpose), fallback: PurposeInfoLocal.fallbackSymbol(purpose))
+                SymbolImage(name: purpose.symbol, fallback: purpose.fallbackSymbol)
                     .font(.system(size: 22))
                     .foregroundStyle(isSelected ? NoizeColor.accent : NoizeColor.textSecondary)
                     .frame(width: 28)
-                Text(PurposeInfoLocal.displayName(purpose))
+                Text(purpose.displayName)
                     .noizeFont(.callout)
                     .foregroundStyle(NoizeColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -77,7 +77,7 @@ struct OnboardingPurposeStep: View {
         .buttonStyle(NoizePressStyle())
         .noizeAnimation(NoizeMotion.standard, value: isSelected)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(PurposeInfoLocal.displayName(purpose))
+        .accessibilityLabel(purpose.displayName)
         .accessibilityValue(order.map { "Đã chọn, thứ \($0 + 1)" } ?? "Chưa chọn")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }

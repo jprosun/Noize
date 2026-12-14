@@ -4,13 +4,8 @@ import SwiftUI
 
 struct FloatingTabBar: View {
     @Binding var selection: AppTab
-    private var bottomInset: CGFloat {
-        let window = UIApplication.shared.connectedScenes
-            .compactMap { ($0 as? UIWindowScene)?.windows }
-            .flatMap { $0 }
-            .first { $0.isKeyWindow }
-        return window?.safeAreaInsets.bottom ?? 0
-    }
+    /// Khoảng hở dưới đáy thanh (`TabBarMetrics.barBottomGap`).
+    var bottomGap: CGFloat = 4
 
     var body: some View {
         HStack(spacing: 0) {
@@ -23,7 +18,7 @@ struct FloatingTabBar: View {
                 } label: {
                     VStack(spacing: 3) {
                         Image(systemName: tab.symbol).font(.system(size: 23))
-                        Text(tab.title).noizeFont(.tabLabel).lineLimit(1)
+                        Text(tab.title).noizeFont(.tabLabel).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(selected ? NoizeColor.accent : NoizeColor.textSecondary)
                     .frame(maxWidth: .infinity)
@@ -42,9 +37,10 @@ struct FloatingTabBar: View {
         }
         .padding(5)
         .frame(height: NoizeSize.tabBarHeight)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // docs/02 3.4 và 8: thanh tab tối đa cỡ xxLarge
         .noizeFloatingSurface(cornerRadius: NoizeRadius.tabBar)
         .padding(.horizontal, 18)
-        .padding(.bottom, bottomInset > 0 ? 4 : 12)
+        .padding(.bottom, bottomGap)
     }
 }
 
