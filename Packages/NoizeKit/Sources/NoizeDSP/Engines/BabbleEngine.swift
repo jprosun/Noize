@@ -1,47 +1,86 @@
 import Foundation
+import simd
 
-/// Engine "babble": tiếng người mô phỏng, không bao giờ ra chữ. cafe (quán cà phê), library (thì thầm khẽ), crowd (đám đông xa)
-/// (docs/04b mục 10). Không có nguồn có cao độ: chỉ nhiễu hồng có phổ tiếng nói trộn với các dải formant, nhân bao hình
-/// âm tiết 3–6 Hz ngẫu nhiên.
-///
-/// Để chi phí không phụ thuộc số người, mọi giọng dùng chung MỘT nguồn nhiễu "phổ tiếng nói" và MỘT dàn 4 bộ lọc bandpass
-/// (2 dải cho F1 quanh 380–680 Hz, 2 dải cho F2 quanh 1,15–2 kHz). Mỗi giọng, ở khối điều khiển 32 mẫu, tính độ to (bao hình âm tiết,
-/// lượt nói, khoảng cách), đưa formant F1/F2 hiện tại thành trọng số của các dải kề nhau và cộng độ lợi vào hai kênh theo pan.
-/// Mỗi mẫu chỉ còn nhân độ lợi tổng với tín hiệu 5 dải. Nền đông (people > 12) là các độ lợi dải trôi ngẫu nhiên.
+/// Engine "babble": tiếng người nói không thành chữ. cafe (quán cà phê), library (thì thầm khẽ), crowd (đám đông xa)
+/// (docs/04b mục 10, nâng độ thật ở noize-sound-algo). Mỗi người là một giọng riêng: nguồn thanh hầu răng cưa ở cao độ
+/// riêng (nam 95–140 Hz, nữ 175–240 Hz; câu hạ giọng dần, âm tiết nhấn nhô lên, rung nhẹ) lẫn chút hơi, qua ba formant
+/// riêng trượt giữa các nguyên âm thật (Peterson–Barney). Âm tiết 4–5 mỗi giây, có phụ âm đầu: tắc (lặng rồi bật hơi),
+/// xát (chỉ có hơi, có khi xì), mũi, hoặc nguyên âm trơn; câu 3–12 âm tiết, cuối câu kéo dài, hạ giọng (đôi khi hỏi lên).
+/// Người nói theo cặp, nhường lượt, đôi khi nói chồng. library thì thầm: chỉ có hơi qua formant, nặng phần cao.
+/// Giọng chạy trong hai nhóm SIMD8 (tối đa 16 giọng); đông hơn thì thêm nền rì rầm lọc dải. Phòng: LifeRoom; cafe có
+/// ly tách và thìa khuấy, library có lật trang.
 public final class BabbleEngine: SoundGenerator {
     private static let variantNames = ["cafe", "library", "crowd"]
-    private static let voicePool = 12
-    private static let bandCount = 4
-    private static let bandCenters: [Float] = [380, 680, 1150, 2000]
-    private static let gainCount = 10
+    private static let voicePool = 16
+    private static let vowelCount = 10
+    /// F1, F2, F3 (Hz) của mười nguyên âm, giọng nam (Peterson & Barney 1952).
+    private static let vowels: [Float] = [270, 2290, 3010, 390, 1990, 2550, 530, 1840, 2480, 660, 1720, 2410,
+                                          730, 1090, 2440, 570, 840, 2410, 440, 1020, 2240, 300, 870, 2240,
+                                          640, 1190, 2390, 490, 1350, 1690]
 
     private struct Voice {
         var dormant = true
         var retiring = false
-        var kv: Float = 1
-        var dist: Float = 0.5
-        var gain: Float = 0.7
-        var panL: Float = 0.7, panR: Float = 0.7
-        var join: Float = 0                       // 0…1, mức hòa vào (lên trong 1,5 s)
+        var join: Float = 0
         var joinTarget: Float = 0
         var pauseLeft: Float = 1                  // đang chờ (giây); infinity = chờ được nhường lượt
         var speaking = false
-        var turnLeft: Float = 0, turnLen: Float = 3
-        var syllT: Float = 0, syllDur: Float = 0.2, gapLeft: Float = 0
-        var syllAmp: Float = 0.8
-        var syllCount = 0
-        var f1: Smoother, f2: Smoother
-        var f1Target: Float = 500, f2Target: Float = 1500
-        var level: Float = 0
+        var turnLeft: Float = 0
+        var turnLen: Float = 3
+        var phraseLeft = 0
+        var phraseLen = 1
+        var phrasesInTurn = 0
+        var question = false
+        var seg = 0                               // 0 nghỉ, 1 tắc, 2 bật hơi, 3 xát, 4 mũi, 5 nguyên âm, 6 đuôi
+        var segLeft: Float = 0
+        var segLen: Float = 0
+        var sibilant = false
+        var stress: Float = 1
+        var amp: Float = 1
+        var accent: Float = 0
+        var accentTarget: Float = 0
+        var decl: Float = 1
+        var declStep: Float = 0
+        var jit: Float = 0
+        var f0Base: Float = 120
+        var f0: Float = 120
+        var kv: Float = 1
+        var f1: Float = 500, f2: Float = 1500, f3: Float = 2500
+        var t1: Float = 500, t2: Float = 1500, t3: Float = 2500
+        var gain: Float = 0.7
+        var dist: Float = 0.5
+    }
+
+    /// Tám giọng trong một làn SIMD, chạy ở nửa tần số lấy mẫu: nguồn, hai formant (cực phức), pan.
+    private struct Group {
+        var phase = SIMD8<UInt32>()
+        var inc = SIMD8<UInt32>(repeating: 21_474_836)
+        var noise = SIMD8<UInt32>(repeating: 1)
+        var nLP = SIMD8<Float>()
+        var vAmp = SIMD8<Float>(), vStep = SIMD8<Float>()
+        var nAmp = SIMD8<Float>(), nStep = SIMD8<Float>()
+        var sAmp = SIMD8<Float>(), sStep = SIMD8<Float>()
+        var r1 = SIMD8<Float>(), i1 = SIMD8<Float>(), p1r = SIMD8<Float>(), p1i = SIMD8<Float>()
+        var r2 = SIMD8<Float>(), i2 = SIMD8<Float>(), p2r = SIMD8<Float>(), p2i = SIMD8<Float>()
+        var g2 = SIMD8<Float>(repeating: 0.55)
+        var gl = SIMD8<Float>(), gr = SIMD8<Float>()
+        var d1: Float = 0, d2: Float = 0
     }
 
     private struct State {
         var rng: Rng
         var ctl = 0
         var tick = 0
-        var pink: PinkNoise
-        var hp = OnePole(), lp = OnePole()
-        var out1L = OnePole(), out1R = OnePole()
+        var people: Smoother
+        var bedNoise: AlgoKit.Pink2
+        var bedA = AlgoKit.Biquad2()
+        var bedB = AlgoKit.Biquad2()
+        var bedDriftA: FlickerDrift
+        var bedDriftB: FlickerDrift
+        var bedGainA = AlgoKit.Ramp()
+        var bedGainB = AlgoKit.Ramp()
+        var hp = AlgoKit.OnePole2()
+        var crowdLP = AlgoKit.Biquad2()
         var white: WhiteNoise
         var pageBp = Biquad()
         var pageLeft: Float = 0, pageLen: Float = 0.4, pageIn: Float = 30
@@ -49,11 +88,12 @@ public final class BabbleEngine: SoundGenerator {
         var clinkIn: Float = 2
         var stirLeft = 0
         var stirIn: Float = 0
-        var people: Smoother
-        var walk0: RandomWalk, walk1: RandomWalk, walk2: RandomWalk
-        var walk3: RandomWalk
         var clinks = 0
-        var speakingNow = 0
+        var bedActive = false
+        var parity = 0
+        var prevV = SIMD2<Float>()
+        var curV = SIMD2<Float>()
+        var presence = AlgoKit.Biquad2()
     }
 
     private let sr: Float
@@ -62,22 +102,20 @@ public final class BabbleEngine: SoundGenerator {
     private let variant: Int
     private let targets: UnsafeMutablePointer<Float>      // 0 people
     private let voices: UnsafeMutablePointer<Voice>
-    private let bank: UnsafeMutablePointer<Biquad>
-    private let gains: UnsafeMutablePointer<Float>        // 10 độ lợi hiện tại: [kênh][base, 4 dải]
-    private let steps: UnsafeMutablePointer<Float>
-    private let steps4: UnsafeMutablePointer<Float>      // bước cho mỗi 4 mẫu (độ lợi cập nhật mỗi 4 mẫu)
-    private let goals: UnsafeMutablePointer<Float>
-    private let bandSignal: UnsafeMutablePointer<Float>
-    private let rise: LifeTable
+    private let groups: UnsafeMutablePointer<Group>
+    private let table: UnsafeMutablePointer<Float>
+    private let radius: (Float, Float)
+    private let half: Float
     private let room: LifeRoom
     private let clinkBank: PartialBank
     private let s: UnsafeMutablePointer<State>
     private let outputGain: Float
     private let maxVoices: Int
+    private let activeGroups: Int
     private let voiceScale: Float                 // đám đông xa: giọng riêng nhỏ hơn, nền đông là chính
     private let bedScale: Float
 
-    /// Số tiếng ly tách đã phát (mỗi lần `addPartial` nhóm 4 một lần; thìa khuấy tính từng tiếng nhỏ).
+    /// Số tiếng ly tách đã phát (thìa khuấy tính từng tiếng nhỏ).
     var debugClinkCount: Int { s.pointee.clinks }
     var debugEventCount: Int { s.pointee.clinks }
 
@@ -87,32 +125,22 @@ public final class BabbleEngine: SoundGenerator {
         seed = config.seed
         let index = BabbleEngine.variantNames.firstIndex(of: config.variant) ?? 0
         variant = index
-        outputGain = [3.7, 7.3, 1.65][index]
-        maxVoices = index == 1 ? 6 : BabbleEngine.voicePool
-        voiceScale = index == 2 ? 0.6 : 1
-        bedScale = index == 2 ? 2 : 1
+        outputGain = [1.93, 4.93, 3.2][index]
+        maxVoices = [12, 6, 8][index]
+        activeGroups = (maxVoices + 7) / 8
+        voiceScale = index == 2 ? 0.42 : 1
+        bedScale = index == 2 ? 2.7 : 1
         targets = .allocate(capacity: 1)
         targets[0] = LifeMath.clamp(config.value("people", [12, 4, 30][index]), 1, 30)
         voices = .allocate(capacity: BabbleEngine.voicePool)
-        let cr = config.sampleRate / Double(LifeConst.controlBlock)
-        for i in 0..<BabbleEngine.voicePool {
-            voices.advanced(by: i).initialize(to: Voice(f1: Smoother(timeMs: 40, sampleRate: cr, initial: 500),
-                                                       f2: Smoother(timeMs: 40, sampleRate: cr, initial: 1500)))
-        }
-        bank = .allocate(capacity: BabbleEngine.bandCount)
-        bank.initialize(repeating: Biquad(), count: BabbleEngine.bandCount)
-        gains = .allocate(capacity: 14)
-        gains.initialize(repeating: 0, count: BabbleEngine.gainCount)
-        steps = .allocate(capacity: 14)
-        steps.initialize(repeating: 0, count: BabbleEngine.gainCount)
-        steps4 = .allocate(capacity: 14)
-        steps4.initialize(repeating: 0, count: BabbleEngine.gainCount)
-        goals = .allocate(capacity: 14)
-        goals.initialize(repeating: 0, count: BabbleEngine.gainCount)
-        bandSignal = .allocate(capacity: 8)
-        bandSignal.initialize(repeating: 0, count: 8)
-        rise = LifeTable(count: 256) { x in let v = sinf(0.5 * Float.pi * x); return v * v }
-        let r: (Float, Float, Float, Float) = [(0.5, 0.8, 0.5, 0.2), (0.7, 1.5, 0.6, 0.25), (0.85, 1.8, 0.5, 0.3)][index]
+        voices.initialize(repeating: Voice(), count: BabbleEngine.voicePool)
+        groups = .allocate(capacity: 2)
+        groups.initialize(repeating: Group(), count: 2)
+        table = .allocate(capacity: 3 * BabbleEngine.vowelCount)
+        for k in 0..<(3 * BabbleEngine.vowelCount) { table[k] = BabbleEngine.vowels[k] }
+        half = Float(config.sampleRate) * 0.5
+        radius = (expf(-Float.pi * 90 / half), expf(-Float.pi * 130 / half))
+        let r: (Float, Float, Float, Float) = [(0.5, 0.8, 0.5, 0.22), (0.7, 1.5, 0.6, 0.25), (0.85, 1.8, 0.5, 0.3)][index]
         room = LifeRoom(sampleRate: config.sampleRate, size: r.0, decayS: r.1, damping: r.2, mix: r.3, lowCutHz: 120)
         clinkBank = PartialBank(capacity: 32, sampleRate: config.sampleRate)
         s = .allocate(capacity: 1)
@@ -125,13 +153,9 @@ public final class BabbleEngine: SoundGenerator {
         s.deallocate()
         voices.deinitialize(count: BabbleEngine.voicePool)
         voices.deallocate()
-        bank.deinitialize(count: BabbleEngine.bandCount)
-        bank.deallocate()
-        gains.deallocate()
-        steps.deallocate()
-        steps4.deallocate()
-        goals.deallocate()
-        bandSignal.deallocate()
+        groups.deinitialize(count: 2)
+        groups.deallocate()
+        table.deallocate()
         targets.deallocate()
     }
 
@@ -142,13 +166,9 @@ public final class BabbleEngine: SoundGenerator {
 
     public func reset() {
         s.pointee = BabbleEngine.makeState(seed: seed, sampleRate: sampleRate, variant: variant, targets: targets)
-        let cr = sampleRate / Double(LifeConst.controlBlock)
-        for i in 0..<BabbleEngine.voicePool {
-            voices[i] = Voice(f1: Smoother(timeMs: 40, sampleRate: cr, initial: 500),
-                              f2: Smoother(timeMs: 40, sampleRate: cr, initial: 1500))
-        }
-        for i in 0..<BabbleEngine.gainCount { gains[i] = 0; steps[i] = 0; steps4[i] = 0; goals[i] = 0 }
-        for b in 0..<BabbleEngine.bandCount { bank[b].reset() }
+        for i in 0..<BabbleEngine.voicePool { voices[i] = Voice() }
+        groups[0] = Group()
+        groups[1] = Group()
         room.reset()
         clinkBank.reset()
         setupVoices()
@@ -158,55 +178,66 @@ public final class BabbleEngine: SoundGenerator {
 
     private static func makeState(seed: UInt64, sampleRate: Double, variant: Int, targets: UnsafeMutablePointer<Float>) -> State {
         let cr = sampleRate / Double(LifeConst.controlBlock)
-        func walk(_ k: UInt64) -> RandomWalk {
-            RandomWalk(seed: Rng.derive(seed, 50 + k), sampleRate: cr, minPeriodS: 0.5, maxPeriodS: 2)
-        }
-        var st = State(rng: Rng(seed: Rng.derive(seed, 0)), pink: PinkNoise(seed: Rng.derive(seed, 1)),
-                       white: WhiteNoise(seed: Rng.derive(seed, 2)),
+        let tick = Float(cr)
+        var st = State(rng: Rng(seed: Rng.derive(seed, 0)),
                        people: Smoother(timeMs: 1500, sampleRate: cr, initial: targets[0]),
-                       walk0: walk(0), walk1: walk(1), walk2: walk(2), walk3: walk(3))
-        // phổ tiếng nói: highpass 120 Hz, lowpass 1 kHz (thì thầm: highpass 900 Hz)
-        st.hp.setHighpass(cutoffHz: variant == 1 ? 900 : 120, sampleRate: sampleRate)
-        st.lp.setLowpass(cutoffHz: variant == 1 ? 6000 : 1000, sampleRate: sampleRate)
-        if variant == 2 {
-            st.out1L.setLowpass(cutoffHz: 2500, sampleRate: sampleRate)
-            st.out1R.setLowpass(cutoffHz: 2500, sampleRate: sampleRate)
-        }
+                       bedNoise: AlgoKit.Pink2(seed: Rng.derive(seed, 1)),
+                       bedDriftA: FlickerDrift(seed: Rng.derive(seed, 3), tickRate: tick, shortestPeriodS: 1.5, octaves: 3),
+                       bedDriftB: FlickerDrift(seed: Rng.derive(seed, 4), tickRate: tick, shortestPeriodS: 1.8, octaves: 3),
+                       white: WhiteNoise(seed: Rng.derive(seed, 2)))
+        // nền, đỉnh F3 và lọc đám đông chạy cùng giọng ở nửa tần số lấy mẫu
+        let halfRate = sampleRate * 0.5
+        st.bedA.setBandpass(520, q: 0.9, sampleRate: halfRate)
+        st.bedB.setBandpass(1450, q: 0.9, sampleRate: halfRate)
+        st.hp.setCutoff(variant == 1 ? 500 : 140, sampleRate: sampleRate)
+        st.crowdLP.setLowpass(2600, q: 0.707, sampleRate: halfRate)
+        // F3 gần như cố định giữa các nguyên âm: một đỉnh chung thay cho formant thứ ba của từng giọng.
+        st.presence.setPeak(variant == 1 ? 3000 : 2600, q: 1.1, gainDb: variant == 1 ? 9 : 5, sampleRate: halfRate)
         st.clinkIn = st.rng.range(1, 4)
         st.pageIn = st.rng.range(10, 40)
         return st
     }
 
     private func setupVoices() {
-        for b in 0..<BabbleEngine.bandCount {
-            bank[b].setBandpass(BabbleEngine.bandCenters[b], q: 1.8, sampleRate: sampleRate)
-        }
+        let whisper = variant == 1
         for i in 0..<BabbleEngine.voicePool {
             var rng = Rng(seed: Rng.derive(seed, UInt64(100 + i)))
-            voices[i].kv = rng.range(0.85, 1.15)
+            var v = Voice()
+            let female = rng.chance(0.5)
+            v.kv = female ? rng.range(1.12, 1.22) : rng.range(0.95, 1.05)
+            v.f0Base = female ? rng.range(175, 240) : rng.range(95, 140)
+            v.f0 = v.f0Base
             switch variant {
             case 0:
-                voices[i].dist = rng.uniform()
-                voices[i].gain = 0.3 + 0.7 * (1 - voices[i].dist)
+                v.dist = rng.uniform()
+                v.gain = 0.3 + 0.7 * (1 - v.dist)
             case 2:
-                voices[i].dist = rng.range(0.5, 1)
-                voices[i].gain = 0.3 + 0.7 * (1 - voices[i].dist)
+                v.dist = rng.range(0.5, 1)
+                v.gain = 0.3 + 0.7 * (1 - v.dist)
             default:
-                voices[i].dist = 0.3
-                voices[i].gain = rng.range(0.4, 0.8)
+                v.dist = 0.3
+                v.gain = rng.range(0.4, 0.8)
             }
-            let g = Panner.gains(pan: rng.range(-0.9, 0.9))
-            voices[i].panL = g.left
-            voices[i].panR = g.right
-            voices[i].pauseLeft = rng.range(0.3, 3)
+            v.pauseLeft = rng.range(0.3, 3)
+            let (gl, gr) = FastMath.pan(rng.range(-0.9, 0.9))
+            let g = i >> 3, l = i & 7
+            groups[g].gl[l] = gl
+            groups[g].gr[l] = gr
+            groups[g].g2[l] = whisper ? 1.6 : 0.55 * (1 - 0.45 * v.dist)
+            groups[g].noise[l] = UInt32(truncatingIfNeeded: rng.next() >> 17) | 1
+            groups[g].phase[l] = UInt32(truncatingIfNeeded: rng.next() >> 32)
+            voices[i] = v
+        }
+        for g in 0..<2 {
+            groups[g].d1 = 1 - radius.0
+            groups[g].d2 = 1 - radius.1
         }
         let n = peopleCount(targets[0])
-        for i in 0..<min(n, BabbleEngine.voicePool) {
+        for i in 0..<n {
             voices[i].dormant = false
             voices[i].joinTarget = 1
             voices[i].join = 1                    // lúc bắt đầu: có mặt ngay
-            let g = Float(s.pointee.rng.range(0, 3))
-            voices[i].pauseLeft = g
+            voices[i].pauseLeft = s.pointee.rng.range(0, 3)
         }
     }
 
@@ -228,62 +259,130 @@ public final class BabbleEngine: SoundGenerator {
 
     // MARK: Lượt nói
 
-    private func startTurn(_ i: Int) {
-        let st = s
-        voices[i].speaking = true
-        voices[i].turnLen = st.pointee.rng.range(1.5, 6)
-        voices[i].turnLeft = voices[i].turnLen
-        voices[i].syllT = 0
-        voices[i].syllDur = 0
-        voices[i].gapLeft = 0
-        voices[i].syllCount = 0
-        voices[i].pauseLeft = 0
+    private func startTurn(_ v: inout Voice) {
+        v.speaking = true
+        v.turnLen = s.pointee.rng.range(1.5, 6)
+        v.turnLeft = v.turnLen
+        v.seg = 0
+        v.segLeft = 0
+        v.phraseLeft = 0
+        v.phrasesInTurn = 0
+        v.pauseLeft = 0
     }
 
     private func partnerIndex(_ i: Int) -> Int? {
         let p = i ^ 1
-        guard p < BabbleEngine.voicePool, !voices[p].dormant, !voices[p].retiring else { return nil }
+        guard p < maxVoices, !voices[p].dormant, !voices[p].retiring else { return nil }
         return p
     }
 
-    private func endTurn(_ i: Int) {
+    private func endTurn(_ i: Int, _ v: inout Voice) {
         let st = s
-        voices[i].speaking = false
-        if voices[i].retiring {
-            voices[i].dormant = true
-            voices[i].joinTarget = 0
-            voices[i].retiring = false
+        v.speaking = false
+        v.seg = 0
+        if v.retiring {
+            v.dormant = true
+            v.joinTarget = 0
+            v.retiring = false
             return
         }
         if let p = partnerIndex(i) {
             if st.pointee.rng.chance(0.7) {
-                voices[p].pauseLeft = st.pointee.rng.range(0.1, 0.5)       // nhường lượt
-                voices[i].pauseLeft = Float.infinity
+                v.pauseLeft = Float.infinity                                 // nhường lượt
                 if !voices[p].speaking { voices[p].pauseLeft = st.pointee.rng.range(0.1, 0.5) }
             } else {
-                voices[i].pauseLeft = st.pointee.rng.range(0.3, 1)        // nói tiếp sau khi nghỉ
+                v.pauseLeft = st.pointee.rng.range(0.3, 1)                   // nói tiếp sau khi nghỉ
             }
             if st.pointee.rng.chance(0.15) && !voices[p].speaking {
-                voices[p].pauseLeft = st.pointee.rng.range(0.2, 1)        // hai người nói chồng lên nhau
+                voices[p].pauseLeft = st.pointee.rng.range(0.2, 1)           // hai người nói chồng lên nhau
             }
         } else {
-            voices[i].pauseLeft = st.pointee.rng.range(1.5, 5)             // giọng lẻ nói một mình, nghỉ dài hơn
+            v.pauseLeft = st.pointee.rng.range(1.5, 5)                        // giọng lẻ nói một mình, nghỉ dài hơn
         }
     }
 
-    private func nextSyllable(_ i: Int) {
+    private func startPhrase(_ v: inout Voice) {
         let st = s
-        voices[i].syllDur = st.pointee.rng.range(0.12, 0.3)
-        voices[i].syllT = 0
-        voices[i].gapLeft = st.pointee.rng.range(0, 0.04)
-        voices[i].syllAmp = st.pointee.rng.range(0.5, 1)
-        voices[i].syllCount += 1
-        if voices[i].syllCount % (2 + Int(st.pointee.rng.range(0, 2))) == 0 { voices[i].syllAmp *= 1.3 }
-        let f1 = st.pointee.rng.range(300, 800)
-        var f2 = st.pointee.rng.range(900, 2500)
-        if f2 < f1 + 400 { f2 = f1 + 400 }
-        voices[i].f1Target = f1 * voices[i].kv
-        voices[i].f2Target = f2 * voices[i].kv
+        v.phraseLen = 3 + Int(st.pointee.rng.uniform() * 10)
+        v.phraseLeft = v.phraseLen
+        v.decl = st.pointee.rng.range(1.06, 1.16)
+        v.declStep = (v.decl - st.pointee.rng.range(0.84, 0.92)) / Float(v.phraseLen)
+        v.question = st.pointee.rng.chance(0.1)
+    }
+
+    private func startVowel(_ v: inout Voice) {
+        let st = s
+        let k = min(Int(st.pointee.rng.uniform() * Float(BabbleEngine.vowelCount)), BabbleEngine.vowelCount - 1)
+        v.t1 = table[3 * k] * v.kv * st.pointee.rng.range(0.95, 1.05)
+        v.t2 = table[3 * k + 1] * v.kv * st.pointee.rng.range(0.95, 1.05)
+        v.t3 = table[3 * k + 2] * v.kv * st.pointee.rng.range(0.97, 1.03)
+        let last = v.phraseLeft <= 1
+        let stressed = st.pointee.rng.chance(0.35)
+        v.stress = stressed ? 1.2 : st.pointee.rng.range(0.75, 0.95)
+        v.amp = st.pointee.rng.range(0.8, 1)
+        v.accentTarget = stressed ? st.pointee.rng.range(0.08, 0.2) : st.pointee.rng.range(-0.02, 0.03)
+        if last { v.accentTarget = v.question ? 0.25 : -0.06 }
+        v.seg = 5
+        v.segLen = st.pointee.rng.range(0.07, 0.18) * (last ? 1.5 : 1)
+        v.segLeft = v.segLen
+    }
+
+    /// Sang đoạn kế của âm tiết; có thể kết thúc lượt nói.
+    private func advance(_ i: Int, _ v: inout Voice) {
+        let st = s
+        switch v.seg {
+        case 0:
+            if v.turnLeft <= 0 {
+                endTurn(i, &v)
+                return
+            }
+            if v.phraseLeft <= 0 {
+                startPhrase(&v)
+                v.phrasesInTurn += 1
+                if v.phrasesInTurn > 1 {
+                    v.seg = 0
+                    v.segLen = st.pointee.rng.range(0.25, 0.7)              // nghỉ lấy hơi giữa hai câu
+                    v.segLeft = v.segLen
+                    return
+                }
+            }
+            let r = st.pointee.rng.uniform()
+            if r < 0.3 {
+                v.seg = 1
+                v.segLen = st.pointee.rng.range(0.015, 0.03)
+            } else if r < 0.55 {
+                v.seg = 3
+                v.segLen = st.pointee.rng.range(0.04, 0.09)
+                v.sibilant = st.pointee.rng.chance(0.4)
+            } else if r < 0.68 {
+                v.seg = 4
+                v.segLen = st.pointee.rng.range(0.035, 0.06)
+                v.t1 = 260 * v.kv
+                v.t2 = 1050 * v.kv
+                v.t3 = 2300 * v.kv
+            } else {
+                startVowel(&v)
+                return
+            }
+            v.segLeft = v.segLen
+        case 1:
+            v.seg = 2
+            v.segLen = st.pointee.rng.range(0.008, 0.016)
+            v.segLeft = v.segLen
+        case 2, 3, 4:
+            startVowel(&v)
+        case 5:
+            v.seg = 6
+            v.segLen = st.pointee.rng.range(0, 0.05)
+            v.segLeft = v.segLen
+            if v.phraseLeft > 1 { v.accentTarget = 0 }
+        default:
+            v.phraseLeft -= 1
+            v.decl -= v.declStep
+            v.seg = 0
+            v.segLen = 0
+            v.segLeft = 0
+        }
     }
 
     // MARK: Điều khiển
@@ -293,102 +392,106 @@ public final class BabbleEngine: SoundGenerator {
         let dt = Float(LifeConst.controlBlock) / sr
         let people = st.pointee.people.next(targets[0])
         let wanted = peopleCount(targets[0])
-        let tick = st.pointee.tick
-        st.pointee.tick = tick &+ 1
-        for k in 0..<BabbleEngine.gainCount { goals[k] = 0 }
-        var speaking = 0
-        let whisper = variant == 1
-
-        for i in 0..<BabbleEngine.voicePool {
-            // vào / ra theo số người
-            if i < wanted {
-                if voices[i].dormant {
-                    voices[i].dormant = false
-                    voices[i].retiring = false
-                    voices[i].joinTarget = 1
-                    voices[i].pauseLeft = st.pointee.rng.range(0, 2)         // vào sau 0–2 giây
-                } else {
-                    voices[i].retiring = false
-                    voices[i].joinTarget = 1
-                }
-            } else if !voices[i].dormant {
-                voices[i].retiring = true                                    // nói hết câu rồi về hưu
-                if !voices[i].speaking { voices[i].dormant = true; voices[i].retiring = false; voices[i].joinTarget = 0 }
-            }
-            // mức hòa vào: lên trong 1,5 s, xuống trong 0,5 s
-            let rate: Float = voices[i].joinTarget > voices[i].join ? dt / 1.5 : dt / 0.5
-            if voices[i].join < voices[i].joinTarget { voices[i].join = min(voices[i].join + rate, voices[i].joinTarget) }
-            else if voices[i].join > voices[i].joinTarget { voices[i].join = max(voices[i].join - rate, voices[i].joinTarget) }
-            if voices[i].dormant && voices[i].join <= 0 { continue }
-
-            // máy trạng thái lượt nói
-            if voices[i].pauseLeft == Float.infinity && partnerIndex(i) == nil { voices[i].pauseLeft = st.pointee.rng.range(1, 4) }
-            if !voices[i].speaking {
-                voices[i].pauseLeft -= dt
-                if voices[i].pauseLeft <= 0 && !voices[i].dormant && !voices[i].retiring { startTurn(i) }
-            }
-            var level: Float = 0
-            if voices[i].speaking {
-                speaking += 1
-                voices[i].turnLeft -= dt
-                if voices[i].gapLeft > 0 {
-                    voices[i].gapLeft -= dt
-                } else {
-                    if voices[i].syllDur == 0 || voices[i].syllT >= voices[i].syllDur { nextSyllable(i) }
-                    voices[i].syllT += dt
-                    let x = min(voices[i].syllT / max(voices[i].syllDur, 0.05), 1)
-                    let envelope = x < 0.3 ? rise.at(x / 0.3) : rise.at((1 - x) / 0.7)
-                    // cuối câu biên độ giảm dần 30%
-                    let fade = voices[i].turnLeft < 0.3 * voices[i].turnLen ? 0.7 + 0.3 * max(voices[i].turnLeft, 0) / (0.3 * voices[i].turnLen) : 1
-                    level = envelope * voices[i].syllAmp * fade
-                }
-                if voices[i].turnLeft <= 0 { endTurn(i) }
-            }
-            let f1 = voices[i].f1.next(voices[i].f1Target)
-            let f2 = voices[i].f2.next(voices[i].f2Target)
-            voices[i].level = level
-            let amp = level * voices[i].gain * voices[i].join * voiceScale
-            if amp < 1e-5 { continue }
-            // trọng số 3 dải kề cho F1 (0…2) và F2 (3…5) theo thang log
-            addFormant(amp: 0.55 * amp, f: f1, from: 0, voice: i, low: 380, high: 680, darkening: 0)
-            if !whisper {
-                addFormant(amp: 0.55 * 0.7 * amp * (1 - 0.5 * voices[i].dist), f: f2, from: 2, voice: i, low: 1150, high: 2000, darkening: 0)
-            } else {
-                addFormant(amp: 0.55 * 1.4 * amp, f: f2, from: 2, voice: i, low: 1150, high: 2000, darkening: 0)
-            }
-            let base = 0.45 * amp * (whisper ? 1.4 : 1)
-            goals[0] += base * voices[i].panL
-            goals[5] += base * voices[i].panR
-        }
-        st.pointee.speakingNow = speaking
-
-        // nền đông: độ lợi các dải trôi ngẫu nhiên, mức 0,12·√(people − 12)
-        if people > 12 {
-            let level = 0.12 * sqrtf(people - 12) * bedScale
-            let w0 = st.pointee.walk0.next(), w1 = st.pointee.walk1.next(), w2 = st.pointee.walk2.next()
-            let w3 = st.pointee.walk3.next()
-            goals[0] += level * 0.5; goals[5] += level * 0.5
-            goals[1] += level * 0.6 * (0.5 + w0); goals[6] += level * 0.6 * (1.5 - w0)
-            goals[2] += level * 0.8 * (0.5 + w1); goals[7] += level * 0.8 * (1.5 - w1)
-            goals[3] += level * 0.6 * (0.5 + w2); goals[8] += level * 0.6 * (1.5 - w2)
-            goals[4] += level * 0.4 * (0.5 + w3); goals[9] += level * 0.4 * (1.5 - w3)
-        }
-        let n = Float(LifeConst.controlBlock)
-        for k in 0..<BabbleEngine.gainCount { steps[k] = (goals[k] - gains[k]) / n; steps4[k] = 4 * steps[k] }
-
-        // ly tách và lật trang
+        st.pointee.tick &+= 1
+        for i in 0..<maxVoices { voiceControl(i, wanted: wanted, dt: dt) }
+        // nền đông: người vượt số giọng riêng thành rì rầm hai dải trôi chậm
+        let extra = max(people - Float(maxVoices), 0)
+        let bed = variant == 1 ? 0 : 0.05 * sqrtf(extra) * bedScale
+        let da = st.pointee.bedDriftA.next(), db = st.pointee.bedDriftB.next()
+        st.pointee.bedGainA.aim(bed * (1 + 0.25 * da))
+        st.pointee.bedGainB.aim(bed * 0.7 * (1 + 0.25 * db))
+        st.pointee.bedActive = bed > 0 || abs(st.pointee.bedGainA.value) > 1e-7 || abs(st.pointee.bedGainB.value) > 1e-7
         events(dt: dt, people: people)
     }
 
-    /// Cộng độ lợi của một formant vào hai dải của nó (nội suy tuyến tính giữa hai tần số tâm) cho cả hai kênh.
-    private func addFormant(amp: Float, f: Float, from first: Int, voice i: Int, low: Float, high: Float, darkening: Float) {
-        let frac = min(max((f - low) / (high - low), 0), 1)
-        let w0 = amp * (1 - frac), w1 = amp * frac
-        let l = voices[i].panL, r = voices[i].panR
-        goals[1 + first] += w0 * l
-        goals[2 + first] += w1 * l
-        goals[6 + first] += w0 * r
-        goals[7 + first] += w1 * r
+    private func voiceControl(_ i: Int, wanted: Int, dt: Float) {
+        let st = s
+        var v = voices[i]
+        // vào / ra theo số người
+        if i < wanted {
+            if v.dormant {
+                v.dormant = false
+                v.retiring = false
+                v.joinTarget = 1
+                v.pauseLeft = st.pointee.rng.range(0, 2)                     // vào sau 0–2 giây
+            } else {
+                v.retiring = false
+                v.joinTarget = 1
+            }
+        } else if !v.dormant {
+            v.retiring = true                                                // nói hết câu rồi về hưu
+            if !v.speaking { v.dormant = true; v.retiring = false; v.joinTarget = 0 }
+        }
+        let rate: Float = v.joinTarget > v.join ? dt / 1.5 : dt / 0.5
+        if v.join < v.joinTarget { v.join = min(v.join + rate, v.joinTarget) } else if v.join > v.joinTarget { v.join = max(v.join - rate, v.joinTarget) }
+        var vEnv: Float = 0, nEnv: Float = 0, sEnv: Float = 0
+        if !(v.dormant && v.join <= 0) {
+            if v.pauseLeft == Float.infinity && partnerIndex(i) == nil { v.pauseLeft = st.pointee.rng.range(1, 4) }
+            if !v.speaking {
+                v.pauseLeft -= dt
+                if v.pauseLeft <= 0 && !v.dormant && !v.retiring { startTurn(&v) }
+            }
+            if v.speaking {
+                v.turnLeft -= dt
+                v.segLeft -= dt
+                if v.segLeft <= 0 { advance(i, &v) }
+                if v.speaking {
+                    let t = v.segLen - v.segLeft
+                    switch v.seg {
+                    case 2: nEnv = 0.55
+                    case 3:
+                        nEnv = v.sibilant ? 0.1 : 0.3
+                        sEnv = v.sibilant ? 0.12 : 0.02
+                    case 4: vEnv = 0.3
+                    case 5:
+                        let e = min(1, t / 0.025) * min(1, max(v.segLeft, 0) / 0.045)
+                        vEnv = e * v.stress
+                        nEnv = 0.03 * vEnv
+                    default: break
+                    }
+                    vEnv *= v.amp
+                    nEnv *= v.amp
+                    sEnv *= v.amp
+                    // cuối lượt giọng nhỏ dần 30%
+                    if v.turnLeft < 0.3 * v.turnLen {
+                        let fade = 0.7 + 0.3 * max(v.turnLeft, 0) / (0.3 * v.turnLen)
+                        vEnv *= fade
+                        nEnv *= fade
+                        sEnv *= fade
+                    }
+                }
+            }
+        }
+        if variant == 1 {
+            nEnv += 0.85 * vEnv
+            vEnv = 0
+            sEnv *= 3
+        }
+        // cao độ: hạ dần theo câu, nhấn ở âm tiết mạnh, rung rất nhẹ
+        v.accent += (v.accentTarget - v.accent) * 0.04
+        v.jit = 0.95 * v.jit + 0.05 * (st.pointee.rng.uniform() * 2 - 1)
+        v.f0 += (v.f0Base * v.decl - v.f0) * 0.05
+        let f0 = v.f0 * (1 + v.accent) * (1 + 0.06 * v.jit)
+        // formant trượt (đồng cấu âm ~35 ms)
+        v.f1 += (v.t1 - v.f1) * 0.02
+        v.f2 += (v.t2 - v.f2) * 0.02
+        v.f3 += (v.t3 - v.f3) * 0.02
+        let a = v.gain * v.join * voiceScale
+        let g = i >> 3, l = i & 7
+        let k = 2 / Float(LifeConst.controlBlock)
+        let grp = groups + g
+        grp.pointee.vStep[l] = (vEnv * a - grp.pointee.vAmp[l]) * k
+        grp.pointee.nStep[l] = (nEnv * a - grp.pointee.nAmp[l]) * k
+        grp.pointee.sStep[l] = (sEnv * a - grp.pointee.sAmp[l]) * k
+        grp.pointee.inc[l] = UInt32(min(f0 / half, 0.49) * 4_294_967_296)
+        let w = 2 * Float.pi / half
+        let (c1, s1) = FastMath.unitRotor(v.f1 * w)
+        let (c2, s2) = FastMath.unitRotor(v.f2 * w)
+        grp.pointee.p1r[l] = radius.0 * c1
+        grp.pointee.p1i[l] = radius.0 * s1
+        grp.pointee.p2r[l] = radius.1 * c2
+        grp.pointee.p2i[l] = radius.1 * s2
+        voices[i] = v
     }
 
     private func events(dt: Float, people: Float) {
@@ -438,46 +541,86 @@ public final class BabbleEngine: SoundGenerator {
         let st = s
         let r = st.pointee.rng.range(0.9, 1.1)
         let pan = st.pointee.rng.range(-0.7, 0.7)
-        let freqs: (Float, Float, Float, Float) = (1800, 3900, 5600, 7400)
-        let amps: (Float, Float, Float, Float) = (0.5, 0.3, 0.2, 0.1)
-        let decays: (Float, Float, Float, Float) = (0.4, 0.25, 0.18, 0.12)
-        clinkBank.addPartial(frequencyHz: freqs.0 * r, amplitude: amps.0 * velocity, decayS: decays.0, beatHz: 0, pan: pan)
-        clinkBank.addPartial(frequencyHz: freqs.1 * r, amplitude: amps.1 * velocity, decayS: decays.1, beatHz: 0, pan: pan)
-        clinkBank.addPartial(frequencyHz: freqs.2 * r, amplitude: amps.2 * velocity, decayS: decays.2, beatHz: 0, pan: pan)
-        clinkBank.addPartial(frequencyHz: freqs.3 * r, amplitude: amps.3 * velocity, decayS: decays.3, beatHz: 0, pan: pan)
+        clinkBank.addPartial(frequencyHz: 1800 * r, amplitude: 0.5 * velocity, decayS: 0.4, beatHz: 0, pan: pan)
+        clinkBank.addPartial(frequencyHz: 3900 * r, amplitude: 0.3 * velocity, decayS: 0.25, beatHz: 0, pan: pan)
+        clinkBank.addPartial(frequencyHz: 5600 * r, amplitude: 0.2 * velocity, decayS: 0.18, beatHz: 0, pan: pan)
+        clinkBank.addPartial(frequencyHz: 7400 * r, amplitude: 0.1 * velocity, decayS: 0.12, beatHz: 0, pan: pan)
         st.pointee.clinks += 1
     }
 
     // MARK: Per-sample
 
+    @inline(__always)
+    private static func renderGroup(_ g: inout Group) -> SIMD2<Float> {
+        let mant = SIMD8<UInt32>(repeating: 0x3F80_0000)
+        g.phase &+= g.inc                          // pha số nguyên tự quay vòng: răng cưa không cần so sánh
+        let saw = (unsafeBitCast((g.phase &>> 9) | mant, to: SIMD8<Float>.self) - 1.5) * 2
+        var x = g.noise
+        x ^= x &<< 13
+        x ^= x &>> 17
+        x ^= x &<< 5
+        g.noise = x
+        // bit → số thực [1, 2) bằng cách gắn số mũ (không cần đổi kiểu từng phần tử)
+        let wn = (unsafeBitCast((x &>> 9) | mant, to: SIMD8<Float>.self) - 1.5) * 2
+        g.nLP += (wn - g.nLP) * 0.3
+        let hiss = wn - g.nLP                      // hơi: ồn trắng bỏ phần dưới ~1 kHz
+        g.vAmp += g.vStep
+        g.nAmp += g.nStep
+        g.sAmp += g.sStep
+        let src = saw * g.vAmp + hiss * g.nAmp
+        let a1 = g.r1 * g.p1r - g.i1 * g.p1i + src * g.d1 + 1e-20
+        let b1 = g.r1 * g.p1i + g.i1 * g.p1r
+        let a2 = g.r2 * g.p2r - g.i2 * g.p2i + src * g.d2 + 1e-20
+        let b2 = g.r2 * g.p2i + g.i2 * g.p2r
+        g.r1 = a1
+        g.i1 = b1
+        g.r2 = a2
+        g.i2 = b2
+        let y = b1 + b2 * g.g2 + hiss * g.sAmp
+        let l = y * g.gl, r = y * g.gr
+        let hl = l.lowHalf + l.highHalf, hr = r.lowHalf + r.highHalf
+        return SIMD2(hl.sum(), hr.sum())
+    }
+
     private func process(_ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>, _ n: Int) {
         let st = s
         let crowd = variant == 2
         let paging = variant == 1 && st.pointee.pageAmp > 0
-        let hasClinks = variant == 0
+        let bedOn = st.pointee.bedActive
+        let two = activeGroups > 1
+        var ga = groups[0]
+        var gb = groups[1]
+        let k = outputGain
         for i in 0..<n {
-            // nguồn dùng chung: nhiễu hồng có phổ tiếng nói
-            let base = st.pointee.lp.process(st.pointee.hp.process(st.pointee.pink.next()))
-            for b in 0..<BabbleEngine.bandCount { bandSignal[b] = bank[b].process(base) }
-            if i & 3 == 0 { for k in 0..<BabbleEngine.gainCount { gains[k] += steps4[k] } }
-            var l = gains[0] * base, r = gains[5] * base
-            for b in 0..<BabbleEngine.bandCount {
-                l += gains[1 + b] * bandSignal[b]
-                r += gains[6 + b] * bandSignal[b]
+            // Giọng ở nửa tần số lấy mẫu, nội suy tuyến tính (trễ 2 mẫu); chẵn lẻ theo mẫu tuyệt đối.
+            var y: SIMD2<Float>
+            if st.pointee.parity == 0 {
+                var v = BabbleEngine.renderGroup(&ga)
+                if two { v += BabbleEngine.renderGroup(&gb) }
+                if bedOn {
+                    let nz = st.pointee.bedNoise.next()
+                    v += st.pointee.bedA.process(nz) * st.pointee.bedGainA.next() + st.pointee.bedB.process(nz) * st.pointee.bedGainB.next()
+                }
+                v = st.pointee.presence.process(v)
+                if crowd { v = st.pointee.crowdLP.process(v) }
+                st.pointee.prevV = st.pointee.curV
+                st.pointee.curV = v
+                y = st.pointee.prevV
+            } else {
+                y = 0.5 * (st.pointee.prevV + st.pointee.curV)
             }
+            st.pointee.parity ^= 1
             if paging {
-                let page = st.pointee.pageBp.process(st.pointee.white.next()) * st.pointee.pageAmp * 4
-                l += page * 0.7
-                r += page * 0.7
+                let page = st.pointee.pageBp.process(st.pointee.white.next()) * st.pointee.pageAmp * 2.8
+                y += SIMD2(page, page)
             }
-            if crowd {
-                l = st.pointee.out1L.process(l)
-                r = st.pointee.out1R.process(r)
-            }
-            left[i] = l * outputGain
-            right[i] = r * outputGain
+            y -= st.pointee.hp.lowpass(y)
+            left[i] = y.x * k
+            right[i] = y.y * k
         }
-        if hasClinks { clinkBank.render(addingTo: left, right: right, frameCount: n) }
+        groups[0] = ga
+        groups[1] = gb
+        if variant == 0 { clinkBank.render(addingTo: left, right: right, frameCount: n) }
         for i in 0..<n {
             let (wl, wr) = room.process(left[i], right[i])
             left[i] = LifePeak.limit(wl)

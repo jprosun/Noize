@@ -123,7 +123,10 @@ public final class DripsEngine: SoundGenerator {
     private let reverbSize: Float
     private var state: State
 
-    internal var debugEventCount: Int { state.eventCount }
+    /// Variant đã nâng độ thật (noize-sound-algo) chạy ở engine riêng; nil với các variant giữ nguyên.
+    private let algo: AlgoDelegate?
+
+    internal var debugEventCount: Int { algo?.debugEventCount ?? state.eventCount }
     /// Absolute sample of every drop of source 0 (tests: regularity). Filled only while `debugRecordSource0` is on;
     /// turning it on reserves room for 4096 drops so render never grows the array, and later drops are dropped.
     internal private(set) var debugSource0Times: [Int] = []
@@ -136,6 +139,7 @@ public final class DripsEngine: SoundGenerator {
         sampleRate = config.sampleRate
         seed = config.seed
         variant = Variant(name: config.variant)
+        algo = variant == .afterRain ? AfterRainEngine(config: config) : nil
         kGain = variant.gain
         targets = .allocate(capacity: 2)
         targets[0] = min(max(config.value("rate", 1.5), 0.2), 10)
@@ -170,6 +174,7 @@ public final class DripsEngine: SoundGenerator {
     }
 
     public func setParameter(_ key: String, value: Float) {
+        if let a = algo { a.setParameter(key, value: value); return }
         guard value.isFinite else { return }
         switch key {
         case "rate": targets[0] = min(max(value, 0.2), 10)
@@ -179,6 +184,7 @@ public final class DripsEngine: SoundGenerator {
     }
 
     public func render(left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frameCount: Int) {
+        if let a = algo { a.render(left: left, right: right, frameCount: frameCount); return }
         var s = state
         defer { state = s }
         var offset = 0
@@ -193,6 +199,7 @@ public final class DripsEngine: SoundGenerator {
     }
 
     public func reset() {
+        if let a = algo { a.reset(); return }
         for i in 0..<DripsEngine.dropCapacity { drops[i] = Drop() }
         reverb.reset()
         state = State(seed: seed, sampleRate: sampleRate, variant: variant, rate: targets[0], space: targets[1])
@@ -209,6 +216,7 @@ public final class DripsEngine: SoundGenerator {
     private func layer(_ bit: Int) -> Float { debugLayers & bit != 0 ? 1 : 0 }
 
     internal func debugSmoothed(_ key: String) -> Float {
+        if let a = algo { return a.debugSmoothed(key) }
         switch key {
         case "rate": return state.rate
         case "space": return state.space

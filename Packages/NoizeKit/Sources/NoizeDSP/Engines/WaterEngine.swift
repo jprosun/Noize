@@ -708,13 +708,17 @@ public final class WaterEngine: SoundGenerator {
     private var state: State
 
     /// Main bubbles started since init or reset (chained bubbles and droplets are not counted).
-    internal var debugEventCount: Int { state.eventCount }
+    /// Variant đã nâng độ thật (noize-sound-algo) chạy ở engine riêng; nil với các variant giữ nguyên.
+    private let algo: AlgoDelegate?
+
+    internal var debugEventCount: Int { algo?.debugEventCount ?? state.eventCount }
 
     public init(config: GeneratorConfig) {
         sampleRate = config.sampleRate
         fs = Float(config.sampleRate)
         seed = config.seed
         variant = Variant(name: config.variant)
+        algo = variant == .fountain ? FountainEngine(config: config) : nil
         kGain = variant.gain
         targets = .allocate(capacity: 2)
         targets[0] = min(max(config.value("flow", 0.5), 0), 1)
@@ -742,6 +746,7 @@ public final class WaterEngine: SoundGenerator {
     }
 
     public func setParameter(_ key: String, value: Float) {
+        if let a = algo { a.setParameter(key, value: value); return }
         guard value.isFinite else { return }
         switch key {
         case "flow": targets[0] = min(max(value, 0), 1)
@@ -751,6 +756,7 @@ public final class WaterEngine: SoundGenerator {
     }
 
     public func render(left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frameCount: Int) {
+        if let a = algo { a.render(left: left, right: right, frameCount: frameCount); return }
         var s = state
         defer { state = s }
         var offset = 0
@@ -765,6 +771,7 @@ public final class WaterEngine: SoundGenerator {
     }
 
     public func reset() {
+        if let a = algo { a.reset(); return }
         bubbles.clear()
         droplets.clear()
         for i in 0..<WaterEngine.pendingCapacity { pending[i] = Pending() }
@@ -780,6 +787,7 @@ public final class WaterEngine: SoundGenerator {
     private func layer(_ bit: Int) -> Float { debugLayers & bit != 0 ? 1 : 0 }
 
     internal func debugSmoothed(_ key: String) -> Float {
+        if let a = algo { return a.debugSmoothed(key) }
         switch key {
         case "flow": return state.flow
         case "brightness": return state.brightness

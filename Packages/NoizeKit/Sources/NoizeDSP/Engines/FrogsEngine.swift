@@ -23,6 +23,7 @@ public final class FrogsEngine: SoundGenerator {
         var gain: Float = 0.6
         var phase: Float = 0
         var inc: Float = 0.001
+        var incBase: Float = 0.001
         var state = 0                    // 0 im, 1 đang ộp, 2 chờ tiếng kế trong lượt
         var timer: Float = 1
         var croakT: Float = 0
@@ -225,7 +226,8 @@ public final class FrogsEngine: SoundGenerator {
         frogs[i].croakDur = frogs[i].croakBase * (1 + 0.15 * st.pointee.rng.bipolar())
         frogs[i].amp = (1 + 0.12 * st.pointee.rng.bipolar()) * (later ? 0.85 : 1)
         frogs[i].croakIndex += 1
-        frogs[i].inc = frogs[i].pulseHz * (1 + 0.05 * st.pointee.rng.bipolar()) / sr
+        frogs[i].incBase = frogs[i].pulseHz * (1 + 0.05 * st.pointee.rng.bipolar()) / sr
+        frogs[i].inc = frogs[i].incBase * 1.1
         frogs[i].phase = 0.9
         frogs[i].listed = true
     }
@@ -291,6 +293,8 @@ public final class FrogsEngine: SoundGenerator {
                 let trajectory: Float = x < 0.3 ? 1 + 0.08 * (x / 0.3) : 1.08 - 0.13 * ((x - 0.3) / 0.7)
                 let f1 = pitch * frogs[i].ratio * trajectory
                 frogs[i].f1 = f1
+                // nhịp xung chậm dần trong tiếng ộp (túi kêu xẹp dần): +10% đầu → −10% cuối (noize-sound-algo)
+                frogs[i].inc = frogs[i].incBase * (1.1 - 0.2 * x)
                 frogs[i].bp1.setBandpass(f1, q: 6, sampleRate: sampleRate)
                 frogs[i].bp2.setBandpass(min(2.3 * f1, 0.45 * sr), q: 8, sampleRate: sampleRate)
                 frogs[i].pulseAmp = 6 * sqrtf(420 / max(f1, 50))

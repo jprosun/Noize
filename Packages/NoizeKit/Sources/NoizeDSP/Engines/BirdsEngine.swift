@@ -109,7 +109,7 @@ public final class BirdsEngine: SoundGenerator {
         seed = config.seed
         let index = BirdsEngine.variantNames.firstIndex(of: config.variant) ?? 0
         variant = index
-        outputGain = [0.43, 1.3, 0.5][index]
+        outputGain = [0.43, 1.3, 0.35][index]
         targets = .allocate(capacity: 1)
         targets[0] = LifeMath.clamp(config.value("density", [0.6, 0.35, 0.2][index]), 0, 1)
         voices = .allocate(capacity: BirdsEngine.voices)
@@ -363,11 +363,12 @@ public final class BirdsEngine: SoundGenerator {
     private func startSyllable(_ i: Int) {
         let st = s
         if variant == 2 {
-            // tiếng hú: tiếng sau thấp hơn 3%, biên độ ×0,9; dài 0,25–0,4 s
+            // tiếng hú: tiếng sau thấp hơn 3%, biên độ ×0,9; dài 0,25–0,4 s; tiếng cuối câu kéo dài 0,6–1 s và rung
             var syl = store[i * BirdsEngine.sentenceMax]
             let k = powf(0.97, Float(voices[i].hootIndex))
             syl.f0 *= k; syl.f1 *= k
-            syl.dur = st.pointee.rng.range(0.25, 0.4)
+            let last = voices[i].hootIndex == voices[i].hootsLeft - 1
+            syl.dur = last ? st.pointee.rng.range(0.6, 1.0) : st.pointee.rng.range(0.25, 0.4)
             syl.amp = powf(0.9, Float(voices[i].hootIndex))
             voices[i].syl = syl
             voices[i].sylT = 0
@@ -410,7 +411,12 @@ public final class BirdsEngine: SoundGenerator {
                 // quỹ đạo tần số
                 var f: Float
                 if variant == 2 {
-                    f = syl.f0 * (1.02 - 0.08 * x)                                   // +2% đầu, −6% cuối tiếng
+                    // lên ~3,5% trong 20% đầu rồi trượt xuống (cuối ≈ −5,5%); tiếng cuối câu run ±1,5% ở nửa sau
+                    let up = 1 - min(x / 0.2, 1)
+                    f = syl.f0 * (1 + 0.035 * (1 - up * up) - 0.09 * x * x)
+                    if voices[i].hootIndex == voices[i].hootsLeft - 1 && x > 0.4 {
+                        f *= 1 + 0.015 * sinf(2 * Float.pi * 10.5 * voices[i].sylT)
+                    }
                 } else {
                     switch syl.shape {
                     case 1: f = syl.f0 * powf(max(syl.f1 / syl.f0, 0.1), x)
@@ -434,6 +440,11 @@ public final class BirdsEngine: SoundGenerator {
                     let up = rise.at(min(voices[i].sylT / 0.06, 1))
                     let down = rise.at(min(max((dur - voices[i].sylT) / 0.15, 0), 1))
                     level = up * down
+                    if voices[i].hootIndex == voices[i].hootsLeft - 1 && x > 0.4 {
+                        // "hoooo-o-o-o": biên độ rung ~10 Hz, sâu dần về cuối
+                        let depth = 0.5 * min((x - 0.4) / 0.3, 1)
+                        level *= 1 - depth * (0.5 + 0.5 * sinf(2 * Float.pi * 10.5 * voices[i].sylT))
+                    }
                 } else {
                     level = x < 0.2 ? rise.at(x / 0.2) : rise.at((1 - x) / 0.8)
                 }

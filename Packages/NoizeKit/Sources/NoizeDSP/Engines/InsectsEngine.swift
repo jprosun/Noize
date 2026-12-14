@@ -104,7 +104,10 @@ public final class InsectsEngine: SoundGenerator {
     /// Số chirp (dế) hoặc đợt (ve) hoặc chập rè (night) đã bắt đầu.
     var debugChirpCount: Int { s.pointee.chirps }
     var debugBurstCount: Int { s.pointee.bursts }
-    var debugEventCount: Int { s.pointee.chirps + s.pointee.bursts }
+    var debugEventCount: Int { algo?.debugEventCount ?? (s.pointee.chirps + s.pointee.bursts) }
+
+    /// Variant đã nâng độ thật (noize-sound-algo) chạy ở engine riêng; nil với các variant giữ nguyên.
+    private let algo: AlgoDelegate?
 
     public init(config: GeneratorConfig) {
         sampleRate = config.sampleRate
@@ -112,6 +115,7 @@ public final class InsectsEngine: SoundGenerator {
         seed = config.seed
         let index = InsectsEngine.variantNames.firstIndex(of: config.variant) ?? 0
         variant = index
+        algo = index == 1 ? CicadaEngine(config: config) : nil
         outputGain = [0.45, 9.5, 0.77][index]
         targets = .allocate(capacity: 2)
         targets[0] = LifeMath.clamp(config.value("density", 0.5), 0, 1)
@@ -148,6 +152,7 @@ public final class InsectsEngine: SoundGenerator {
     }
 
     public func setParameter(_ key: String, value: Float) {
+        if let a = algo { a.setParameter(key, value: value); return }
         guard value.isFinite else { return }
         switch key {
         case "density": targets[0] = LifeMath.clamp(value, 0, 1)
@@ -157,6 +162,7 @@ public final class InsectsEngine: SoundGenerator {
     }
 
     public func reset() {
+        if let a = algo { a.reset(); return }
         s.pointee = InsectsEngine.makeState(seed: seed, sampleRate: sampleRate, targets: targets)
         crickets.update(repeating: Cricket(osc: SineOsc(sampleRate: sampleRate)), count: InsectsEngine.cricketPool)
         cicadas.update(repeating: Cicada(), count: InsectsEngine.cicadaPool)
@@ -166,6 +172,7 @@ public final class InsectsEngine: SoundGenerator {
     }
 
     func debugSmoothed(_ key: String) -> Float {
+        if let a = algo { return a.debugSmoothed(key) }
         switch key {
         case "pitchHz": return s.pointee.pitch.current
         case "density": return targets[0]
@@ -261,6 +268,7 @@ public final class InsectsEngine: SoundGenerator {
     private func cicadaCount(_ density: Float) -> Int { 1 + Int((7 * density).rounded()) }
 
     public func render(left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frameCount: Int) {
+        if let a = algo { a.render(left: left, right: right, frameCount: frameCount); return }
         var done = 0
         while done < frameCount {
             if s.pointee.ctl == 0 {
