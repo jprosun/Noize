@@ -118,3 +118,27 @@ Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-rec
 | wind-trees.mp3 | texture | wind_soft (nền), wind_forest (nền), wind_strong (nền), wind_mountain (nền) |
 
 Muốn thêm bản thu: chỉ nhận CC0 (hoặc CC-BY và ghi tên ở đây), đặt file vào thư mục này, thêm dòng vào bảng và vào `recordings.json`.
+
+## Đợt 5 · nhóm HOME (home-…)
+
+Bản thu thay âm thuật toán của fan, ceiling_fan, ac, fridge, vacuum, hair_dryer, washer, clock, typing. Nguồn là bản nghe thử HQ (mp3) của Freesound; giấy phép **CC0 1.0** đã đối chiếu trên trang từng âm ngày 14/12/2026. Mỗi file được cắt đúng khung mp3 (không mã hóa lại) từ bản gốc để gọn dung lượng; khoảng đã cắt ghi ở cột "Đoạn".
+
+| File | Bản gốc | Người thu | Đoạn (s của bản gốc) | Dùng cho âm |
+| --- | --- | --- | --- | --- |
+| home-fan-low.mp3 | Household Fan - Start and stop 3 speeds Substream Music 10-02-16.wav — https://freesound.org/people/soundstack/sounds/361372/ | soundstack | 8–52 (số 1 của 3) | fan (nền, tốc độ thấp) |
+| home-fan-mid.mp3 | như trên | soundstack | 70–122 (số 2) | fan (nền, tốc độ vừa) |
+| home-fan-high.mp3 | như trên | soundstack | 150–206 (số 3) | fan (nền, tốc độ cao) |
+| home-ac.mp3 | Household Air Conditioner Window Mounted 02.wav — https://freesound.org/people/abhisheky948/sounds/625419/ | abhisheky948 | 2–82 | ac (nền) |
+| home-washer-slow.mp3 | Washing Machine - Different speeds — https://freesound.org/people/leonelmail/sounds/429102/ | leonelmail | 0,3–30 (lồng quay chậm) | washer (nền) |
+| home-washer-fast.mp3 | như trên | leonelmail | 38–79,5 (lồng quay nhanh) | washer (nền) |
+| home-clock.mp3 | TicTac of a wall clock — https://freesound.org/people/felix.blume/sounds/170445/ | felix.blume | 0,2–66 | clock (sự kiện, mỗi lát một tiếng tích) |
+| home-typing-slow.mp3 | Computer Keyboard - typing sounds.wav — https://freesound.org/people/yottasounds/sounds/380135/ | yottasounds | 26–66 (gõ thưa) | typing (nền) |
+| home-typing-mid.mp3 | Mechanical Keyboard Typing Sound — https://freesound.org/people/olehenriksen/sounds/771251/ | olehenriksen | 0–58 | typing (nền) |
+| home-typing-fast.mp3 | Keyboard Typing 10 (WhiteFox, Mechanical) — https://freesound.org/people/grcekh/sounds/546167/ | grcekh | 2–92 (gõ dồn) | typing (nền) |
+| home-ceilingfan-slow.mp3 | Ceiling Fan .wav — https://freesound.org/people/zmadyun/sounds/343793/ | zmadyun | cả file (30,8 s; bản xem trước 66 kbps/24 kHz) | ceiling_fan (nền, tốc độ thấp) |
+| home-ceilingfan-fast.mp3 | ceiling fan high speed smooth.flac — https://freesound.org/people/kyles/sounds/455671/ | kyles | cả file (42,4 s; 66 kbps/24 kHz) | ceiling_fan (nền, tốc độ cao) |
+| home-fridge.mp3 | Refrigerator compressor — https://freesound.org/people/beckmen/sounds/784615/ | beckmen | cả file (119,8 s; 66 kbps/24 kHz) | fridge (nền) |
+| home-vacuum.mp3 | Vacuum Cleaner (4 minutes) — https://freesound.org/people/Angiris/sounds/565710/ | Angiris | 8–103 | vacuum (nền) |
+| home-hairdryer.mp3 | Blow Dryer — https://freesound.org/people/msalvado/sounds/512373/ | msalvado | cả file (52 s) | hair_dryer (nền) |
+
+`wind_soft` không thêm file: dùng lại wind-trees và wind-howling với lowpass, mức và độ giật mới (xem `docs/progress/noize-w5-home.md`).
