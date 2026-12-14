@@ -648,13 +648,16 @@ private func countAllocations(_ body: () -> Void) -> Int? {
             for s in sounds(of: .bell) {
                 let r = render(s.make(), seconds: 180)
                 let level = activeRmsDb(left: r.left, right: r.right)
-                #expect(abs(level + 20) <= 2, "\(s.id): active RMS \(level) dBFS")
+                #expect(abs(level + 20) <= 1.5, "\(s.id): active RMS \(level) dBFS")     // wave 6: ±2 → ±1.5 (denser strikes)
             }
         }
 
         @Test(.enabled(if: runLongTests)) func testStrikeCountsFollowTheInterval() {
-            let expected: [(String, Double, Double)] = [("singing_bowl", 33, 0.20), ("temple_bell", 15, 0.25), ("gong", 13, 0.25)]
+            // Wave 6: the strikes come about every `interval` s (16, 21 and 16 s: the time a strike takes to ring out), so 600 s hold
+            // 600 / interval strikes (37.5, 28.6, 37.5).
+            let expected: [(String, Double, Double)] = [("singing_bowl", 600 / 16, 0.15), ("temple_bell", 600 / 21, 0.15), ("gong", 600 / 16, 0.15)]
             for (id, count, tolerance) in expected {
+                #expect(sound(id).params["interval"] == Float(600 / count), "\(id): catalog interval changed, update this test")
                 let g = sound(id).make()
                 _ = render(g, seconds: 600, block: 4_096)
                 let n = Double(debugEventCount(g))

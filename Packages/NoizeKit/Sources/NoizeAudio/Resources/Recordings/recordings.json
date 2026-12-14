@@ -1891,7 +1891,7 @@
       "events": {
         "recs": ["bell-bowl-1", "bell-bowl-2", "bell-bowl-3"],
         "pan": [-0.4, 0.4],
-        "regularity": 0.4
+        "regularity": 0.85
       },
       "controls": [
         {
@@ -1929,7 +1929,7 @@
         },
         {
           "control": "eventGainDb",
-          "value": 3.0
+          "value": 3.4
         }
       ]
     },
