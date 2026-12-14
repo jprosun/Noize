@@ -13,9 +13,15 @@ private let controlRanges: [ControlKind: ClosedRange<Double>] = [
     .overlayDb: -120...24,
 ]
 
-/// Mirrors the engine's `ParamMap` evaluation: lin, or log = interpolate log(output) linearly in the input.
+/// Mirrors the engine's `ParamMap` evaluation: lin, log = interpolate log(output) linearly in the input,
+/// or recip = k / input with k = output[0]·input[0] (input clamped to its range).
 private func mapValue(_ input: Double, _ map: ParamMap) -> Double {
     let a = map.input[0], b = map.input[1], x = map.output[0], y = map.output[1]
+    if map.curve == "recip" {
+        let clamped = min(max(a, b), max(min(a, b), input))
+        let k = x * a
+        if min(a, b) > 0, k > 0, k.isFinite { return k / clamped }
+    }
     let t = a == b ? (input >= b ? 1 : 0) : min(1, max(0, (input - a) / (b - a)))
     if map.curve == "log", x > 0, y > 0 { return exp(log(x) + t * (log(y) - log(x))) }
     return x + t * (y - x)
@@ -111,8 +117,16 @@ private func evaluate(_ sound: RecordedSoundSpec, params: [String: Double]) -> [
                 #expect(map.input.count == 2 && map.output.count == 2, "\(soundID): \(control.control) map needs two input and two output numbers")
                 guard map.input.count == 2, map.output.count == 2 else { continue }
                 #expect(map.input[0] < map.input[1], "\(soundID): \(control.control) input must ascend")
-                #expect(map.curve == nil || map.curve == "lin" || map.curve == "log", "\(soundID): unknown curve \(map.curve ?? "")")
+                #expect(map.curve == nil || map.curve == "lin" || map.curve == "log" || map.curve == "recip",
+                        "\(soundID): unknown curve \(map.curve ?? "")")
                 if map.curve == "log" { #expect(map.output.allSatisfy { $0 > 0 }, "\(soundID): log curve needs positive outputs") }
+                if map.curve == "recip" {
+                    // output[1] is not used by the engine: it must agree with k / input[1] so the manifest reads true.
+                    #expect(map.input[0] > 0 && map.output[0] > 0, "\(soundID): recip curve needs positive input and output")
+                    let k = map.output[0] * map.input[0]
+                    #expect(abs(k / map.input[1] - map.output[1]) <= 1e-6 * max(1, abs(map.output[1])),
+                            "\(soundID): recip output[1] \(map.output[1]) is not k / input[1] = \(k / map.input[1])")
+                }
                 for out in map.output {
                     // dB kinds add up, so one entry may sit outside the range as long as the sum stays inside (checked at the default below).
                     if [.gainDb, .eventGainDb, .overlayDb, .motionDb].contains(control.control) { continue }

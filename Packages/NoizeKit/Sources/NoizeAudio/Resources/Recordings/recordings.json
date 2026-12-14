@@ -469,8 +469,8 @@
           "map": {
             "param": "interval",
             "input": [15, 240],
-            "output": [1.5, 0.25],
-            "curve": "log"
+            "output": [4, 0.25],
+            "curve": "recip"
           }
         },
         {
@@ -1193,8 +1193,8 @@
           "map": {
             "param": "interval",
             "input": [4, 120],
-            "output": [4.5, 0.5],
-            "curve": "log"
+            "output": [15, 0.5],
+            "curve": "recip"
           }
         },
         {

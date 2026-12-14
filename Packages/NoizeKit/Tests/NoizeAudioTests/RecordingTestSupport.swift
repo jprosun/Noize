@@ -82,7 +82,7 @@ enum RecordingFixture {
           "events": {"recs": ["thunder-1", "thunder-2", "thunder-3", "thunder-4", "thunder-5", "thunder-6"],
                      "pan": [-0.8, 0.8], "regularity": 0.2},
           "controls": [
-            {"control": "eventsPerMinute", "map": {"param": "interval", "input": [15, 240], "output": [4, 0.25], "curve": "log"}},
+            {"control": "eventsPerMinute", "map": {"param": "interval", "input": [15, 240], "output": [4, 0.25], "curve": "recip"}},
             {"control": "eventGainDb", "map": {"param": "intensity", "input": [0.6, 1], "output": [0, 4]}},
             {"control": "eventGainDb", "map": {"param": "intensity", "input": [0, 0.6], "output": [-10, 0]}},
             {"control": "lowpassHz", "map": {"param": "intensity", "input": [0, 1], "output": [1500, 12000], "curve": "log"}}
@@ -127,7 +127,7 @@ enum RecordingFixture {
           "beds": [],
           "events": {"recs": ["bowl-1", "bowl-2"], "pan": [-0.3, 0.3], "regularity": 0.9},
           "controls": [
-            {"control": "eventsPerMinute", "map": {"param": "interval", "input": [4, 120], "output": [15, 0.5], "curve": "log"}},
+            {"control": "eventsPerMinute", "map": {"param": "interval", "input": [4, 120], "output": [15, 0.5], "curve": "recip"}},
             {"control": "rate", "map": {"param": "rootHz", "input": [110, 330], "output": [0.5, 1.5]}}
           ]
         }

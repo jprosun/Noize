@@ -59,10 +59,16 @@ struct RecordingControlValues: Equatable {
         return nil
     }
 
-    /// input [a, b] → output [x, y], clamped outside [a, b]; "log" interpolates log(output) when both outputs are > 0.
+    /// input [a, b] → output [x, y], clamped outside [a, b]; "log" interpolates log(output) when both outputs are > 0;
+    /// "recip" is output = k / input with k = x·a (an interval → a rate: exact 60/interval at every input).
     static func mapValue(_ input: Double, map: ParamMap) -> Double {
         let a = map.input[0], b = map.input[1]
         let x = map.output[0], y = map.output[1]
+        if map.curve == "recip" {
+            let clamped = min(max(a, b), max(min(a, b), input))
+            let k = x * a
+            if min(a, b) > 0, k > 0, k.isFinite { return k / clamped }
+        }
         let t = a == b ? (input >= b ? 1 : 0) : min(1, max(0, (input - a) / (b - a)))
         if map.curve == "log", x > 0, y > 0 {
             return exp(log(x) + t * (log(y) - log(x)))
