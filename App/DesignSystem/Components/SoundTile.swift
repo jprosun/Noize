@@ -95,7 +95,7 @@ struct SoundTile: View {
         if let swatch = NoizeColor.noiseSwatch(soundID: soundID), categoryID == "noise" {
             Circle()
                 .fill(swatch)
-                .overlay(Circle().strokeBorder(Color(hex: "#FFFFFF33"), lineWidth: 1))
+                .overlay(Circle().strokeBorder(NoizeColor.swatchBorder, lineWidth: 1))
                 .frame(width: NoizeSize.tileIcon, height: NoizeSize.tileIcon)
         } else {
             SymbolImage(name: symbol, fallback: fallbackSymbol)

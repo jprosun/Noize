@@ -126,6 +126,9 @@ enum NoizeColor {
         "violet": "#A78BFA", "green": "#4ADE80", "deep": "#8B5E3C", "soft": "#FBCFE8"
     ]
 
+    /// Viền ô màu tiếng ồn: trắng mờ ở nền tối, xám xanh đậm ở nền sáng để ô "Trắng" (#F5F5F5) còn thấy trên thẻ trắng.
+    static let swatchBorder = Color(dark: "#FFFFFF33", light: "#1C203359")
+
     /// Màu ô tròn của 9 âm nhóm `noise`; nil với âm khác.
     static func noiseSwatch(soundID: String) -> Color? {
         guard let hex = noiseSwatches[soundID] else { return nil }

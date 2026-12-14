@@ -35,18 +35,12 @@ struct FrequencyView: View {
     @State private var isVisible = false
     @State private var hint: SoundHint?
     @State private var layerTarget: FrequencySheetTarget?
-    @State private var metrics = ContainerMetrics()
 
     private var mode: FrequencyMode { FrequencyMode(rawValue: modeRaw) ?? .simple }
     private var modeBinding: Binding<FrequencyMode> {
         Binding(get: { mode }, set: { modeRaw = $0.rawValue })
     }
     private var eq: EQSettings { model.mix.eq }
-
-    private var bottomClearance: CGFloat {
-        TabBarClearance.scrollPadding(extra: model.mix.layers.isEmpty ? 0 : TabBarClearance.miniPlayer,
-                                      safeAreaBottom: metrics.safeBottom)
-    }
 
     var body: some View {
         ZStack {
@@ -65,10 +59,9 @@ struct FrequencyView: View {
                 }
                 .padding(.horizontal, NoizeSpacing.screen)
                 .padding(.top, NoizeSpacing.sm)
-                .padding(.bottom, bottomClearance)
+                .noizeTabBottomInset()
             }
         }
-        .trackContainerMetrics($metrics)
         .onAppear {
             isVisible = true
             updateSpectrum()

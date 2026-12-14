@@ -38,6 +38,7 @@ struct LayerParameterRow: View {
                 HzStepper(value: Binding(get: { current }, set: { onChange($0) }),
                           range: spec.min...spec.max,
                           fineStep: (spec.step ?? 1) < 1 ? (spec.step ?? 1) : 1,
+                          step: (spec.step ?? 0) >= 1 ? spec.step : nil,
                           onClamp: onClamp)
             }
             NoizeSlider(value: Binding(get: { current }, set: { newValue in

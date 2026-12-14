@@ -7,6 +7,8 @@ struct HzStepper: View {
     var range: ClosedRange<Double> = 20...20_000
     /// 0,1 cho tham số có `step` 0,1 (chỉ áp dụng khi giá trị dưới 100); mặc định 1.
     var fineStep: Double = 1
+    /// Bước cố định cho nút −/+ (vd. 5, 10 với `pitchHz`). Có giá trị thì thay `fineStep`; giữ nút lặp ×10 sau 1 giây, ×100 sau 2,5 giây.
+    var step: Double?
     /// Gọi khi giá trị nhập bị kẹp; nơi dùng đặt `model.toast` bằng chuỗi này.
     var onClamp: ((String) -> Void)?
 
@@ -55,7 +57,10 @@ struct HzStepper: View {
         }
     }
 
-    private var tapStep: Double { (fineStep < 1 && value < 100) ? fineStep : 1 }
+    private var tapStep: Double {
+        if let step, step > 0 { return step }
+        return (fineStep < 1 && value < 100) ? fineStep : 1
+    }
 
     private func apply(step: Double, direction: Double) {
         let next = (value + step * direction)
@@ -84,10 +89,15 @@ struct HzStepper: View {
             let start = Date()
             while !Task.isCancelled {
                 let elapsed = Date().timeIntervalSince(start)
-                var step = tapStep
-                if elapsed >= 2.5 { step = 100 } else if elapsed >= 1.0 { step = 10 }
-                if value < 100 { step = min(step, 10) }
-                apply(step: step, direction: direction)
+                var repeatStep = tapStep
+                if step != nil {
+                    // Bước tùy chỉnh: nhân theo thời gian giữ.
+                    repeatStep *= elapsed >= 2.5 ? 100 : (elapsed >= 1.0 ? 10 : 1)
+                } else {
+                    if elapsed >= 2.5 { repeatStep = 100 } else if elapsed >= 1.0 { repeatStep = 10 }
+                    if value < 100 { repeatStep = min(repeatStep, 10) }
+                }
+                apply(step: repeatStep, direction: direction)
                 try? await Task.sleep(nanoseconds: 80_000_000)
             }
         }
@@ -139,10 +149,12 @@ struct HzStepper_Previews: PreviewProvider {
     private struct Demo: View {
         @State private var hz = 432.0
         @State private var fine = 136.1
+        @State private var pitch = 4500.0
         var body: some View {
             VStack(spacing: 20) {
                 HzStepper(value: $hz)
                 HzStepper(value: $fine, range: 20...2000, fineStep: 0.1)
+                HzStepper(value: $pitch, range: 2000...8000, step: 10)
             }
             .padding(20)
             .background(AppBackground())

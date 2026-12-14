@@ -44,6 +44,8 @@ private enum LibrarySheet: Identifiable {
 struct LibraryView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Chỗ thanh tab nổi chiếm, do RootView đặt (TabBarMetrics); 0 khi bàn phím mở.
+    @Environment(\.tabContentInset) private var tabInset
     @SceneStorage("ui.libraryFilter") private var filterRaw = "all"
 
     @State private var searchText = ""
@@ -90,12 +92,11 @@ struct LibraryView: View {
     /// Khay trộn ẩn khi mix trống hoặc khi đang gõ tìm kiếm (bàn phím che mất chỗ).
     private var showsTray: Bool { !model.mix.layers.isEmpty && !isSearchFocused }
 
-    /// Đệm dưới của danh sách: chừa thanh tab và khay trộn (thu gọn hoặc đang mở).
-    private var scrollBottomPadding: CGFloat {
-        let tray = !showsTray ? 0 : MixerTray.height(layerCount: model.mix.layers.count,
-                                                                   isExpanded: isTrayExpanded,
-                                                                   maxExpandedHeight: maxTrayHeight) + TabBarClearance.gap
-        return TabBarClearance.scrollPadding(extra: tray, safeAreaBottom: metrics.safeBottom)
+    /// Chỗ thêm dưới danh sách cho khay trộn (thu gọn hoặc đang mở); chỗ thanh tab do `noizeTabBottomInset()` lo.
+    private var trayExtraPadding: CGFloat {
+        guard showsTray else { return 0 }
+        return MixerTray.height(layerCount: model.mix.layers.count, isExpanded: isTrayExpanded,
+                                maxExpandedHeight: maxTrayHeight) + TabBarMetrics.breathing
     }
 
     var body: some View {
@@ -110,7 +111,7 @@ struct LibraryView: View {
         }
         .trackContainerMetrics($metrics)
         .overlay(alignment: .bottom) {
-            // Khay trộn nằm trên thanh tab nổi, đặt tuyệt đối từ đáy màn hình (xem TabBarClearance).
+            // Khay trộn nằm trên thanh tab nổi: cách đáy vùng an toàn đúng `tabContentInset` (thanh tab + 12).
             VStack(spacing: 0) {
                 if showsTray {
                     MixerTray(isExpanded: $isTrayExpanded,
@@ -120,9 +121,8 @@ struct LibraryView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .padding(.bottom, TabBarClearance.barTopFromScreenBottom + TabBarClearance.gap)
+            .padding(.bottom, tabInset)
             .frame(maxWidth: .infinity)
-            .ignoresSafeArea(.container, edges: .bottom)
         }
         .noizeAnimation(NoizeMotion.panel, value: showsTray)
         .onChange(of: model.mix.layers.isEmpty) { if $0 { isTrayExpanded = false } }
@@ -274,7 +274,8 @@ struct LibraryView: View {
                 }
             }
             .padding(.horizontal, NoizeSpacing.screen)
-            .padding(.bottom, scrollBottomPadding)
+            .padding(.bottom, trayExtraPadding)
+            .noizeTabBottomInset()
         }
         .scrollDismissesKeyboard(.immediately)
     }
