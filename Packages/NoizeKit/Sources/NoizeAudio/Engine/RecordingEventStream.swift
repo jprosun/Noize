@@ -4,7 +4,8 @@ import NoizeDSP
 
 /// Feeder-side producer of a sound's events (docs/10 §3 "oneshot"): schedules events from `eventsPerMinute` and
 /// `regularity`, picks a recording (the whole file, or one slice between adjacent `cuts`), and mixes up to six
-/// voices with a random pan, a ±3 dB level offset and a ±3 % playback speed into a ring of source-rate stereo frames.
+/// voices with a random pan, a ±3 dB level offset and a ±3 % playback speed (per recording: `RecordingSpec.speedSpread`;
+/// pitched bowls and bells use ≤ ±0.3 % so overlapping strikes stay in tune) into a ring of source-rate stereo frames.
 /// The speed (linear interpolation) follows a golden-ratio sequence per recording from a seeded start, so no two plays
 /// of one recording get nearly the same speed: with only a few recordings (two bowls, six thunders) a random speed
 /// still let two plays far apart line up almost exactly. Times are on the
@@ -15,14 +16,18 @@ final class RecordingEventStream {
     static let chunkSeconds = 0.25
     static let maxVoices = 6
     static let maxFailures = 6
-    /// Each event plays at 1 ± up to this much speed (and pitch).
+    /// Each event plays at 1 ± up to this much speed (and pitch), unless its recording sets `speedSpread`.
     static let speedSpread = 0.03
+    /// Upper bound of a recording's `speedSpread`.
+    static let maxSpeedSpread = 0.1
     private static let goldenStep = 0.618_033_988_749_895
 
     private struct Source {
         let recID: String
         let url: URL
         let gain: Float
+        /// Each event of this recording plays at 1 ± up to this much speed.
+        let speedSpread: Double
         /// Source frames [start, end) of each event this recording offers.
         let slices: [(start: Int, end: Int)]
     }
@@ -71,6 +76,8 @@ final class RecordingEventStream {
     private(set) var skippedEvents = 0
     /// Tests: stream frame of every event start. Nil unless enabled at init.
     private(set) var eventLog: [Int]?
+    /// Tests: source index and playback speed of every event, in the order of `eventLog`. Nil unless enabled at init.
+    private(set) var eventDetails: [(source: Int, speed: Double)]?
     private var producedFrames = 0
 
     init(sources: [RecordedSoundPlan.Source], pan: (low: Double, high: Double), regularity: Double, seed: UInt64,
@@ -95,7 +102,10 @@ final class RecordingEventStream {
             }
             if slices.isEmpty { slices = [(start, end)] }
             let gainDb = source.spec.gainDb.isFinite ? source.spec.gainDb : 0
-            return Source(recID: source.recID, url: source.file.url, gain: powf(10, Float(gainDb) / 20), slices: slices)
+            var spread = Self.speedSpread
+            if let value = source.spec.speedSpread, value.isFinite { spread = min(max(value, 0), Self.maxSpeedSpread) }
+            return Source(recID: source.recID, url: source.file.url, gain: powf(10, Float(gainDb) / 20),
+                          speedSpread: spread, slices: slices)
         }
         panLow = Float(pan.low)
         panHigh = Float(pan.high)
@@ -110,7 +120,10 @@ final class RecordingEventStream {
         outLeft.initialize(repeating: 0, count: chunkFrames)
         outRight = .allocate(capacity: chunkFrames)
         outRight.initialize(repeating: 0, count: chunkFrames)
-        if logEvents { eventLog = [] }
+        if logEvents {
+            eventLog = []
+            eventDetails = []
+        }
     }
 
     deinit {
@@ -200,10 +213,10 @@ final class RecordingEventStream {
         let slice = source.slices[sliceIndex]
         let phase = (speedPhases[sourceIndex] + Self.goldenStep).truncatingRemainder(dividingBy: 1)
         speedPhases[sourceIndex] = phase
-        let speed = 1 + Self.speedSpread * (2 * phase - 1)
+        let speed = 1 + source.speedSpread * (2 * phase - 1)
         if voice.buffer == nil || voice.buffer?.format != file.processingFormat {
             // One chunk of output at the fastest speed, plus the frame after it for interpolation.
-            let capacity = Int(Double(chunkFrames) * (1 + Self.speedSpread)) + 4
+            let capacity = Int(Double(chunkFrames) * (1 + Self.maxSpeedSpread)) + 4
             voice.buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(capacity))
         }
         let theta = (pan + 1) * Float.pi / 4
@@ -224,6 +237,7 @@ final class RecordingEventStream {
         voice.startOffset = offset
         startedEvents += 1
         eventLog?.append(producedFrames + offset)
+        eventDetails?.append((sourceIndex, speed))
     }
 
     private func render(_ voice: Voice) {

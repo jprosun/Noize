@@ -20,7 +20,7 @@ let recordingLongTests = recordingTestsOptimized || ProcessInfo.processInfo.envi
 /// the real bundled mp3 files, with `gainDb` measured on those files (RMS over the file after 0.5 s → −20 dBFS for
 /// beds, peak → −6 dBFS for events) and default params mapped to 0 dB, so the level checks are meaningful.
 /// Together the sounds use every `ControlKind`, three-bed blends, cycles with cuts, events, overlays, `trim`,
-/// `exclude` and `segmentSeconds`.
+/// `exclude`, `segmentSeconds` and `speedSpread`.
 enum RecordingFixture {
     static let sounds = ["rain_light", "ocean_waves", "thunder_distant", "wind_soft", "stream", "campfire",
                          "birds_morning", "singing_bowl"]
@@ -52,8 +52,8 @@ enum RecordingFixture {
         "fire-crackling": {"file": "fire-crackling.mp3", "kind": "texture", "gainDb": 7.90},
         "birds-dawn": {"file": "birds-dawn.mp3", "kind": "texture", "gainDb": 5.17},
         "birds-forest": {"file": "birds-forest.mp3", "kind": "texture", "gainDb": 7.70},
-        "bowl-1": {"file": "bowl-1.mp3", "kind": "oneshot", "gainDb": 0.78, "rootHz": 220},
-        "bowl-2": {"file": "bowl-2.mp3", "kind": "oneshot", "gainDb": -1.53, "rootHz": 220}
+        "bell-bowl-1": {"file": "bell-bowl-1.mp3", "kind": "oneshot", "gainDb": -5.6, "rootHz": 182.3, "speedSpread": 0.0015},
+        "bell-bowl-2": {"file": "bell-bowl-2.mp3", "kind": "oneshot", "gainDb": -5.6, "rootHz": 182.3, "speedSpread": 0.0015}
       },
       "sounds": {
         "rain_light": {
@@ -125,10 +125,11 @@ enum RecordingFixture {
         },
         "singing_bowl": {
           "beds": [],
-          "events": {"recs": ["bowl-1", "bowl-2"], "pan": [-0.3, 0.3], "regularity": 0.9},
+          "events": {"recs": ["bell-bowl-1", "bell-bowl-2"], "pan": [-0.3, 0.3], "regularity": 0.9},
           "controls": [
             {"control": "eventsPerMinute", "map": {"param": "interval", "input": [4, 120], "output": [15, 0.5], "curve": "recip"}},
-            {"control": "rate", "map": {"param": "rootHz", "input": [110, 330], "output": [0.5, 1.5]}}
+            {"control": "rate", "map": {"param": "rootHz", "input": [110, 330], "output": [0.5, 1.5]}},
+            {"control": "space", "value": 0.4}
           ]
         }
       }
