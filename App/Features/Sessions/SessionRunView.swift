@@ -10,6 +10,7 @@ import NoizeCore
 struct SessionRunView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var lastSnapshot: SessionSnapshot?
     @State private var lastSpec: TimerSpec?
@@ -39,6 +40,9 @@ struct SessionRunView: View {
                 }
             }
         }
+        // QA-002: nền Thiền luôn tối, nên ép giao diện Tối cho cả màn (chữ, đồng hồ, thanh trạng thái).
+        .environment(\.colorScheme, kind == .meditation ? .dark : colorScheme)
+        .preferredColorScheme(kind == .meditation ? .dark : nil)
         .contentShape(Rectangle())
         .onTapGesture { if autoHidesControls { revealControls() } }
         .task(id: "\(interactionToken)-\(model.session?.isPaused ?? false)") { await autoHideControls() }

@@ -92,7 +92,7 @@ struct FrequencyView: View {
     private var header: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Áp lên cả mix · \(model.mix.title)")
+                Text("Áp lên cả mix · \(model.listenDisplayTitle)")
                     .noizeFont(.eyebrow).foregroundStyle(NoizeColor.textSecondary).lineLimit(1)
                 Text("Tần số").noizeFont(.title1).foregroundStyle(NoizeColor.textPrimary)
                     .accessibilityAddTraits(.isHeader)

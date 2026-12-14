@@ -95,6 +95,7 @@ struct PlayButton: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(isPlaying ? "Tạm dừng" : "Phát")
+        .accessibilityIdentifier("play.button")
         .accessibilityValue(remainingText ?? "")
         .accessibilityHint(accessibilityHintText)
         .accessibilityAction { if isEnabled { action() } }

@@ -25,6 +25,7 @@ struct MiniPlayerBar: View {
             }
             .buttonStyle(NoizePressStyle())
             .accessibilityLabel(isPlaying ? "Tạm dừng" : "Phát")
+            .accessibilityIdentifier("miniplayer.toggle")
 
             Button {
                 onOpen()
@@ -42,6 +43,7 @@ struct MiniPlayerBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel("\(title). \(subtitle)")
             .accessibilityHint("Mở tab Nghe")
+            .accessibilityIdentifier("miniplayer.open")
         }
         .padding(.horizontal, 10)
         .frame(height: NoizeSize.miniPlayerHeight)
@@ -70,7 +72,7 @@ struct ModelMiniPlayerBar: View {
     }
 
     var body: some View {
-        MiniPlayerBar(title: model.mix.title, subtitle: subtitle, isPlaying: model.isPlaying,
+        MiniPlayerBar(title: model.listenDisplayTitle, subtitle: subtitle, isPlaying: model.isPlaying,
                       onToggle: { model.togglePlay() }, onOpen: onOpen)
     }
 }

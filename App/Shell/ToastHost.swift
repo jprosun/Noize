@@ -19,6 +19,7 @@ struct ToastHost: View {
             if let item {
                 HStack(spacing: 14) {
                     Text(item.text)
+                        .accessibilityIdentifier("toast.text")
                         .noizeFont(.bodyStrong)
                         .foregroundStyle(NoizeColor.textPrimary)
                         .lineLimit(2)
@@ -36,6 +37,7 @@ struct ToastHost: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("toast.undo")
                     }
                 }
                 .padding(.vertical, 12)
@@ -63,6 +65,11 @@ struct ToastHost: View {
     }
 
     private func show(_ new: Item, seconds: Double) {
+        // QA-005: Lần đầu mở phủ toàn màn; toast "Đã chuyển sang…" từ bước 2 không được đè lên đầu trang bước 3.
+        guard model.settings.onboardingDone else {
+            if model.toast != nil { model.toast = nil }
+            return
+        }
         dismissTask?.cancel()
         withAnimation(NoizeMotion.toastIn) { item = new }
         UIAccessibility.post(notification: .announcement, argument: new.text)

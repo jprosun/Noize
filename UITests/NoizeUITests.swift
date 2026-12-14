@@ -157,8 +157,7 @@ final class NoizeUITests: XCTestCase {
         }
     }
 
-    /// Lỗi đã biết (QA-REPORT QA-001): sau khi đóng hộp "Lưu ý" ở khi ô tìm kiếm đang có chữ, bàn phím bật lại và che thanh tab.
-    /// `XCTExpectFailure` giữ cho bộ test xanh; khi lỗi được sửa test này sẽ báo "expected failure not recorded": gỡ XCTExpectFailure đi.
+    /// QA-001 (đã sửa): sau khi đóng hộp "Lưu ý" khi ô tìm kiếm đang có chữ, bàn phím không được bật lại.
     func testSearchFocusIsNotRestoredAfterHintAlert() {
         launch(scenario: "empty")
         tapTab("Âm thanh")
@@ -172,9 +171,7 @@ final class NoizeUITests: XCTestCase {
         let ok = app.alerts.buttons["Đã hiểu"]
         guard ok.waitForExistence(timeout: 3) else { return XCTFail("Không thấy hộp Lưu ý của âm tần số") }
         ok.tap()
-        XCTExpectFailure("QA-001: ô tìm kiếm lấy lại tiêu điểm sau hộp Lưu ý, bàn phím che thanh tab") {
-            XCTAssertFalse(app.keyboards.firstMatch.waitForExistence(timeout: 2), "Bàn phím hiện lại sau khi đóng hộp Lưu ý")
-        }
+        XCTAssertFalse(app.keyboards.firstMatch.waitForExistence(timeout: 2), "Bàn phím hiện lại sau khi đóng hộp Lưu ý (QA-001)")
     }
 
     // MARK: Hỗ trợ
@@ -218,12 +215,12 @@ final class NoizeUITests: XCTestCase {
     /// Kéo điểm của dải 125 Hz trên đồ thị EQ xuống `points` điểm.
     /// Các phần tử trợ năng "Dải …" nằm chồng thành một cột nên khung của chúng không trùng chỗ điểm vẽ; tính vị trí từ hình học đồ thị
     /// (`EQGraphGeometry`: khung cao 238, vùng vẽ cách trái 40, phải 14, trên 36, cao 168; trục tần số log 20 Hz–20 kHz, trục dB +6…−18).
-    /// Khung đồ thị lấy từ phần tử "Dải 31,5 Hz" (đầu cột, trùng góc trên trái của đồ thị).
+    /// Toạ độ lấy từ khung của chính phần tử dải.
     private func dragEQBand(label: String, hz: Double, byPoints points: CGFloat) {
-        let anchor = element(labeled: "Dải 31,5 Hz").frame
-        let plotWidth = anchor.width - 40 - 14
-        let x = anchor.minX + 40 + plotWidth * CGFloat(log10(hz / 20) / 3)
-        let y = anchor.minY + 36 + 168 * 6 / 24            // đường 0 dB
+        // Từ QA-006 phần tử "Dải …" nằm đúng cột của dải trên đồ thị (cao bằng vùng vẽ): lấy x giữa cột, y theo đường 0 dB.
+        let frame = element(labeled: label).frame
+        let x = frame.midX
+        let y = frame.minY + frame.height * 6 / 24         // đường 0 dB
         let origin = app.coordinate(withNormalizedOffset: .zero)
         let start = origin.withOffset(CGVector(dx: x, dy: y))
         let end = origin.withOffset(CGVector(dx: x, dy: y + points))
