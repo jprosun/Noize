@@ -1557,7 +1557,7 @@
     "focus",
     "relax"
    ],
-   "description": "Chim hót ríu rít lúc bình minh (mô phỏng).",
+   "description": "Chim hót ríu rít lúc bình minh.",
    "hiddenParams": null
   },
   {
@@ -1579,7 +1579,7 @@
     "relax",
     "meditate"
    ],
-   "description": "Tiếng chim thưa, xa, giữa rừng (mô phỏng).",
+   "description": "Tiếng chim thưa, xa, giữa rừng.",
    "hiddenParams": null
   },
   {
@@ -2031,7 +2031,7 @@
    "engine": "bell",
    "variant": "singing_bowl",
    "params": {
-    "rootHz": 220,
+    "rootHz": 165,
     "interval": 18
    },
    "defaultVolume": 0.45,
