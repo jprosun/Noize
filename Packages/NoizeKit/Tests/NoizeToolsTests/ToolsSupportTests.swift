@@ -23,7 +23,8 @@ import NoizeDSP
         // Peak 0.5 (−6 dBFS): ceiling 0.89 allows up to +5.0 dB (floor to 0.5 dB steps).
         #expect(Calibration.peakLimitedGainDb(peak: 0.5) == 5)
         #expect(Calibration.peakLimitedGainDb(peak: 0.89) == 0)
-        #expect(Calibration.peakLimitedGainDb(peak: 1.0) == -1)
+        // −1.012 dB floors to −1.5: −1 dB would leave 0.891, above the 0.89 ceiling.
+        #expect(Calibration.peakLimitedGainDb(peak: 1.0) == -1.5)
         #expect(Calibration.peakLimitedGainDb(peak: 0) == nil)
     }
 
