@@ -1242,7 +1242,7 @@
         },
         {
           "control": "eventGainDb",
-          "value": 2.6
+          "value": 3.0
         }
       ]
     },

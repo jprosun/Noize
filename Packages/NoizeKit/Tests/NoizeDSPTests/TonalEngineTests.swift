@@ -1138,7 +1138,7 @@ private func countAllocations(_ body: () -> Void) -> Int? {
         }
 
         @Test func testPitches() {
-            let roots: [(Int32, Float)] = [(0, 220), (1, 82), (2, 70)]
+            let roots: [(Int32, Float)] = [(0, 165), (1, 82), (2, 70)]   // wave 5: bowl 220 → 165 Hz
             for (kind, root) in roots {
                 let voice = BellVoice(sampleRate: fs)
                 voice.strike(kind: kind, velocity: 1)

@@ -29,8 +29,9 @@ public final class BellVoice {
     // MARK: Levels (measured with BellVoiceTests so that velocity 1 meets the targets in 04c section 6)
 
     /// Output gain per bell kind 0…3 at velocity 1 (applied to partials and mallet together).
-    /// With the hall (dry level made up for the equal-power mix, wet tail on top; was 0.36, 0.33, 0.21, 0.235 dry).
-    private static let kindGains: [Float] = [0.455, 0.415, 0.246, 0.245]
+    /// With the hall (dry level made up for the equal-power mix, wet tail on top; was 0.36, 0.33, 0.21, 0.235 dry);
+    /// the bowl's gain is for its 165 Hz root.
+    private static let kindGains: [Float] = [0.370, 0.415, 0.246, 0.245]
     /// Hall of the bells: long (T60 4.5 s), wide, 24 ms pre-delay; the dry strike keeps its attack.
     static let hallDecaySeconds: Float = 4.5
     static let hallDampingHz: Float = 4_000
@@ -172,7 +173,9 @@ public final class BellVoice {
         switch kind {
         case Kind.singingBowl, Kind.templeBell:
             let k = Int(kind)
-            let root: Float = kind == Kind.singingBowl ? 220 : 82
+            // Wave 5: the bowl rings at 165 Hz (was 220), a warmer, lower bowl (owner feedback and the SoundAsleep
+            // study: bowls were heard as too high); a fourth below the 220 Hz breathing cue.
+            let root: Float = kind == Kind.singingBowl ? 165 : 82
             recipe.strike(kind: k, rootHz: root, velocity: v * kindGain[k], bank: bank, rng: &rng)
             malletMain.trigger(kind: k, velocity: v * kindGain[k])
         case Kind.gong:

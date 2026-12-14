@@ -2,7 +2,7 @@
 // singing bowl unpleasant (pitch spread between strikes, roughness, 2–5 kHz) and how wide/long the bells sound.
 // Numbers only, no audio files. Runs only with NOIZE_BELL_DIAG=1:
 //   NOIZE_BELL_DIAG=1 tools/swift-test.sh <name>-release -c release --filter NoizeToolsTests.BellDiagnostics
-//   NOIZE_BELL_DIAG_STAGES=recordings,candidates,bowl,space,stereo,repeat,roots,bench   stages to run (default: all)
+//   NOIZE_BELL_DIAG_STAGES=recordings,candidates,bowl,space,stereo,repeat,roots,pitch,pitchlevel,bench   stages to run (default: all)
 //   NOIZE_BELL_DIAG_DIR=<dir>          mp3 candidates for the `candidates` stage
 //   NOIZE_BELL_DIAG_ALGORITHMIC=1      `space` stage: the algorithmic engines even where a recording is planned
 import Foundation
@@ -460,6 +460,68 @@ extension BellRig {
             }
             print("diag roots \(id) \(recorded ? "recorded" : "algorithmic")\(dry ? " dry" : "") gated RMS (60…400 Hz): "
                   + levels.map { BellMeasure.f($0) }.joined(separator: " ") + " | range \(BellMeasure.f((levels.max() ?? 0) - (levels.min() ?? 0)))")
+        }
+    }
+
+    /// Pitch and brightness of singing_bowl across rootHz (NOIZE_BELL_DIAG_STAGES=pitch): the lowest strong partial
+    /// (fundamental), the strongest partial, energy in 2–5 kHz and above 1 kHz, centroid, level. Averaged power
+    /// spectrum (FFT 32768, 1 s hop, windows above −50 dBFS) of 3 minutes at the default interval.
+    @Test(.enabled(if: stageOn("pitch")))
+    func testDiagnoseBowlPitchAcrossRootHz() throws {
+        let rig = try BellRig()
+        let size = 32_768
+        let analyzer = SpectrumAnalyzer(fftSize: size)
+        let binHz = fs / Double(size)
+        for recorded in [true, false] {
+            for root in [130.0, 150, 165, 182, 200, 220] {
+                let generator: SoundGenerator = recorded ? try rig.recorded("singing_bowl", overrides: ["rootHz": root])
+                                                         : try rig.algorithmic("singing_bowl", overrides: ["rootHz": root])
+                let out = rig.render(generator, seconds: 180)
+                let mono = BellMeasure.mono(out.left, out.right)
+                var power = [Double](repeating: 0, count: size / 2), windows = 0
+                var start = 0
+                while start + size <= mono.count {
+                    let slice = Array(mono[start..<(start + size)])
+                    let energy = slice.reduce(Float(0)) { $0 + $1 * $1 } / Float(size)
+                    if 10 * log10(max(energy, 1e-20)) > -50 {
+                        let db = slice.withUnsafeBufferPointer { analyzer.magnitudesDb($0.baseAddress!) }
+                        for k in 0..<min(db.count, power.count) { power[k] += pow(10, Double(db[k]) / 10) }
+                        windows += 1
+                    }
+                    start += Int(fs)
+                }
+                let spectrum = power.map { Float(10 * log10(max($0 / Double(max(windows, 1)), 1e-30))) }
+                let found = BellMeasure.peaks(spectrum, binHz: binHz, lowHz: 60, highHz: 8_000, rangeDb: 30, count: 12)
+                let strongest = found.max { $0.db < $1.db }
+                let fundamental = found.first
+                let band = Double(SignalStats.bandEnergyFraction(mono, sampleRate: fs, lowHz: 2_000, highHz: 5_000)) * 100
+                let above1k = Double(SignalStats.bandEnergyFraction(mono, sampleRate: fs, lowHz: 1_000, highHz: 20_000)) * 100
+                let gated = Double(SignalStats.gatedRmsDb(left: out.left, right: out.right, sampleRate: fs))
+                let partials = found.prefix(6).map { "\(BellMeasure.f($0.hz, 0))(\(BellMeasure.f($0.db - (strongest?.db ?? 0), 0)))" }
+                print("diag pitch singing_bowl \(recorded ? "recorded" : "algorithmic") rootHz \(BellMeasure.f(root, 0)): fundamental "
+                      + "\(BellMeasure.f(fundamental?.hz ?? 0, 0)) Hz (\(BellMeasure.f((fundamental?.db ?? 0) - (strongest?.db ?? 0), 0)) dB re strongest), "
+                      + "strongest \(BellMeasure.f(strongest?.hz ?? 0, 0)) Hz, 2–5 kHz \(BellMeasure.f(band, 1)) %, > 1 kHz \(BellMeasure.f(above1k, 1)) %, "
+                      + "centroid \(BellMeasure.f(Double(SpectrumAnalyzer.centroidHz(mono, sampleRate: fs)), 0)) Hz, gated RMS \(BellMeasure.f(gated)) dBFS, "
+                      + "peak \(BellMeasure.f(BellMeasure.peakDb(out.left, out.right))) dBFS | partials Hz(dB) \(partials.joined(separator: " "))")
+            }
+        }
+    }
+
+    /// Level of singing_bowl at candidate default rootHz values (NOIZE_BELL_DIAG_STAGES=pitchlevel): 10 minutes,
+    /// recorded and algorithmic, gated RMS and peak; compare with the calibrated 220 Hz.
+    @Test(.enabled(if: stageOn("pitchlevel")))
+    func testDiagnoseBowlLevelAtCandidateDefaults() throws {
+        let rig = try BellRig()
+        for recorded in [true, false] {
+            var parts: [String] = []
+            for root in [136.1, 165, 181.5, 220] {
+                let generator: SoundGenerator = recorded ? try rig.recorded("singing_bowl", overrides: ["rootHz": root])
+                                                         : try rig.algorithmic("singing_bowl", overrides: ["rootHz": root])
+                let out = rig.render(generator, seconds: 600)
+                let gated = Double(SignalStats.gatedRmsDb(left: out.left, right: out.right, sampleRate: fs))
+                parts.append("\(BellMeasure.f(root, 1)) Hz \(BellMeasure.f(gated)) / \(BellMeasure.f(BellMeasure.peakDb(out.left, out.right)))")
+            }
+            print("diag pitchlevel singing_bowl \(recorded ? "recorded" : "algorithmic") gated RMS / peak: " + parts.joined(separator: ", "))
         }
     }
 
