@@ -28,10 +28,12 @@ struct RecordingProfile {
 }
 
 enum RecordingProfiles {
+    // Segment lengths and crossfades were tuned with scripts/audit-recordings.sh (docs/progress/noize-sound-recorded.md, mục 7):
+    // 3–8 s segments keep 10 minutes free of repeated 20 s windows; seams of birds and fire needed longer crossfades.
     // Dynamic recordings (wind, fire, ocean, birds, caves) have swells and bursts that are their character, so the loudness rule is off for them.
     static let table: [String: RecordingProfile] = [
-        "rain-forest": .init(kind: .texture, segmentSeconds: [5, 12]),
-        "rain-heavy": .init(kind: .texture, segmentSeconds: [5, 12]),
+        "rain-forest": .init(kind: .texture, segmentSeconds: [3, 8]),
+        "rain-heavy": .init(kind: .texture, segmentSeconds: [3, 8]),
         "rain-tent": .init(kind: .texture, segmentSeconds: [5, 12]),
         "storm-downpour": .init(kind: .texture, segmentSeconds: [5, 12], intrusionRiseDb: nil),
         "storm-thunder": .init(kind: .texture, segmentSeconds: [5, 12], intrusionRiseDb: nil),
@@ -40,18 +42,18 @@ enum RecordingProfiles {
         "waterfall": .init(kind: .texture, segmentSeconds: [5, 12]),
         "ocean-gentle": .init(kind: .cycles, crossfadeSeconds: 0.6, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false, cuts: .cycleValleys),
         "ocean-waves": .init(kind: .cycles, crossfadeSeconds: 0.6, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false, cuts: .cycleValleys),
-        "wind-trees": .init(kind: .texture, segmentSeconds: [6, 14], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil),
-        "wind-howling": .init(kind: .texture, segmentSeconds: [6, 14], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil),
+        "wind-trees": .init(kind: .texture, segmentSeconds: [4, 8], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil),
+        "wind-howling": .init(kind: .texture, segmentSeconds: [4, 8], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil),
         "fire-crackling": .init(kind: .texture, segmentSeconds: [4, 10], excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
-        "fire-forest": .init(kind: .texture, segmentSeconds: [4, 10], excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "fire-forest": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 0.5, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
         "crickets-close": .init(kind: .texture, segmentSeconds: [4, 10], excludeRiseDb: nil, intrusionRiseDb: nil, root: .strongest, rootRange: [2000, 9000]),
         "crickets-night": .init(kind: .texture, segmentSeconds: [4, 10], excludeRiseDb: nil, intrusionRiseDb: nil, root: .strongest, rootRange: [2000, 9000]),
-        "birds-dawn": .init(kind: .texture, segmentSeconds: [5, 12], crossfadeSeconds: 0.5, excludeRiseDb: nil, peakExclusion: false),
+        "birds-dawn": .init(kind: .texture, segmentSeconds: [5, 12], crossfadeSeconds: 1.0, excludeRiseDb: nil, peakExclusion: false),
         "birds-forest": .init(kind: .texture, segmentSeconds: [5, 12], crossfadeSeconds: 0.5, excludeRiseDb: nil, peakExclusion: false),
         "cave-natural": .init(kind: .oneshot, cuts: .drips),
         "cave-echo": .init(kind: .oneshot, cuts: .drips),
-        "chimes": .init(kind: .texture, segmentSeconds: [6, 14], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false, root: .strongest),
-        "tanpura": .init(kind: .texture, segmentSeconds: [8, 20], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, root: .lowestNearStrongest),
+        "chimes": .init(kind: .texture, segmentSeconds: [4, 9], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false, root: .strongest),
+        "tanpura": .init(kind: .texture, segmentSeconds: [4, 8], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, root: .lowestNearStrongest),
         "bowl-1": .init(kind: .oneshot, root: .lowestNearStrongest, tailDb: 30),
         "bowl-2": .init(kind: .oneshot, root: .lowestNearStrongest, tailDb: 30),
         "thunder-1": .init(kind: .oneshot),

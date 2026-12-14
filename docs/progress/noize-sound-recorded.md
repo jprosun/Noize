@@ -4,9 +4,9 @@ Thiết kế cách các âm của Noize dùng bản thu thật (docs/10-BAN-THU.
 
 ## Trạng thái
 
-- **Bước 1–3 xong:** công cụ phân tích, `recordings.json` đủ 30 mục `recordings` và 23 mục `sounds`, 8 test tĩnh xanh.
-- **Bước 4 chưa làm:** chờ lead báo engine bản thu (session noize-engine) đã vào nhánh. Khi đó: render từng âm qua engine thật, kiểm §6 (chỉnh được, mức, đỉnh), xuất `build/auditions-recorded/<id>.wav`, chỉnh `gainDb` và các hằng bù theo số đo thật.
-- Chưa nghe bằng tai: mọi quyết định dựa trên số đo (mức, phổ, đường bao). Cần chủ nhân nghe thử sau bước 4.
+- **Bước 1–4 xong.** Công cụ phân tích, `recordings.json` (30 bản thu, 23 âm), 8 test tĩnh xanh, và kiểm §6 bằng engine bản thu thật (`scripts/audit-recordings.sh`, mục 7).
+- **Kết quả đo bằng engine thật:** 23/23 âm đỉnh ≤ −1 dBFS; 22/23 mức −20 ± 1,5 dBFS (ngoại lệ `cave_drips` −29,6); 40/40 tham số có nhãn chỉnh được; chỗ nối mượt ở mọi bed; 10 phút không lặp ở 21/23 âm (ngoại lệ `singing_bowl`, `thunder_distant`: kho sự kiện nhỏ). Chi tiết và quyết định cho chủ nhân ở mục 7.
+- Không xuất file nghe thử WAV (chủ nhân yêu cầu dọn dung lượng): chỉ có số đo. Chưa nghe bằng tai.
 
 ## 1. Công cụ phân tích
 
@@ -119,13 +119,9 @@ Quy ước ánh xạ:
 
 ### Âm không dùng bản thu
 
-Mọi âm trong bảng §5 của docs/10 đều có mục `sounds`; không âm nào bị bỏ lại thuật toán vì không có tương đương. Âm còn lại (ồn màu, tin_roof, window, fountain, lake, after_rain, …) giữ thuật toán như §5. Có 3 chỗ nên được chủ nhân nghe và quyết:
+Mọi âm trong bảng §5 của docs/10 đều có mục `sounds`; không âm nào bị trả về thuật toán. Âm còn lại (ồn màu, tin_roof, window, fountain, lake, after_rain, …) giữ thuật toán như §5. Ba chỗ cần chủ nhân nghe và quyết nằm ở mục 7.3.
 
-1. **cave_drips:** giọt hang thật có hệ số đỉnh ~ 30 dB, nên mức trung bình ~ −31 dBFS khi đỉnh −2 dBFS; **không thể** đạt −20 ± 1,5 mà không vỡ đỉnh (giống `clock`, `typing` trong báo cáo QA). Nếu muốn mức ngang các âm khác thì giữ thuật toán cho âm này (xóa mục `cave_drips`).
-2. **thunder_distant:** mức sự kiện (RMS có cổng) ~ −23 với đỉnh −2 dBFS, thấp hơn −20 vì hệ số đỉnh cao của sấm.
-3. **Đỉnh vượt −1 dBFS ở mức −20** (rain_light/leaves/tent, campfire/fireplace, birds_*): limiter của chuỗi phải gánh 5–9 dB ở những xung. Cách khác: hạ `gainDb` các bản thu này (mất mức −20), hoặc thêm bộ hạn chế mềm theo lớp trong engine. Quyết định sau khi đo bằng engine thật.
-
-## 4. Dự đoán "chỉnh được" (§6)
+## 4. Dự đoán "chỉnh được" bằng mô hình (trước khi có engine)
 
 Mô hình: so min và max của từng tham số có nhãn (các tham số khác ở mặc định). Ngưỡng §6: mức ≥ 1,5 dB, hoặc trọng tâm phổ ≥ 15%, hoặc tần suất sự kiện ≥ 30%; với sóng dùng thêm độ dài chu kỳ nghe được. Tham số điều khiển bằng `motionDb` và `wet` không có số dự đoán nên đã được ghép với `gainDb` hoặc lọc để chắc chắn có tác dụng đo được.
 
@@ -194,8 +190,167 @@ Mô hình: so min và max của từng tham số có nhãn (các tham số khác
 - Bản thu có nền ngắn nhất: chimes (67 s dùng được), bowl-2 (26 s mỗi sự kiện). Không lặp §6 đo bằng 10 phút render ở bước 4.
 - `CREDITS.md` bổ sung cột "Dùng cho âm". Không sửa mp3, catalog, hợp đồng.
 
-## 7. Bước 4 (làm khi engine vào nhánh)
+## 7. Bước 4: đo bằng engine thật
 
-1. Render 20 s ở min và max của mọi tham số có nhãn; đối chiếu số với mục 4; sửa ánh xạ nào hụt.
-2. Mức ở mặc định (RMS −20 ± 1,5, sấm/hang/chuông theo RMS có cổng), đỉnh ≤ −1; chỉnh `gainDb` bản thu và hằng bù.
-3. Xuất `build/auditions-recorded/<id>.wav` 30 s ở mặc định cho chủ nhân.
+Công cụ: `scripts/audit-recordings.sh` (test `RecordingEngineAudit`, `@testable import NoizeAudio`, Release, ~4 phút cho cả 4 giai đoạn). Mỗi âm được dựng như `NoizeAudioEngine` dựng lớp (`makeRecordedGenerator`, seed `LayerSeed.make`), 48 kHz, feeder chạy mỗi 100 ms âm thanh. Đọc `recordings.json` trực tiếp từ nguồn nên không phụ thuộc bản copy trong bundle. Lọc: `NOIZE_AUDIT_ONLY=a,b`, `NOIZE_AUDIT_STAGES=level,adjust,seams,repeat`, `NOIZE_AUDIT_DROP=wet,lowpassHz` (bỏ một loại điều khiển để xem nó góp bao nhiêu). Kết quả ghi `build/recording-audit/{level,adjust,seams,repeat}.md`. Không ghi file âm.
+
+### 7.1 Mức và đỉnh ở tham số mặc định (60 s, sau 2 s đầu)
+
+"Mất do trần" là mức mà trần mềm −1 dBFS của engine lấy đi (so với cùng âm hạ 12 dB rồi cộng lại): đo méo do đỉnh cao. "Mẫu > 0,7" là phần mẫu nằm trong đoạn gập của trần.
+
+| âm | RMS | RMS có cổng | K-weighted | đỉnh | mẫu > 0,7 (%) | mất do trần (dB) | underrun |
+|---|---|---|---|---|---|---|---|
+| birds_forest | -20.2 | -20.2 | -13.7 | -1.0 | 0.05 | 0.0 | 0 |
+| birds_morning | -20.5 | -20.6 | -14.2 | -1.0 | 0.07 | 0.0 | 0 |
+| campfire | -20.5 | -20.5 | -17.9 | -1.0 | 0.05 | 0.1 | 0 |
+| cave_drips | -29.6 | -27.5 | -22.2 | -1.0 | 0.01 | 0.0 | 0 |
+| crickets | -19.9 | -19.9 | -13.6 | -5.1 | 0.00 | -0.0 | 0 |
+| distant_surf | -20.5 | -20.6 | -17.9 | -2.5 | 0.00 | -0.0 | 0 |
+| fireplace | -20.3 | -20.4 | -18.3 | -1.0 | 0.01 | 0.0 | 0 |
+| night_insects | -20.0 | -20.0 | -13.8 | -4.8 | 0.00 | -0.0 | 0 |
+| ocean_waves | -20.2 | -20.4 | -17.0 | -1.1 | 0.00 | 0.0 | 0 |
+| rain_heavy | -20.1 | -20.1 | -15.5 | -2.6 | 0.00 | -0.0 | 0 |
+| rain_leaves | -20.6 | -20.6 | -15.8 | -1.0 | 0.06 | 0.1 | 0 |
+| rain_light | -21.0 | -20.9 | -16.7 | -1.0 | 0.15 | 0.3 | 0 |
+| rain_tent | -21.3 | -21.3 | -17.2 | -1.0 | 0.34 | 1.4 | 0 |
+| singing_bowl | -21.0 | -20.5 | -15.2 | -1.3 | 0.00 | 0.0 | 0 |
+| stream | -21.1 | -21.0 | -17.2 | -1.3 | 0.00 | 0.0 | 0 |
+| tanpura | -19.9 | -19.9 | -18.4 | -6.8 | 0.00 | -0.0 | 0 |
+| thunder_distant | -20.9 | -21.0 | -13.4 | -1.0 | 0.32 | 0.4 | 0 |
+| waterfall | -19.9 | -19.9 | -15.8 | -3.1 | 0.00 | -0.0 | 0 |
+| wind_chimes | -20.9 | -21.0 | -15.7 | -1.0 | 0.06 | 0.0 | 0 |
+| wind_forest | -20.1 | -20.1 | -15.8 | -2.7 | 0.00 | -0.0 | 0 |
+| wind_mountain | -19.7 | -19.8 | -19.5 | -1.4 | 0.12 | 0.0 | 0 |
+| wind_soft | -20.1 | -20.1 | -15.6 | -3.3 | 0.00 | -0.0 | 0 |
+| wind_strong | -20.7 | -20.8 | -21.0 | -1.9 | 0.01 | 0.0 | 0 |
+
+- **Đỉnh:** 23/23 ≤ −1 dBFS (trần của engine). **Méo do trần nhỏ:** mất tối đa 1,4 dB ở `rain_tent`, ≤ 0,4 dB ở mọi âm khác; chỉ 0,34% mẫu trở xuống chạm đoạn gập. Nên **không hạ `gainDb`** các bản thu crest cao (rain-forest, fire-crackling…) như engine nhắc: mức mất vì trần là nhỏ, hạ thêm chỉ làm âm nhỏ đi.
+- **Mức −20 ± 1,5:** 22/23 đạt. Với âm thưa dùng RMS có cổng: `singing_bowl` −20,5, `thunder_distant` −21,0. Riêng **`cave_drips` −29,6 (RMS có cổng −27,5)** hụt 8–9 dB (xem 7.3).
+- Điều chỉnh sau khi đo: `distant_surf` −4,7 dB (bộ vang `wet` 0,48 cộng thêm 4,7 dB với sóng nên bù lại; tắt `wet` thì ra −20,5); `birds_*` +1,0, `campfire`/`fireplace` +0,8, `wind_chimes` +1,0, `rain_tent` +1,5, `wind_mountain` −0,7, `wind_strong` −0,5, `thunder_distant` sự kiện +7 dB (nền −12, sự kiện +23), `singing_bowl` sự kiện +3,2 dB. Không có underrun ở bất kỳ âm nào.
+
+### 7.2 Chỉnh được (§6): 20 s min và max của từng tham số có nhãn
+
+Sự kiện đếm trên 160 s; chu kỳ sóng đếm số chỗ nối cycles trong 120 s. Đạt khi ΔRMS ≥ 1,5 dB, hoặc Δ trọng tâm ≥ 15%, hoặc Δ sự kiện ≥ 30%, hoặc Δ chu kỳ ≥ 30%, hoặc Δ dao động mức ≥ 1,5 dB. **40/40 tham số đạt.**
+
+| âm | tham số | ΔRMS (dB) | Δ trọng tâm (%) | Δ sự kiện (%) | Δ chu kỳ (%) | Δ dao động mức (dB) | đạt |
+|---|---|---|---|---|---|---|---|
+| birds_forest | density (0.0→1.0) | 3.7 | 1 | 0 | 0 | 2.7 | có |
+| birds_morning | density (0.0→1.0) | 6.3 | 2 | 0 | 0 | 1.6 | có |
+| campfire | crackle (0.0→1.0) | 1.9 | 226 | 0 | 0 | 0.7 | có |
+| cave_drips | rate (0.2→10.0) | 44.1 | 38 | 95 | 0 | 85.0 | có |
+| cave_drips | space (0.0→1.0) | 4.9 | 33 | 0 | 0 | 78.5 | có |
+| crickets | density (0.0→1.0) | 7.6 | 32 | 0 | 0 | 0.6 | có |
+| crickets | pitchHz (2000.0→8000.0) | 0.1 | 71 | 0 | 0 | 0.9 | có |
+| distant_surf | period (4.0→20.0) | 0.9 | 24 | 0 | 38 | 0.2 | có |
+| distant_surf | size (0.0→1.0) | 5.2 | 11 | 0 | 7 | 2.3 | có |
+| fireplace | crackle (0.0→1.0) | 1.6 | 120 | 0 | 0 | 0.5 | có |
+| night_insects | density (0.0→1.0) | 7.9 | 33 | 0 | 0 | 2.1 | có |
+| night_insects | pitchHz (2000.0→8000.0) | 0.0 | 72 | 0 | 0 | 0.1 | có |
+| ocean_waves | period (4.0→20.0) | 2.2 | 22 | 0 | 39 | 0.6 | có |
+| ocean_waves | size (0.0→1.0) | 8.0 | 19 | 0 | 13 | 1.5 | có |
+| rain_heavy | intensity (0.0→1.0) | 8.6 | 38 | 0 | 0 | 1.0 | có |
+| rain_heavy | distance (0.0→1.0) | 2.5 | 124 | 0 | 0 | 0.1 | có |
+| rain_leaves | intensity (0.0→1.0) | 10.5 | 118 | 0 | 0 | 0.5 | có |
+| rain_leaves | distance (0.0→1.0) | 1.6 | 182 | 0 | 0 | 0.2 | có |
+| rain_light | intensity (0.0→1.0) | 8.8 | 70 | 0 | 0 | 0.4 | có |
+| rain_light | distance (0.0→1.0) | 0.5 | 143 | 0 | 0 | 0.3 | có |
+| rain_tent | intensity (0.0→1.0) | 6.4 | 47 | 0 | 0 | 0.7 | có |
+| rain_tent | distance (0.0→1.0) | 4.2 | 79 | 0 | 0 | 0.7 | có |
+| singing_bowl | rootHz (50.0→800.0) | 3.9 | 198 | 8 | 0 | 35.8 | có |
+| singing_bowl | interval (4.0→120.0) | 4.1 | 88 | 87 | 0 | 1.9 | có |
+| stream | flow (0.0→1.0) | 5.3 | 73 | 0 | 0 | 0.2 | có |
+| tanpura | rootHz (60.0→1000.0) | 0.7 | 79 | 0 | 0 | 0.8 | có |
+| tanpura | tempo (0.0→1.0) | 4.2 | 220 | 0 | 0 | 0.7 | có |
+| thunder_distant | interval (15.0→240.0) | 0.0 | 0 | 83 | 0 | 0.0 | có |
+| thunder_distant | intensity (0.0→1.0) | 5.8 | 37 | 0 | 0 | 0.6 | có |
+| waterfall | flow (0.0→1.0) | 7.5 | 43 | 0 | 0 | 0.8 | có |
+| wind_chimes | wind (0.0→1.0) | 7.2 | 4 | 0 | 0 | 0.1 | có |
+| wind_chimes | rootHz (200.0→1200.0) | 0.5 | 230 | 0 | 0 | 1.8 | có |
+| wind_forest | strength (0.0→1.0) | 7.5 | 28 | 0 | 0 | 0.3 | có |
+| wind_forest | gustiness (0.0→1.0) | 3.6 | 4 | 0 | 0 | 0.2 | có |
+| wind_mountain | strength (0.0→1.0) | 9.2 | 1083 | 0 | 0 | 2.4 | có |
+| wind_mountain | gustiness (0.0→1.0) | 2.3 | 4 | 0 | 0 | 0.2 | có |
+| wind_soft | strength (0.0→1.0) | 7.6 | 54 | 0 | 0 | 0.5 | có |
+| wind_soft | gustiness (0.0→1.0) | 3.0 | 1 | 0 | 0 | 0.9 | có |
+| wind_strong | strength (0.0→1.0) | 7.8 | 1154 | 0 | 0 | 2.9 | có |
+| wind_strong | gustiness (0.0→1.0) | 3.1 | 7 | 0 | 0 | 0.4 | có |
+
+### 7.3 Chỗ nối mượt (§6) và không lặp 10 phút
+
+Chỗ nối: mọi seam trong 120 s ở mọi bed; dip của cửa sổ 50 ms so với 2 s quanh nó, so với chính nội dung đó ở nơi không có seam (cách của engine); bước nhảy mẫu lớn nhất ở seam không vượt bước nhảy toàn bộ. **Tất cả bed đạt** sau khi tăng crossfade `birds-dawn` từ 0,5 lên 1,0 s và `fire-forest` từ 0,25 lên 0,5 s (hai bed này từng vượt ngưỡng dip 0,3–0,6 dB).
+
+| âm | bed | số chỗ nối | dip chỗ nối (trung vị, dB) | dip nội dung (trung vị) | sâu nhất | p95 nội dung | so với ±150 ms | bước nhảy lớn nhất ở nối / toàn bộ | đạt |
+|---|---|---|---|---|---|---|---|---|---|
+| birds_forest | 0 | 15 | 0.42 | 1.73 | 6.83 | 9.32 | 2.51 | 0.349 / 1.066 | có |
+| birds_forest | 1 | 14 | -1.39 | 1.77 | 6.71 | 9.28 | 7.70 | 0.819 / 1.066 | có |
+| birds_morning | 0 | 13 | 2.90 | 2.33 | 12.05 | 10.02 | 3.44 | 0.694 / 0.727 | có |
+| birds_morning | 1 | 13 | 1.82 | 2.27 | 10.19 | 10.15 | 2.09 | 0.452 / 0.727 | có |
+| campfire | 0 | 15 | -0.09 | 0.81 | 4.70 | 4.46 | 3.60 | 1.770 / 1.780 | có |
+| campfire | 1 | 17 | 0.69 | 0.92 | 3.15 | 4.48 | 3.81 | 1.641 / 1.780 | có |
+| crickets | 0 | 15 | 0.21 | 2.83 | 4.60 | 5.59 | 5.63 | 0.324 / 0.400 | có |
+| crickets | 1 | 15 | -1.22 | 2.80 | 5.25 | 5.57 | 7.66 | 0.331 / 0.400 | có |
+| distant_surf | 0 | 12 | 0.29 | 0.06 | 1.28 | 1.18 | 0.79 | 0.041 / 0.086 | có |
+| distant_surf | 1 | 14 | 0.05 | 0.08 | 1.51 | 1.18 | 0.61 | 0.039 / 0.086 | có |
+| fireplace | 0 | 17 | 0.59 | 0.40 | 3.54 | 3.64 | 5.02 | 0.557 / 0.942 | có |
+| fireplace | 1 | 16 | -0.72 | 0.47 | 3.25 | 3.64 | 1.95 | 0.557 / 0.942 | có |
+| night_insects | 0 | 15 | 0.34 | 0.43 | 2.68 | 2.00 | 0.69 | 0.292 / 0.421 | có |
+| night_insects | 1 | 14 | -0.69 | 0.39 | 1.93 | 2.01 | 2.74 | 0.285 / 0.421 | có |
+| ocean_waves | 0 | 13 | -0.13 | 0.14 | 0.75 | 1.44 | -0.43 | 0.181 / 0.358 | có |
+| ocean_waves | 1 | 14 | 0.55 | 0.11 | 1.24 | 1.44 | 0.61 | 0.089 / 0.358 | có |
+| rain_heavy | 1 | 21 | 0.02 | 0.04 | 1.47 | 0.75 | 1.00 | 0.204 / 0.466 | có |
+| rain_heavy | 2 | 13 | -0.06 | 0.04 | 0.56 | 0.76 | 0.38 | 0.176 / 0.466 | có |
+| rain_leaves | 0 | 20 | 0.46 | 0.49 | 3.08 | 2.52 | 4.16 | 0.442 / 0.877 | có |
+| rain_leaves | 1 | 22 | 0.83 | 0.54 | 2.06 | 2.44 | 0.83 | 0.632 / 0.877 | có |
+| rain_light | 0 | 21 | 1.15 | 1.32 | 4.48 | 3.77 | 1.52 | 0.552 / 0.980 | có |
+| rain_light | 1 | 21 | 2.19 | 1.26 | 4.70 | 3.68 | 3.78 | 0.717 / 0.980 | có |
+| rain_tent | 0 | 13 | 1.59 | 4.41 | 8.63 | 10.64 | 7.66 | 1.058 / 1.571 | có |
+| stream | 0 | 14 | 1.10 | 0.52 | 3.25 | 2.26 | 3.55 | 0.297 / 0.652 | có |
+| stream | 1 | 14 | -0.05 | 0.54 | 2.33 | 2.28 | 2.90 | 0.223 / 0.652 | có |
+| tanpura | 0 | 18 | -0.46 | 0.39 | 1.97 | 2.53 | 0.41 | 0.044 / 0.056 | có |
+| thunder_distant | 0 | 14 | 0.12 | 0.25 | 15.57 | 3.79 | 0.43 | 0.037 / 0.306 | có |
+| waterfall | 0 | 13 | -0.29 | 0.01 | 0.86 | 0.81 | 0.73 | 0.487 / 0.713 | có |
+| waterfall | 1 | 14 | 0.07 | 0.04 | 0.37 | 0.83 | 0.08 | 0.215 / 0.713 | có |
+| wind_chimes | 0 | 16 | 0.25 | 2.15 | 13.33 | 10.48 | 2.85 | 0.188 / 1.159 | có |
+| wind_forest | 0 | 18 | -0.07 | 0.10 | 0.90 | 0.95 | 0.60 | 0.176 / 0.420 | có |
+| wind_forest | 1 | 19 | 0.15 | 0.10 | 2.02 | 1.00 | 0.54 | 0.198 / 0.420 | có |
+| wind_mountain | 0 | 21 | -0.19 | 0.34 | 7.50 | 2.91 | 1.28 | 0.066 / 0.158 | có |
+| wind_mountain | 1 | 20 | -0.31 | 0.44 | 3.34 | 3.09 | 1.79 | 0.066 / 0.158 | có |
+| wind_soft | 0 | 20 | 0.10 | 0.07 | 1.10 | 0.83 | 0.29 | 0.189 / 0.369 | có |
+| wind_soft | 1 | 19 | 0.29 | 0.03 | 0.90 | 0.94 | 0.63 | 0.238 / 0.369 | có |
+| wind_strong | 0 | 19 | 0.99 | 0.57 | 5.49 | 3.25 | 3.13 | 0.037 / 0.080 | có |
+| wind_strong | 1 | 20 | -0.64 | 0.60 | 4.59 | 3.27 | 2.06 | 0.039 / 0.080 | có |
+
+Không lặp: 10 phút, 30 cửa sổ 20 s, tương quan chuẩn hóa lớn nhất giữa hai cửa sổ ở mọi độ trễ (4 kHz). **Bài học:** đoạn texture dài (6–14 s; tanpura 8–20 s) làm gió, chuông, tanpura vượt 0,9 (tanpura 1,000, wind_strong 0,96…), vì nguồn chỉ 67–83 s nên cùng một cơn giật lặp lại dưới dạng nguyên đoạn. Đoạn 3–8 s (gió 4–8, chuông 4–9, mưa 3–8, tanpura 4–8) hạ xuống 0,33–0,86.
+
+| âm | tương quan lớn nhất giữa hai cửa sổ 20 s | underrun | đạt (< 0,9) |
+|---|---|---|---|
+| birds_forest | 0.593 | 0 | có |
+| birds_morning | 0.490 | 0 | có |
+| campfire | 0.486 | 0 | có |
+| cave_drips | 0.897 | 0 | có |
+| crickets | 0.456 | 0 | có |
+| distant_surf | 0.767 | 0 | có |
+| fireplace | 0.447 | 0 | có |
+| night_insects | 0.677 | 0 | có |
+| ocean_waves | 0.783 | 0 | có |
+| rain_heavy | 0.619 | 0 | có |
+| rain_leaves | 0.333 | 0 | có |
+| rain_light | 0.433 | 0 | có |
+| rain_tent | 0.670 | 0 | có |
+| singing_bowl | 1.000 | 0 | KHÔNG |
+| stream | 0.533 | 0 | có |
+| tanpura | 0.684 | 0 | có |
+| thunder_distant | 0.978 | 0 | KHÔNG |
+| waterfall | 0.793 | 0 | có |
+| wind_chimes | 0.733 | 0 | có |
+| wind_forest | 0.543 | 0 | có |
+| wind_mountain | 0.775 | 0 | có |
+| wind_soft | 0.549 | 0 | có |
+| wind_strong | 0.856 | 0 | có |
+
+### 7.4 Cần chủ nhân quyết
+
+1. **`singing_bowl` và `thunder_distant` lặp (1,000 và 0,971):** kho sự kiện nhỏ (2 tiếng chuông, 6 tiếng sấm) nên trong 10 phút cùng một tiếng được phát lại nguyên vẹn (cùng một bản thu, chỉ khác pan và ±3 dB). Đây không phải vòng lặp theo chu kỳ, nhưng tai nhận ra nếu nghe lâu. Cách giảm, thuộc engine: biến thiên cao độ nhẹ theo từng sự kiện (±2–3% `rate`), hoặc đảo/đổi kênh. Không làm được từ `recordings.json`.
+2. **`cave_drips` thấp hơn các âm khác ~9 dB** (RMS −29,6, đỉnh −1): giọt hang thật có hệ số đỉnh ~30 dB; tăng nữa chỉ làm đỉnh giọt bị trần mềm cắt. Vẫn dùng bản thu theo yêu cầu của lead. Nếu muốn ngang các âm khác phải giữ thuật toán (xóa mục `cave_drips`), hoặc chấp nhận nghe nhỏ và tăng âm lượng lớp.
+3. **`tanpura`:** `tempo` chỉ điều khiển qua lớp thuật toán chạy kèm (tắt dưới 0,4); ở mặc định chỉ nghe bản thu. `tempo` 1 thêm tiếng gảy tổng hợp, có thể nghe lệch phong cách với bản thu: cần chủ nhân nghe.
+4. **Chưa nghe bằng tai:** mọi kết luận là số đo. Mức vang `wet`, độ tự nhiên của chỗ nối ở chim và lửa, độ giật của gió khi `gustiness` cao cần nghe.
