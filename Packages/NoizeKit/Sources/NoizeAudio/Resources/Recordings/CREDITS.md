@@ -55,12 +55,19 @@ fire-crackling; các bản còn lại theo CREDITS.md của kho nguồn. CC0 kh�
 
 ### Thêm ở đợt 5
 
-Tải bản preview HQ (`cdn.freesound.org/previews/…-hq.mp3`) trực tiếp từ Freesound ngày 14/12/2026, không cắt, không mã hóa lại.
+Tải bản preview HQ (`cdn.freesound.org/previews/…-hq.mp3`) trực tiếp từ Freesound ngày 14/12/2026, không mã hóa lại;
+chỉ cắt (theo khung MP3) khi bảng ghi rõ.
 Giấy phép CC0 1.0 đã đối chiếu trên trang Freesound của từng âm.
 
 | File | Bản gốc | Người thu |
 | --- | --- | --- |
 | water-brook-gurgle.mp3 | natural brook gurgling — https://freesound.org/people/Garuda1982/sounds/639128/ (mono, mic shotgun đặt sát suối) | Garuda1982 |
+| rain-monsoon-muine.mp3 | Mũi Né Phan Thiet - Heavy Monsson rain — https://freesound.org/people/Marschal/sounds/748463/ (mưa rào ở Mũi Né, Việt Nam) | Marschal |
+| rain-tin-medium.mp3 | Medium rain on a tin roof — https://freesound.org/people/Sassaby/sounds/771981/ | Sassaby |
+| rain-tin-tropical.mp3 | Rain on metal sheet roof starts at 4 30 and gets louder… — https://freesound.org/people/felix.blume/sounds/673487/ (French Guiana; chỉ lấy khoảng 100 s quanh phút thứ 5, tải theo HTTP Range, cắt đúng khung MP3, không mã hóa lại) | felix.blume |
+| rain-tin-heavy.mp3 | 230729 Rain, on metallic tin roof, heavy med light, rolling thunder… — https://freesound.org/people/TRP/sounds/717874/ (chỉ lấy khoảng 80 s quanh phút thứ 5, cách cắt như trên) | TRP |
+| rain-leaves-close.mp3 | Rain, on leaves, close up, popping, brittle, NOTL, 2011.wav — https://freesound.org/people/TRP/sounds/577303/ | TRP |
+| rain-porch-plants.mp3 | rain on plants and porch and ground.flac — https://freesound.org/people/kyles/sounds/637783/ | kyles |
 
 ## Dùng cho âm nào
 
@@ -81,9 +88,15 @@ Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-rec
 | fire-forest.mp3 | texture | campfire (nền), fireplace (nền) |
 | ocean-gentle.mp3 | cycles | ocean_waves (nền), distant_surf (nền) |
 | ocean-waves.mp3 | cycles | ocean_waves (nền), distant_surf (nền) |
-| rain-forest.mp3 | texture | rain_light (nền), rain_leaves (nền), rain_heavy (nền) |
-| rain-heavy.mp3 | texture | rain_light (nền), rain_leaves (nền), rain_heavy (nền) |
+| rain-forest.mp3 | texture | rain_light (nền), rain_leaves (nền, mưa nhẹ) |
+| rain-heavy.mp3 | texture | rain_light (nền, mưa to), rain_leaves (nền, mưa to), rain_heavy (nền, mưa nhẹ hơn) |
+| rain-leaves-close.mp3 | texture | rain_leaves (nền chính) |
+| rain-monsoon-muine.mp3 | texture | rain_heavy (nền chính) |
+| rain-porch-plants.mp3 | texture | rain_light (nền, mưa nhẹ) |
 | rain-tent.mp3 | texture | rain_tent (nền) |
+| rain-tin-heavy.mp3 | texture | rain_tin_roof (nền, mưa to) |
+| rain-tin-medium.mp3 | texture | rain_tin_roof (nền, mưa nhẹ) |
+| rain-tin-tropical.mp3 | texture | rain_tin_roof (nền chính) |
 | river-babbling.mp3 | texture | stream (nền), waterfall (nền) |
 | river-flowing.mp3 | texture | stream (nền) |
 | storm-downpour.mp3 | texture | rain_heavy (nền) |

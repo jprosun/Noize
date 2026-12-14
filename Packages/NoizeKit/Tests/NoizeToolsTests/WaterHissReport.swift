@@ -5,12 +5,17 @@
 //   NOIZE_WATER_SECONDS=60               render length per sound
 //   NOIZE_WATER_PARAMS=flow=0.2          overrides for every rendered sound (to measure a slider position)
 //   NOIZE_WATER_LAYERS=1                 per-layer band levels of the algorithmic engines (debugLayers)
+//   NOIZE_WATER_SEEDS=42,43              algorithmic sounds: RMS per seed (spread of the level over seeds)
 // Metrics (mono mix, after the first 2 s):
 //   hiss  = 10·log10(E(4–16 kHz) / E(200 Hz–4 kHz)) of the long-term spectrum. Lower = less hiss.
 //   tonal = mean over frames of −10·log10(spectral flatness) of the 200 Hz–4 kHz spectrum whitened by the long-term
 //           spectrum, minus the stationary-noise value (≈ 2.5 dB). 0 = noise only; higher = pitched events (bubbles,
 //           plinks) stand out of the noise.
 //   spike = p95 − p50 of the 200 Hz–4 kHz band level in 5.3 ms frames (dB): how far events rise over the bed.
+//   spikeHi = the same in 2–8 kHz: how clearly single rain drops stand out of the rain bed.
+//   var2, var10 = standard deviation (dB) of the RMS level in 2 s and 10 s windows (hop 1 s): low = "even", steady.
+//   swing = p95 − p5 of the 2 s window levels (dB): how far the sound surges and eases (rain: keep within ±3 dB).
+// Wave 5 rain group: the same tool, NOIZE_WATER_ONLY takes any sound id, NOIZE_WATER_SET=rain picks the rain sounds.
 import Foundation
 import Testing
 import NoizeCore
@@ -29,6 +34,34 @@ enum WaterHissMetrics {
         var tonal: Double
         var spike: Double
         var centroid: Double
+        var spikeHi: Double = 0
+        var var2: Double = 0
+        var var10: Double = 0
+        var swing: Double = 0
+    }
+
+    /// RMS level (dB) of stereo windows of `window` seconds, every `hop` seconds.
+    static func windowLevels(left: [Float], right: [Float], sampleRate: Double, window: Double, hop: Double) -> [Double] {
+        let w = Int(window * sampleRate), h = max(1, Int(hop * sampleRate))
+        var out: [Double] = []
+        var start = 0
+        while start + w <= left.count {
+            var e = 0.0
+            for i in start..<(start + w) { e += Double(left[i]) * Double(left[i]) + Double(right[i]) * Double(right[i]) }
+            out.append(10 * log10(max(e / Double(2 * w), 1e-30)))
+            start += h
+        }
+        return out
+    }
+
+    static func stdDev(_ values: [Double]) -> Double {
+        guard values.count > 1 else { return 0 }
+        let mean = values.reduce(0, +) / Double(values.count)
+        return (values.map { ($0 - mean) * ($0 - mean) }.reduce(0, +) / Double(values.count - 1)).squareRoot()
+    }
+
+    static func percentile(_ sorted: [Double], _ p: Double) -> Double {
+        sorted.isEmpty ? 0 : sorted[Int((Double(sorted.count - 1) * p).rounded())]
     }
 
     /// Power spectra of `samples` in frames of `size` (Hann), hop `size / 2`. Index [frame][bin].
@@ -110,7 +143,22 @@ enum WaterHissMetrics {
             return 10 * log10(max(e, 1e-30))
         }.sorted()
         let spike = fine.isEmpty ? 0 : fine[Int(Double(fine.count - 1) * 0.95)] - fine[fine.count / 2]
-        return Result(rms: rms, gated: gated, peak: peak, hiss: hiss, hiss8k: hiss8k, tonal: tonal, spike: spike, centroid: centroid)
+        let hlo = Int((2000 / smallBin).rounded(.up)), hhi = Int((8000 / smallBin).rounded(.down))
+        let fineHi = small.map { frame -> Double in
+            var e = 0.0
+            for k in hlo...hhi { e += Double(frame[k]) }
+            return 10 * log10(max(e, 1e-30))
+        }.sorted()
+        let spikeHi = fineHi.isEmpty ? 0 : percentile(fineHi, 0.95) - percentile(fineHi, 0.5)
+        let w2 = windowLevels(left: l, right: r, sampleRate: sampleRate, window: 2, hop: 1)
+        let w10 = windowLevels(left: l, right: r, sampleRate: sampleRate, window: 10, hop: 1)
+        let sorted2 = w2.sorted()
+        var result = Result(rms: rms, gated: gated, peak: peak, hiss: hiss, hiss8k: hiss8k, tonal: tonal, spike: spike, centroid: centroid)
+        result.spikeHi = spikeHi
+        result.var2 = stdDev(w2)
+        result.var10 = stdDev(w10)
+        result.swing = percentile(sorted2, 0.95) - percentile(sorted2, 0.05)
+        return result
     }
 
     /// Mean whitened flatness of stationary Gaussian noise in this measurement (subtracted so noise reads 0).
@@ -132,7 +180,7 @@ private struct WaterRig {
     /// Seconds spent inside `render` calls (the audio thread's share; decoding runs in `feed`, on the feeder thread in the app).
     final class Timer { var renderSeconds = 0.0 }
 
-    func render(_ id: String, seconds: Double, overrides: [String: Double], timer: Timer = Timer()) throws -> (left: [Float], right: [Float], recorded: Bool) {
+    func render(_ id: String, seconds: Double, overrides: [String: Double], timer: Timer = Timer(), seed: UInt64? = nil) throws -> (left: [Float], right: [Float], recorded: Bool) {
         guard let sound = catalog.sound(id), let kind = EngineKind(rawValue: sound.engine) else { throw CocoaError(.featureUnsupported) }
         let resolved = catalog.resolvedParams(for: sound, overrides: overrides.filter { catalog.engines[sound.engine]?.params[$0.key] != nil })
         if let plan = library.plan(for: id) {
@@ -162,7 +210,7 @@ private struct WaterRig {
             return (left, right, true)
         }
         let params = resolved.mapValues { Float($0) }
-        let config = GeneratorConfig(sampleRate: hissFs, seed: fnv1a64(id), variant: sound.variant, params: params)
+        let config = GeneratorConfig(sampleRate: hissFs, seed: seed ?? fnv1a64(id), variant: sound.variant, params: params)
         let t0 = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
         let out = RenderHarness.render(GeneratorFactory.make(kind, config: config), sampleRate: hissFs, seconds: seconds, blockSize: 512)
         timer.renderSeconds += Double(clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - t0) * 1e-9
@@ -173,6 +221,7 @@ private struct WaterRig {
 @Suite(.serialized) struct WaterHissReport {
     static let waterIDs = ["stream", "waterfall", "fountain", "ocean_waves", "lake_lapping", "distant_surf", "cave_drips",
                            "after_rain", "underwater", "aquarium"]
+    static let rainIDs = ["rain_light", "rain_heavy", "rain_leaves", "rain_tent", "thunder_distant", "rain_tin_roof", "rain_window"]
 
     private static var env: [String: String] { ProcessInfo.processInfo.environment }
 
@@ -185,10 +234,9 @@ private struct WaterRig {
             let kv = pair.split(separator: "=")
             if kv.count == 2, let v = Double(kv[1]) { overrides[String(kv[0])] = v }
         }
-        var ids = Self.waterIDs
+        var ids = Self.env["NOIZE_WATER_SET"] == "rain" ? Self.rainIDs : Self.waterIDs
         if let only = Self.env["NOIZE_WATER_ONLY"], !only.isEmpty {
-            let wanted = Set(only.split(separator: ",").map(String.init))
-            ids = ids.filter { wanted.contains($0) }
+            ids = only.split(separator: ",").map(String.init).filter { rig.catalog.sound($0) != nil }   // "-": files only
         }
         func f(_ v: Double, _ d: Int = 1) -> String { WaterHissMetrics.f(v, d) }
         // Reference: white and pink noise through the same metric.
@@ -197,14 +245,23 @@ private struct WaterRig {
         let w = WaterHissMetrics.measure(left: noise, right: noise, sampleRate: hissFs, skipSeconds: 0)
         print("water hiss REF white: hiss \(f(w.hiss)) tonal \(f(w.tonal, 2)) spike \(f(w.spike))")
         if !ids.isEmpty {
-            print("water hiss | âm | nguồn | RMS | có cổng | đỉnh | hiss>4k | hiss>8k | tonal | spike | centroid |")
+            print("water hiss | âm | nguồn | RMS | có cổng | đỉnh | hiss>4k | hiss>8k | tonal | spike | centroid | render | spikeHi | var2 | var10 | swing |")
         }
         for id in ids {
             let timer = WaterRig.Timer()
             let out = try rig.render(id, seconds: seconds, overrides: overrides, timer: timer)
             let m = WaterHissMetrics.measure(left: out.left, right: out.right, sampleRate: hissFs)
             let cpu = timer.renderSeconds * 60 / seconds
-            print("water hiss | \(id) | \(out.recorded ? "bản thu" : "thuật toán") | \(f(m.rms)) | \(f(m.gated)) | \(f(m.peak)) | \(f(m.hiss)) | \(f(m.hiss8k)) | \(f(m.tonal, 2)) | \(f(m.spike)) | \(f(m.centroid, 0)) | render \(f(cpu, 3)) s/60 s |")
+            print("water hiss | \(id) | \(out.recorded ? "bản thu" : "thuật toán") | \(f(m.rms)) | \(f(m.gated)) | \(f(m.peak)) | \(f(m.hiss)) | \(f(m.hiss8k)) | \(f(m.tonal, 2)) | \(f(m.spike)) | \(f(m.centroid, 0)) | render \(f(cpu, 3)) s/60 s | \(f(m.spikeHi)) | \(f(m.var2, 2)) | \(f(m.var10, 2)) | \(f(m.swing)) |")
+        }
+        for seedText in (Self.env["NOIZE_WATER_SEEDS"] ?? "").split(separator: ",") {
+            guard let seed = UInt64(seedText) else { continue }
+            for id in ids {
+                let out = try rig.render(id, seconds: seconds, overrides: overrides, seed: seed)
+                guard !out.recorded else { continue }
+                let m = WaterHissMetrics.measure(left: out.left, right: out.right, sampleRate: hissFs)
+                print("water seed | \(id) | seed \(seed) | RMS \(f(m.rms)) | peak \(f(m.peak)) | var10 \(f(m.var10, 2)) | swing \(f(m.swing)) |")
+            }
         }
         for path in (Self.env["NOIZE_WATER_FILES"] ?? "").split(separator: ",").map(String.init) where !path.isEmpty {
             let audio = try RecordingAudio.load(URL(fileURLWithPath: path))
@@ -218,7 +275,9 @@ private struct WaterRig {
             mags.sort()
             let p999 = 20 * log10(Double(max(mags[Int(Double(mags.count - 1) * 0.999)], 1e-9)))
             print("water file crest | \(name) | at −20 RMS: peak \(f(m.peak - m.rms - 20)) dBFS, p99.9 \(f(p999)) dBFS, samples > 0.7: \(f(hot * 100, 3)) %")
-            print("water file | \(name) | \(f(audio.duration)) s \(audio.channels.count) ch \(Int(audio.sampleRate)) Hz | RMS \(f(m.rms)) peak \(f(m.peak)) | hiss \(f(m.hiss)) hiss8k \(f(m.hiss8k)) tonal \(f(m.tonal, 2)) spike \(f(m.spike)) centroid \(f(m.centroid, 0))")
+            print("water file | \(name) | \(f(audio.duration)) s \(audio.channels.count) ch \(Int(audio.sampleRate)) Hz | RMS \(f(m.rms)) peak \(f(m.peak)) | hiss \(f(m.hiss)) hiss8k \(f(m.hiss8k)) tonal \(f(m.tonal, 2)) spike \(f(m.spike)) centroid \(f(m.centroid, 0)) | spikeHi \(f(m.spikeHi)) var2 \(f(m.var2, 2)) var10 \(f(m.var10, 2)) swing \(f(m.swing))")
+            let env = WaterHissMetrics.windowLevels(left: left, right: right, sampleRate: audio.sampleRate, window: 2, hop: 2)
+            print("water file env2 \(name) (2 s levels from 0 s): " + env.map { f($0, 0) }.joined(separator: " "))
             // 5 s windows: where the hiss is worst (for `exclude`).
             let window = Int(5 * audio.sampleRate)
             var rows: [String] = []

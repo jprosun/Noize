@@ -88,6 +88,13 @@ enum RecordingProfiles {
         "thunder-6": .init(kind: .oneshot),
         // Wave 5 WATER: close-mic brook gurgle (pitched bubbles) for stream and waterfall detail.
         "water-brook-gurgle": .init(kind: .texture, segmentSeconds: [4, 9]),
+        // Wave 5 rain: tropical and Vietnamese rain (monsoon downpour, tin roofs, close leaves, porch).
+        "rain-monsoon-muine": .init(kind: .texture, segmentSeconds: [5, 12]),
+        "rain-tin-medium": .init(kind: .texture, segmentSeconds: [5, 12]),
+        "rain-tin-tropical": .init(kind: .texture, segmentSeconds: [5, 12]),
+        "rain-tin-heavy": .init(kind: .texture, segmentSeconds: [6, 14]),
+        "rain-leaves-close": .init(kind: .texture, segmentSeconds: [3, 7]),
+        "rain-porch-plants": .init(kind: .texture, segmentSeconds: [3, 7]),
     ]
 }
 
