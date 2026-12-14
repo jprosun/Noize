@@ -15,10 +15,10 @@ let package = Package(
         .target(name: "CNoizeAtomics"),
         .target(name: "NoizeDSP", dependencies: ["CNoizeAtomics"]),
         .target(name: "NoizeCore", resources: [.process("Resources")]),
-        .target(name: "NoizeAudio", dependencies: ["NoizeDSP", "NoizeCore"]),
+        .target(name: "NoizeAudio", dependencies: ["NoizeDSP", "NoizeCore"], resources: [.copy("Resources/Recordings")]),
         .testTarget(name: "NoizeDSPTests", dependencies: ["NoizeDSP"]),
         .testTarget(name: "NoizeCoreTests", dependencies: ["NoizeCore"]),
         .testTarget(name: "NoizeAudioTests", dependencies: ["NoizeAudio", "NoizeDSP", "NoizeCore"]),
-        .testTarget(name: "NoizeToolsTests", dependencies: ["NoizeDSP", "NoizeCore"]),
+        .testTarget(name: "NoizeToolsTests", dependencies: ["NoizeDSP", "NoizeCore", "NoizeAudio"]),
     ]
 )

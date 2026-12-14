@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "recordings": {
+    "birds-dawn": {
+      "file": "birds-dawn.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "birds-forest": {
+      "file": "birds-forest.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "bowl-1": {
+      "file": "bowl-1.mp3",
+      "kind": "oneshot",
+      "gainDb": 0.0
+    },
+    "bowl-2": {
+      "file": "bowl-2.mp3",
+      "kind": "oneshot",
+      "gainDb": 0.0
+    },
+    "cave-echo": {
+      "file": "cave-echo.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "cave-natural": {
+      "file": "cave-natural.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "chimes": {
+      "file": "chimes.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "crickets-close": {
+      "file": "crickets-close.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "crickets-night": {
+      "file": "crickets-night.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "fire-crackling": {
+      "file": "fire-crackling.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "fire-forest": {
+      "file": "fire-forest.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "ocean-gentle": {
+      "file": "ocean-gentle.mp3",
+      "kind": "cycles",
+      "gainDb": 0.0
+    },
+    "ocean-waves": {
+      "file": "ocean-waves.mp3",
+      "kind": "cycles",
+      "gainDb": 0.0
+    },
+    "rain-forest": {
+      "file": "rain-forest.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "rain-heavy": {
+      "file": "rain-heavy.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "rain-tent": {
+      "file": "rain-tent.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "river-babbling": {
+      "file": "river-babbling.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "river-flowing": {
+      "file": "river-flowing.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "storm-downpour": {
+      "file": "storm-downpour.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "storm-thunder": {
+      "file": "storm-thunder.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "tanpura": {
+      "file": "tanpura.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "thunder-1": {
+      "file": "thunder-1.mp3",
+      "kind": "oneshot",
+      "gainDb": 0.0
+    },
+    "thunder-2": {
+      "file": "thunder-2.mp3",
+      "kind": "oneshot",
+      "gainDb": 0.0
+    },
+    "thunder-3": {
+      "file": "thunder-3.mp3",
+      "kind": "oneshot",
+      "gainDb": 0.0
+    },
+    "thunder-4": {
+      "file": "thunder-4.mp3",
+      "kind": "oneshot",
+      "gainDb": 0.0
+    },
+    "thunder-5": {
+      "file": "thunder-5.mp3",
+      "kind": "oneshot",
+      "gainDb": 0.0
+    },
+    "thunder-6": {
+      "file": "thunder-6.mp3",
+      "kind": "oneshot",
+      "gainDb": 0.0
+    },
+    "waterfall": {
+      "file": "waterfall.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "wind-howling": {
+      "file": "wind-howling.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    },
+    "wind-trees": {
+      "file": "wind-trees.mp3",
+      "kind": "texture",
+      "gainDb": 0.0
+    }
+  },
+  "sounds": {}
+}

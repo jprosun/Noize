@@ -1,6 +1,6 @@
 # Noize — hướng dẫn cho Claude Code
 
-Noize là app iOS gốc phát tiếng ồn màu và âm thiên nhiên **tạo bằng thuật toán theo thời gian thực**, chỉnh tần số (Hz) chi tiết, trộn tối đa 8 lớp, có hẹn giờ ngủ, Pomodoro, thiền có chuông và bài thở. App chỉ dùng cá nhân: build từ Xcode, cài thẳng lên iPhone của chủ nhân (iOS 16.2), không App Store, không mạng.
+Noize là app iOS gốc phát tiếng ồn màu và âm thiên nhiên (**bản thu thật CC0** cho âm có bản thu, **thuật toán theo thời gian thực** cho phần còn lại), chỉnh tần số (Hz) chi tiết, trộn tối đa 8 lớp, có hẹn giờ ngủ, Pomodoro, thiền có chuông và bài thở. App chỉ dùng cá nhân: build từ Xcode, cài thẳng lên iPhone của chủ nhân (iOS 16.2), không App Store, không mạng.
 
 ## Bắt đầu
 
@@ -24,6 +24,7 @@ Noize là app iOS gốc phát tiếng ồn màu và âm thiên nhiên **tạo b�
 | `docs/06-KIEN-TRUC.md` | Module, thư mục và chủ sở hữu, luồng, đồ thị âm, lệnh build | Tất cả |
 | `docs/07-KE-HOACH-AGENT.md` | Đội agent, đợt, thẻ việc, luật phối hợp | lead, tất cả |
 | `docs/08-KIEM-THU.md` | Chiến lược test, nghe thử, checklist trên iPhone | qa, lead |
+| `docs/10-BAN-THU.md` | Bản thu đóng gói, `recordings.json`, engine bản thu, ánh xạ tham số | engine, noize-sound-recorded, qa, lead |
 | `docs/09-CAI-LEN-IPHONE.md` | Cài lên iPhone iOS 16.2 bằng Apple ID miễn phí | lead, chủ nhân |
 | `design/` | Mockup hướng giao diện, icon gốc | UI |
 
@@ -31,7 +32,7 @@ Noize là app iOS gốc phát tiếng ồn màu và âm thiên nhiên **tạo b�
 
 1. **iOS tối thiểu 16.0.** Cấm API chỉ có từ iOS 17: `@Observable`, SwiftData, `.sensoryFeedback`, `ContentUnavailableView`, `.symbolEffect`, `.scrollTargetBehavior`, `.containerRelativeFrame`, `.scrollPosition(id:)`, `.inspector`, `onChange(of:initial:_:)` hai tham số, macro `#Preview`, TipKit, widget tương tác. Dùng `ObservableObject` + `@Published`, `NavigationStack`, `PreviewProvider`.
 2. **Không thư viện bên thứ ba.** Không gọi mạng, không analytics, không tài khoản.
-3. **Không thêm file âm vào app.** Âm có sẵn đều tạo bằng thuật toán trong `NoizeDSP`; âm thật chỉ đến từ tính năng nhập của người dùng.
+3. **File âm chỉ ở một chỗ.** Bản thu đóng gói (CC0) chỉ nằm trong `Packages/NoizeKit/Sources/NoizeAudio/Resources/Recordings/`, khai báo trong `recordings.json` và ghi nguồn trong `CREDITS.md` cùng thư mục. Âm có bản thu phát từ bản thu, giữ nguyên id và thanh chỉnh; âm còn lại tạo bằng thuật toán trong `NoizeDSP`. Xem `docs/10-BAN-THU.md`.
 4. **Luật thời gian thực** trong mọi đường render: xem `docs/06-KIEN-TRUC.md`.
 5. **Sở hữu file và hợp đồng:** xem `docs/07-KE-HOACH-AGENT.md` mục 5. Hợp đồng gồm mọi thư mục `Contracts/`, `Packages/NoizeKit/Sources/NoizeCore/Resources/`, `App/AppModel.swift`, `App/NoizeApp.swift`, `project.yml`, `Package.swift`.
 6. **Ngôn ngữ:** chuỗi hiện cho người dùng là tiếng Việt có dấu; code, tên biến, commit, log tiếng Anh.
