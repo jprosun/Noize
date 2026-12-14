@@ -67,8 +67,12 @@ enum RecordingProfiles {
         "night-frogs-calls": .init(kind: .oneshot),
         "night-owl-air": .init(kind: .texture, segmentSeconds: [5, 12], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
         "night-cat-purr": .init(kind: .texture, segmentSeconds: [4, 9], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
-        "cave-natural": .init(kind: .oneshot, cuts: .drips),
-        "cave-echo": .init(kind: .oneshot, cuts: .drips),
+        // Wave 6 CAVE (docs/progress/noize-w6-cave.md): one pool of separate drips cut from real cave recordings (cuts come
+        // from the build script, so no drip detection here) and three quiet cave beds (air, distant water, a large chamber).
+        "cave-drips": .init(kind: .oneshot),
+        "cave-air-sandstone": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "cave-air-stream": .init(kind: .texture, segmentSeconds: [6, 14], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "cave-air-chamber": .init(kind: .texture, segmentSeconds: [4, 9], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
         "chimes": .init(kind: .texture, segmentSeconds: [4, 9], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false, root: .strongest),
         "tanpura": .init(kind: .texture, segmentSeconds: [4, 8], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, root: .lowestNearStrongest),
         // Wave 5 TRAVEL. Steady drones and washes keep the default loudness rules; a pass-by one-shot is one vehicle, a bed with vehicles in it keeps them.

@@ -24,8 +24,6 @@ fire-crackling; các bản còn lại theo CREDITS.md của kho nguồn. CC0 kh�
 | river-babbling.mp3 | Murmuring Stream — https://freesound.org/people/borralbi/sounds/337614/ | borralbi |
 | river-flowing.mp3 | River in Icelandic nature (ambience, 5 minutes) — https://freesound.org/people/askeseverin/sounds/376202/ | askeseverin |
 | waterfall.mp3 | Þingvellir waterfall hard 2.wav — https://freesound.org/people/dikolson/sounds/130231/ | dikolson |
-| cave-echo.mp3 | Water Dripping in Cave.wav — https://freesound.org/people/Sclolex/sounds/177958/ | Sclolex |
-| cave-natural.mp3 | Drops in the small cave — https://freesound.org/people/Selector/sounds/402929/ | Selector |
 | fire-crackling.mp3 | crackling_fire_021012.wav — https://freesound.org/people/moxobna/sounds/145774/ | moxobna |
 | fire-forest.mp3 | campfire in a forest at night.wav — https://freesound.org/people/Duophonic/sounds/248303/ | Duophonic |
 | chimes.mp3 | Wind chimes 1 — https://freesound.org/people/giddster/sounds/437337/ | giddster |
@@ -79,8 +77,6 @@ Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-rec
 | bell-bowl-1.mp3 | oneshot | singing_bowl (sự kiện) |
 | bell-bowl-2.mp3 | oneshot | singing_bowl (sự kiện) |
 | bell-bowl-3.mp3 | oneshot | singing_bowl (sự kiện) |
-| cave-echo.mp3 | oneshot | cave_drips (sự kiện) |
-| cave-natural.mp3 | oneshot | cave_drips (sự kiện) |
 | chimes.mp3 | texture | wind_chimes (nền) |
 | fire-crackling.mp3 | texture | campfire (nền), fireplace (nền) |
 | fire-forest.mp3 | texture | campfire (nền), fireplace (nền) |
@@ -190,3 +186,23 @@ Thay `rain-porch-plants.mp3` (mưa hiên, hạt to và gần, chủ nhân nghe n
 | rain-ending-leaves.mp3 | rain drips on wet leaves.flac — https://freesound.org/people/kyles/sounds/452297/ | kyles | 0–86 | rain_ending (nền, gần tạnh) |
 | rain-ending-drizzle.mp3 | Light rain — https://freesound.org/people/morsine/sounds/607070/ (Tehran) | morsine | cả bản (87 s) | rain_ending (nền, còn mưa nhỏ) |
 | rain-ending-gutter.mp3 | Water dripping on rain gutter — https://freesound.org/people/majkanolan/sounds/384971/ | majkanolan | 7–51, 99 giọt cắt rời | rain_ending (sự kiện, giọt máng xối) |
+
+## Đợt 6 · nhóm CAVE (cave-…)
+
+Bốn file `cave-*.mp3` thay hai file cũ của `cave_drips`: `cave-echo.mp3` (Sclolex 177958, bản người thu ghi là đã xử lý hiệu ứng nặng) và `cave-natural.mp3` (Selector 402929, cắt nguyên đoạn). Hai file cũ đã xóa cùng các hàng của chúng ở hai bảng trên. Bản gốc là bản nghe thử chất lượng cao của Freesound (`cdn.freesound.org/previews/.../*-hq.mp3`). Giấy phép: mọi bản gốc là **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/), đã đối chiếu dòng giấy phép trên trang từng âm ngày 15/12/2026.
+
+`cave-drips.mp3` là 381 giọt nước cắt rời từ chín bản thu hang thật: mỗi giọt lọc bỏ tần thấp (150 Hz, 200 Hz với 682524 và 725340), giảm ồn phổ nhẹ, nén đỉnh 3–5 dB, fade vào 4 ms và fade ra 60–300 ms theo đuôi vang, đặt cách nhau 30 ms, mã hóa MP3 128 kbps. Ba file nền là không khí hang (đã cắt bỏ giọt nổi bật ở bản sa thạch), lọc nhẹ tần thấp, mã hóa 96 kbps. Cách làm và số đo: `docs/progress/noize-w6-cave.md`.
+
+| File | Bản gốc | Người thu | Đoạn dùng | Âm dùng |
+| cave-drips.mp3 | Teufelsfelsen Cave Dripping Water – Distant Aircraft Overflight (Pirmasens Field Recording) - 20250814_006 — https://freesound.org/people/TSP-Talk/sounds/843936/ | TSP-Talk | 200 giọt (bỏ 75–160 s có máy bay, 250–300 và 450–472 s có tiếng động trầm) | cave_drips (sự kiện) |
+| cave-drips.mp3 | Drops in the small cave — https://freesound.org/people/Selector/sounds/402929/ | Selector | 50 giọt | cave_drips (sự kiện) |
+| cave-drips.mp3 | Quarry Tunnel Ambience 3, Echoey Wet Droplets — https://freesound.org/people/ecfike/sounds/476316/ | ecfike | 30 giọt | cave_drips (sự kiện) |
+| cave-drips.mp3 | drops_water_cave_sfx.wav — https://freesound.org/people/raph_web3/sounds/682524/ | raph_web3 | 25 giọt | cave_drips (sự kiện) |
+| cave-drips.mp3 | Drop Ice Snow melting Cave ORTF — https://freesound.org/people/Sacha.Julien/sounds/725341/ | Sacha.Julien | 20 giọt | cave_drips (sự kiện) |
+| cave-drips.mp3 | Font d'urle Cave — https://freesound.org/people/Sacha.Julien/sounds/725340/ | Sacha.Julien | 20 giọt | cave_drips (sự kiện) |
+| cave-drips.mp3 | cave 01 — https://freesound.org/people/rucisko/sounds/343742/ | rucisko | 15 giọt | cave_drips (sự kiện) |
+| cave-drips.mp3 | cave dripping water — https://freesound.org/people/mentos987/sounds/818888/ | mentos987 | 15 giọt | cave_drips (sự kiện) |
+| cave-drips.mp3 | Many drops of water in a big cave (Karstic system Ojo Guareña, Burgos, Spain) — https://freesound.org/people/nomadas/sounds/609161/ | nomadas | 6 giọt | cave_drips (sự kiện) |
+| cave-air-sandstone.mp3 | Teufelsfelsen Cave Dripping Water (như trên) — https://freesound.org/people/TSP-Talk/sounds/843936/ | TSP-Talk | 0,5–75, 160–250, 300–450, 472–496,5 s, đã **cắt bỏ các giọt nổi bật** (còn 130 s không khí hang) | cave_drips (nền, `space` thấp) |
+| cave-air-stream.mp3 | Cave water drops.wav — https://freesound.org/people/aurelien.leveque/sounds/417631/ | aurelien.leveque | 0,5–89,5 s (dòng nước xa trong hang) | cave_drips (nền, `space` vừa) |
+| cave-air-chamber.mp3 | Many drops of water in a big cave (như trên) — https://freesound.org/people/nomadas/sounds/609161/ | nomadas | 2–46 s (gian hang lớn) | cave_drips (nền, `space` cao) |
