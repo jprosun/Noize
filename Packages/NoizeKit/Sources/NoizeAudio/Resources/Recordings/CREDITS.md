@@ -37,6 +37,15 @@ fire-crackling; các bản còn lại theo CREDITS.md của kho nguồn. CC0 kh�
 | bowl-2.mp3 | singing bell hit 2.wav — https://freesound.org/people/ryancacophony/sounds/202017/ | ryancacophony |
 | tanpura.mp3 | Tambura_Eb_fat.aiff — https://freesound.org/people/Kaczinski/sounds/506312/ | Kaczinski |
 
+### Thêm ở đợt 5
+
+Tải bản preview HQ (`cdn.freesound.org/previews/…-hq.mp3`) trực tiếp từ Freesound ngày 14/12/2026, không cắt, không mã hóa lại.
+Giấy phép CC0 1.0 đã đối chiếu trên trang Freesound của từng âm.
+
+| File | Bản gốc | Người thu |
+| --- | --- | --- |
+| water-brook-gurgle.mp3 | natural brook gurgling — https://freesound.org/people/Garuda1982/sounds/639128/ (mono, mic shotgun đặt sát suối) | Garuda1982 |
+
 ## Dùng cho âm nào
 
 Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-recordings.sh` tạo; cách dùng từng bản thu nằm ở mục `sounds` của `recordings.json` (xem `docs/progress/noize-sound-recorded.md`).
@@ -70,7 +79,8 @@ Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-rec
 | thunder-4.mp3 | oneshot | thunder_distant (sự kiện) |
 | thunder-5.mp3 | oneshot | thunder_distant (sự kiện) |
 | thunder-6.mp3 | oneshot | thunder_distant (sự kiện) |
-| waterfall.mp3 | texture | stream (nền), waterfall (nền) |
+| water-brook-gurgle.mp3 | texture | stream (nền chính), waterfall (nền, lớp chi tiết) |
+| waterfall.mp3 | texture | waterfall (nền) |
 | wind-howling.mp3 | texture | wind_soft (nền), wind_forest (nền), wind_strong (nền), wind_mountain (nền) |
 | wind-trees.mp3 | texture | wind_soft (nền), wind_forest (nền), wind_strong (nền), wind_mountain (nền) |
 

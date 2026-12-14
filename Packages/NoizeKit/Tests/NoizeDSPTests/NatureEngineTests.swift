@@ -802,8 +802,10 @@ extension NatureEngineTests {
             #expect(abs(perSecond - 140) <= 0.12 * 140, "stream: \(perSecond) bubbles/s")
         }
 
+        /// Wave 5 (owner feedback #12, docs/11): the fountain's hiss above 4 kHz was cut and its bubbles made larger, so its
+        /// centroid moved from ≈ 2.7 kHz down to ≈ 1.6 kHz; the range follows.
         @Test(arguments: [RangeCase(id: "stream", low: 900, high: 2800), RangeCase(id: "waterfall", low: 700, high: 2200),
-                          RangeCase(id: "fountain", low: 2000, high: 5500)])
+                          RangeCase(id: "fountain", low: 1200, high: 3000)])
         func testWaterSpectralCentroid(_ c: RangeCase) {
             let l = Probe.tail(Probe.render(c.id, seconds: 32), from: 2).left
             let centroid = SpectrumAnalyzer.centroidHz(l, sampleRate: Probe.fs)

@@ -209,6 +209,14 @@
       "segmentSeconds": [4, 8],
       "crossfadeSeconds": 1,
       "exclude": [[20.25, 22.25], [71.75, 77.75]]
+    },
+    "water-brook-gurgle": {
+      "file": "water-brook-gurgle.mp3",
+      "kind": "texture",
+      "gainDb": 12.0,
+      "trim": [1.2, 71.7],
+      "segmentSeconds": [4, 9],
+      "exclude": [[49.5, 57.5]]
     }
   },
   "sounds": {
@@ -499,15 +507,15 @@
     "stream": {
       "beds": [
         {
-          "rec": "river-flowing",
+          "rec": "water-brook-gurgle",
           "at": 0.0
         },
         {
           "rec": "river-babbling",
-          "at": 0.55
+          "at": 0.6
         },
         {
-          "rec": "waterfall",
+          "rec": "river-flowing",
           "at": 1.0
         }
       ],
@@ -516,16 +524,24 @@
           "control": "bedPosition",
           "map": {
             "param": "flow",
-            "input": [0, 1],
-            "output": [0.0, 0.75]
+            "input": [0.45, 1],
+            "output": [0.0, 1.0]
           }
         },
         {
           "control": "gainDb",
           "map": {
             "param": "flow",
-            "input": [0, 1],
-            "output": [-3.0, 3.0]
+            "input": [0, 0.5],
+            "output": [1.8, 5.4]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "flow",
+            "input": [0.5, 1],
+            "output": [0.0, -1.8]
           }
         },
         {
@@ -533,7 +549,16 @@
           "map": {
             "param": "flow",
             "input": [0, 1],
-            "output": [-0.2, 0.2]
+            "output": [-0.65, -0.35]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "flow",
+            "input": [0, 1],
+            "output": [3800, 6500],
+            "curve": "log"
           }
         }
       ]
@@ -545,6 +570,10 @@
           "at": 0.0
         },
         {
+          "rec": "water-brook-gurgle",
+          "at": 0.5
+        },
+        {
           "rec": "waterfall",
           "at": 1.0
         }
@@ -555,7 +584,7 @@
           "map": {
             "param": "flow",
             "input": [0, 1],
-            "output": [0.0, 1.0]
+            "output": [0.0, 0.9]
           }
         },
         {
@@ -563,7 +592,7 @@
           "map": {
             "param": "flow",
             "input": [0, 1],
-            "output": [-5.4, 0.6]
+            "output": [-4.6, 1.4]
           }
         },
         {
@@ -571,7 +600,16 @@
           "map": {
             "param": "flow",
             "input": [0, 1],
-            "output": [-0.2, 0.2]
+            "output": [-0.2, -0.5]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "flow",
+            "input": [0, 1],
+            "output": [12000, 8000],
+            "curve": "log"
           }
         }
       ]
@@ -619,6 +657,14 @@
             "input": [4, 20],
             "output": [1.12, 0.8]
           }
+        },
+        {
+          "control": "tilt",
+          "value": -0.35
+        },
+        {
+          "control": "lowpassHz",
+          "value": 8500.0
         }
       ]
     },
@@ -725,7 +771,7 @@
           "map": {
             "param": "space",
             "input": [0, 1],
-            "output": [14000, 5000],
+            "output": [10000, 4500],
             "curve": "log"
           }
         }

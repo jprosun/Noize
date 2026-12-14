@@ -62,6 +62,8 @@ enum RecordingProfiles {
         "thunder-4": .init(kind: .oneshot),
         "thunder-5": .init(kind: .oneshot),
         "thunder-6": .init(kind: .oneshot),
+        // Wave 5 WATER: close-mic brook gurgle (pitched bubbles) for stream and waterfall detail.
+        "water-brook-gurgle": .init(kind: .texture, segmentSeconds: [4, 9]),
     ]
 }
 

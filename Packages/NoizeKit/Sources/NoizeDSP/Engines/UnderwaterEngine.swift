@@ -6,13 +6,15 @@ import simd
 /// và những chuỗi bọt khí từ người lặn/khe đá: mỗi chuỗi 3–12 bọt lớn (bán kính 2,5–9 mm theo luật lũy thừa, tức
 /// 365–1300 Hz) cách nhau 40–90 ms, mô hình van den Doel với cao độ trượt lên rõ ("bục bục" trầm, nghẹt).
 /// aquarium: ngồi cạnh bể cá. Máy bơm màng rung ở điện lưới 50 Hz (họa âm 100 Hz trội, rè nhẹ) và rung tủ; đá sủi
-/// thả dòng bọt li ti liên tục (0,35–1,6 mm, 2–9 kHz); bọt vỡ lách tách ở mặt nước; máy lọc đổ nước xuống róc rách
-/// (ồn quanh 800 Hz biến động nhanh, giọt và bọt 1,8–5,5 mm); thỉnh thoảng bọt to "bóp". Phòng nhỏ (phản xạ sớm).
+/// thả dòng bọt nhỏ liên tục (0,6–2,4 mm, 1,4–5,5 kHz); bọt vỡ lách tách ở mặt nước (1,2–3,5 kHz); máy lọc đổ nước xuống
+/// róc rách (ồn quanh 800 Hz biến động nhanh, giọt kèm bọt 1,8–5,5 mm); thỉnh thoảng bọt to "bóp". Phòng nhỏ (phản xạ sớm).
+/// Đợt 5 (aquarium): bọt sủi trước đây nhỏ tới 0,35 mm (9 kHz) nghe thành tiếng xì xào, nay lớn hơn; ồn máy lọc nhỏ đi,
+/// giọt máy lọc kéo theo bọt thường hơn, bọt to dày hơn. Biến thể deep giữ nguyên từng bit.
 public final class UnderwaterEngine: SoundGenerator {
     private enum Variant {
         case deep, aquarium
         init(name: String) { self = name == "aquarium" ? .aquarium : .deep }
-        var gain: Float { self == .deep ? 1.6 : 2.85 }
+        var gain: Float { self == .deep ? 1.6 : 2.66 }
     }
 
     /// Bọt chờ phát của chuỗi bọt (deep), tính bằng nhịp điều khiển.
@@ -83,7 +85,7 @@ public final class UnderwaterEngine: SoundGenerator {
                 clockA = AlgoKit.Clock(seed: Rng.derive(seed, 9), sampleRate: fs, rate: Double(200 + 400 * b))
                 clockB = AlgoKit.Clock(seed: Rng.derive(seed, 10), sampleRate: fs, rate: Double(15 + 50 * b))
                 clockC = AlgoKit.Clock(seed: Rng.derive(seed, 11), sampleRate: fs, rate: 55)
-                clockD = AlgoKit.Clock(seed: Rng.derive(seed, 12), sampleRate: fs, rate: Double(0.2 + 1.5 * b))
+                clockD = AlgoKit.Clock(seed: Rng.derive(seed, 12), sampleRate: fs, rate: Double(0.3 + 2 * b))
                 hp.setCutoff(30, sampleRate: fs)
                 band.setBandpass(800, q: 0.8, sampleRate: fs)
                 rumble.setLowpass(110, q: 0.707, sampleRate: fs)
@@ -271,24 +273,24 @@ public final class UnderwaterEngine: SoundGenerator {
         let humOn: Float = debugLayers & 1 != 0 ? 1 : 0
         let filterOn: Float = debugLayers & 4 != 0 ? 1 : 0
         s.gainA.aim(humOn * AlgoKit.db(0.6 * a))                        // máy bơm: dao động rất nhẹ
-        s.gainB.aim(filterOn * 0.36 * AlgoKit.db(5 * tex) * AlgoKit.db(1.5 * c))   // nước máy lọc rơi
+        s.gainB.aim(filterOn * 0.22 * AlgoKit.db(5 * tex) * AlgoKit.db(1.5 * c))   // nước máy lọc rơi
         s.gainC.aim(humOn * 0.16)                                       // rung tủ
         s.clockA.setRate(Double(200 + 400 * b))
         s.clockB.setRate(Double(15 + 50 * b))
-        s.clockD.setRate(Double(0.2 + 1.5 * b))
+        s.clockD.setRate(Double(0.3 + 2 * b))
         let n = AlgoKit.control
         let fizzLevel = 0.1 + 0.25 * b
         for _ in 0..<s.clockA.take(n) {
             s.events += 1
-            let r = BubbleBank.powerLawRadius(minMM: 0.35, maxMM: 1.6, exponent: 2.5, u: s.rng.uniform())
-            let amp = 0.42 * fizzLevel * r * s.rng.range(0.4, 1)
+            let r = BubbleBank.powerLawRadius(minMM: 0.6, maxMM: 2.4, exponent: 2.2, u: s.rng.uniform())
+            let amp = 0.2 * fizzLevel * r * s.rng.range(0.4, 1)
             let pan = s.rng.range(-0.3, 0.3)
             let rise = s.rng.range(0.05, 0.25)
             if debugLayers & 2 != 0 { bubbleBank.trigger(radiusMM: r, amplitude: amp, pan: pan, rise: rise, attackMs: 0.3) }
         }
         for _ in 0..<s.clockB.take(n) {
             // Bọt vỡ ở mặt nước: tiếng tách nhỏ, cao.
-            let hz = s.rng.range(1800, 5500)
+            let hz = s.rng.range(1200, 3500)
             let amp = s.rng.range(0.05, 0.15)
             let pan = s.rng.range(-0.35, 0.35)
             if debugLayers & 8 != 0 {
@@ -302,12 +304,12 @@ public final class UnderwaterEngine: SoundGenerator {
             let hz = s.rng.range(900, 3200)
             let amp = s.rng.range(0.02, 0.06)
             let u = s.rng.uniform()
-            let withBubble = s.rng.chance(0.5)
+            let withBubble = s.rng.chance(0.8)
             guard debugLayers & 4 != 0 else { continue }
             impacts.trigger(frequencyHz: hz, q: 1.3, amplitude: amp, attackMs: 0.1, decayMs: 2.5, click: 0, pan: pan)
             if withBubble {
                 let r = BubbleBank.powerLawRadius(minMM: 1.8, maxMM: 5.5, exponent: 2.2, u: u)
-                bubbleBank.trigger(radiusMM: r, amplitude: 0.012 * r, pan: pan, rise: 0.25, attackMs: 0.5)
+                bubbleBank.trigger(radiusMM: r, amplitude: 0.016 * r, pan: pan, rise: 0.25, attackMs: 0.5)
             }
         }
         for _ in 0..<s.clockD.take(n) {
@@ -315,7 +317,7 @@ public final class UnderwaterEngine: SoundGenerator {
             let pan = s.rng.range(-0.3, 0.3)
             let hz = s.rng.range(300, 700)
             guard debugLayers & 16 != 0 else { continue }
-            bubbleBank.trigger(radiusMM: r, amplitude: 0.16, pan: pan, rise: 0.4, attackMs: 1)
+            bubbleBank.trigger(radiusMM: r, amplitude: 0.2, pan: pan, rise: 0.4, attackMs: 1)
             impacts.trigger(frequencyHz: hz, q: 1.5, amplitude: 0.05, attackMs: 0.5, decayMs: 8, click: 0.3, pan: pan)
         }
     }

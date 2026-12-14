@@ -6,6 +6,8 @@ import simd
 /// rút róc rách qua sỏi: dòng bọt van den Doel (1,5–5 mm) và tiếng tách nhỏ thưa dần, cùng tiếng xả nước tắt dần.
 /// Nền hồ không bao giờ im (ồn hồng tối, sóng lăn tăn xa). Nhịp sóng lệch ±32%, cứ 3–6 con có một con lớn; dao động
 /// chậm kiểu 1/f. `period` áp dụng từ con kế; `size`: độ lớn, độ sáng cú vỗ, độ dày bọt; `distance` (ẩn): lọc xa, vọng.
+/// Đợt 5: tiếng xả nước (ồn) tối và nhỏ đi, tóe cao hạ xuống 1,2–3,2 kHz, cú vỗ và bọt róc rách to hơn để tiếng nước
+/// có cao độ không bị tiếng xì xào trên 4 kHz át.
 final class LakeEngine: AlgoDelegate {
     private struct Wave {
         var active = false
@@ -69,9 +71,9 @@ final class LakeEngine: AlgoDelegate {
             ripple = AlgoKit.Clock(seed: Rng.derive(seed, 7), sampleRate: sampleRate, rate: 2.5)
             untilWave = Double(rng.range(0.1, 0.8)) * sampleRate
             bigIn = 3 + Int(rng.uniform() * 4)
-            washHP.setCutoff(900, sampleRate: sampleRate)
+            washHP.setCutoff(500, sampleRate: sampleRate)
             swashHP.setCutoff(160, sampleRate: sampleRate)
-            washLP.setLowpass(5500, q: 0.707, sampleRate: sampleRate)
+            washLP.setLowpass(2400, q: 0.707, sampleRate: sampleRate)
             bedLP.setLowpass(480, q: 0.707, sampleRate: sampleRate)
             // Thân thuyền gỗ rỗng: mode trầm, Q vừa.
             hull.tune(frequencies: SIMD8(92, 141, 207, 288, 377, 518, 705, 940), q: SIMD8(9, 12, 14, 16, 18, 20, 22, 24),
@@ -81,7 +83,7 @@ final class LakeEngine: AlgoDelegate {
 
     private static let waveCapacity = 4
     private static let pendingCapacity = 16
-    private static let kGain: Float = 19.5
+    private static let kGain: Float = 19.7
     private let sampleRate: Double
     private let seed: UInt64
     private let targets: UnsafeMutablePointer<Float>   // 0 period, 1 size, 2 distance
@@ -220,17 +222,17 @@ final class LakeEngine: AlgoDelegate {
             }
             waves[i] = w
         }
-        s.swashL.aim(1.1 * swL / (1 + 0.9 * swL) * lf(1))
-        s.swashR.aim(1.1 * swR / (1 + 0.9 * swR) * lf(1))
-        s.washL.aim(0.15 * waL * lf(2))
-        s.washR.aim(0.15 * waR * lf(2))
+        s.swashL.aim(1.0 * swL / (1 + 0.9 * swL) * lf(1))
+        s.swashR.aim(1.0 * swR / (1 + 0.9 * swR) * lf(1))
+        s.washL.aim(0.1 * waL * lf(2))
+        s.washR.aim(0.1 * waR * lf(2))
         s.bedGain.aim(0.04 * (1 + 2 * dist) * (0.5 + 0.5 * size) * AlgoKit.db(2 * drift) * lf(4))
         let cut = 380 + 520 * min(1, swL + swR) + 900 * size
         if abs(cut - s.swashCut) > 8 {
             s.swashCut = cut
             s.swashLP.setLowpass(cut, q: 0.6, sampleRate: sampleRate)
         }
-        let dcut = 14_000 * powf(0.1, dist)
+        let dcut = 11_000 * powf(0.1, dist)
         if abs(dcut - s.distCut) > 0.01 * dcut {
             s.distCut = dcut
             s.distLP.setLowpass(dcut, q: 0.707, sampleRate: sampleRate)
@@ -242,7 +244,7 @@ final class LakeEngine: AlgoDelegate {
             let pan = min(max(drainPan + s.rng.range(-0.3, 0.3), -1), 1)
             if s.rng.chance(0.65) {
                 let r = BubbleBank.powerLawRadius(minMM: 1.5, maxMM: 5, exponent: 2.3, u: s.rng.uniform())
-                bubbles.trigger(radiusMM: r, amplitude: 0.009 * r * s.rng.range(0.55, 1) * lf(16), pan: pan,
+                bubbles.trigger(radiusMM: r, amplitude: 0.016 * r * s.rng.range(0.55, 1) * lf(16), pan: pan,
                                 rise: s.rng.range(0.15, 0.5), attackMs: 0.6)
             } else {
                 impacts.trigger(frequencyHz: s.rng.range(900, 3200), q: s.rng.range(1, 2.5), amplitude: s.rng.range(0.012, 0.035) * lf(16),
@@ -302,10 +304,10 @@ final class LakeEngine: AlgoDelegate {
     private func slap(_ s: inout State, _ w: Wave) {
         let size = s.sizeNow
         let a = w.amp * lf(8)
-        impacts.trigger(frequencyHz: s.rng.range(260, 650), q: s.rng.range(1.2, 2), amplitude: 0.26 * a, attackMs: 1.2,
+        impacts.trigger(frequencyHz: s.rng.range(260, 650), q: s.rng.range(1.2, 2), amplitude: 0.4 * a, attackMs: 1.2,
                         decayMs: s.rng.range(18, 40), click: 0, pan: w.pan)
-        s.hull.strike(amplitude: 0.03 * a, weights: LakeEngine.weights(&s.rng))
-        impacts.trigger(frequencyHz: s.rng.range(2500, 6000) * (0.8 + 0.4 * size), q: 1, amplitude: 0.12 * a * (0.5 + size),
+        s.hull.strike(amplitude: 0.045 * a, weights: LakeEngine.weights(&s.rng))
+        impacts.trigger(frequencyHz: s.rng.range(1200, 3200) * (0.8 + 0.4 * size), q: 1.2, amplitude: 0.12 * a * (0.5 + size),
                         attackMs: 0.5, decayMs: s.rng.range(8, 20), click: 0, pan: w.pan + s.rng.range(-0.1, 0.1))
         let extra = 1 + Int(s.rng.uniform() * 3)
         let tickS = Float(AlgoKit.control) / Float(sampleRate)
