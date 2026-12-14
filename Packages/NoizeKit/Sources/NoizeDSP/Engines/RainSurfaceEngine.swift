@@ -7,6 +7,8 @@ import simd
 /// của mái và giọt to từ cây/mái hiên gõ ngân. Máng xối róc rách (ồn dải hẹp + bọt van den Doel).
 /// Cửa kính: mưa ngoài nghe qua kính (tối), hạt gõ "tách" lên kính kèm tiếng "bộp" của tấm kính, dòng nước chảy
 /// xuống (chuỗi tiếng tách li ti), và hai chỗ nhỏ giọt ở bậu cửa (gần đều, "tõm" có bọt). Cả hai thở chậm kiểu 1/f.
+/// Đợt 5: cửa kính thêm "dồn rồi thưa" chậm 8–32 s (mật độ hạt và mức, trong khoảng ±3 dB), vì mưa thật không đều đều;
+/// độ sâu tăng dần trong 15 s đầu để âm bắt đầu đúng mức chuẩn.
 /// `intensity`: mật độ và cỡ hạt; `distance`: xa thì tối và nhẹ hạt; `resonanceHz` (ẩn, mái tôn): mode chính của tấm.
 final class RainSurfaceEngine: AlgoDelegate {
     enum Surface { case tin, glass }
@@ -22,6 +24,8 @@ final class RainSurfaceEngine: AlgoDelegate {
         var rng: Rng
         var breath: FlickerDrift
         var gust: FlickerDrift
+        var surge: FlickerDrift
+        var surgeTicks = 0
         var drops: AlgoKit.Clock
         var heavy: AlgoKit.Clock
         var dripA: AlgoKit.Clock
@@ -62,6 +66,7 @@ final class RainSurfaceEngine: AlgoDelegate {
             rng = Rng(seed: Rng.derive(seed, 1))
             breath = FlickerDrift(seed: Rng.derive(seed, 2), tickRate: tick, shortestPeriodS: 1.5, octaves: 4)
             gust = FlickerDrift(seed: Rng.derive(seed, 3), tickRate: tick, shortestPeriodS: 6, octaves: 3)
+            surge = FlickerDrift(seed: Rng.derive(seed, 21), tickRate: tick, shortestPeriodS: 8, octaves: 3)
             drops = AlgoKit.Clock(seed: Rng.derive(seed, 4), sampleRate: sampleRate, rate: 100)
             heavy = AlgoKit.Clock(seed: Rng.derive(seed, 5), sampleRate: sampleRate, rate: 1)
             dripA = AlgoKit.Clock(seed: Rng.derive(seed, 6), sampleRate: sampleRate, rate: 1, jitter: surface == .tin ? -1 : 0.22)
@@ -279,7 +284,14 @@ final class RainSurfaceEngine: AlgoDelegate {
     }
 
     private func controlGlass(_ s: inout State) {
-        let (iEff, breath) = common(&s)
+        let (iBase, breath) = common(&s)
+        // Mưa dồn rồi thưa (8–32 s): mật độ hạt và mức đổi chậm (độ lệch chuẩn khoảng 6% và 0,4 dB, tối đa khoảng ±21% và
+        // ±1,4 dB), cộng với hơi thở và cơn gió sẵn có. Độ sâu tăng dần trong 15 s đầu.
+        let surgeRampTicks = Int(15 * sampleRate) / AlgoKit.control
+        if s.surgeTicks < surgeRampTicks { s.surgeTicks += 1 }
+        let surge = s.surge.next() * Float(s.surgeTicks) / Float(max(1, surgeRampTicks))
+        let iEff = min(max(iBase * (1 + 0.12 * surge), 0), 1)
+        s.trim.aim(trim(s.iNow) * AlgoKit.db(0.8 * surge))
         let d = s.dNow
         if abs(d - s.appliedDist) > 1e-4 {
             s.appliedDist = d

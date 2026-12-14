@@ -123,6 +123,13 @@ enum RecordingProfiles {
         "home-fridge": .init(kind: .texture, segmentSeconds: [4, 9], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
         "home-vacuum": .init(kind: .texture, segmentSeconds: [4, 9], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
         "home-hairdryer": .init(kind: .texture, segmentSeconds: [3, 7], crossfadeSeconds: 0.75, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        // Wave 5 rain: tropical and Vietnamese rain (monsoon downpour, tin roofs, close leaves, porch).
+        "rain-monsoon-muine": .init(kind: .texture, segmentSeconds: [5, 12]),
+        "rain-tin-medium": .init(kind: .texture, segmentSeconds: [5, 12]),
+        "rain-tin-tropical": .init(kind: .texture, segmentSeconds: [5, 12]),
+        "rain-tin-heavy": .init(kind: .texture, segmentSeconds: [6, 14]),
+        "rain-leaves-close": .init(kind: .texture, segmentSeconds: [3, 7]),
+        "rain-porch-plants": .init(kind: .texture, segmentSeconds: [3, 7]),
     ]
 }
 

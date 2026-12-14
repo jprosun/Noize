@@ -69,7 +69,8 @@
       "kind": "texture",
       "gainDb": 7.6,
       "trim": [0, 81.9],
-      "segmentSeconds": [3, 8],
+      "segmentSeconds": [4, 10],
+      "crossfadeSeconds": 1.0,
       "exclude": [
         [41.75, 43.25]
       ]
@@ -78,13 +79,67 @@
       "file": "rain-heavy.mp3",
       "kind": "texture",
       "gainDb": 3.3,
-      "segmentSeconds": [3, 8]
+      "segmentSeconds": [8, 16],
+      "crossfadeSeconds": 2.0
     },
     "rain-tent": {
       "file": "rain-tent.mp3",
       "kind": "texture",
       "gainDb": 9.7,
-      "segmentSeconds": [5, 12]
+      "segmentSeconds": [5, 12],
+      "crossfadeSeconds": 1.25
+    },
+    "rain-monsoon-muine": {
+      "file": "rain-monsoon-muine.mp3",
+      "kind": "texture",
+      "gainDb": 8.2,
+      "trim": [6.0, 107.0],
+      "segmentSeconds": [8, 16],
+      "crossfadeSeconds": 2.0
+    },
+    "rain-tin-medium": {
+      "file": "rain-tin-medium.mp3",
+      "kind": "texture",
+      "gainDb": 11.4,
+      "trim": [0.1, 104.5],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1.5
+    },
+    "rain-tin-tropical": {
+      "file": "rain-tin-tropical.mp3",
+      "kind": "texture",
+      "gainDb": 15.8,
+      "trim": [0.1, 102.3],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1.5
+    },
+    "rain-tin-heavy": {
+      "file": "rain-tin-heavy.mp3",
+      "kind": "texture",
+      "gainDb": 8.7,
+      "trim": [0.1, 80.4],
+      "segmentSeconds": [6, 14],
+      "crossfadeSeconds": 1.5,
+      "exclude": [
+        [28.2, 30.6],
+        [37.2, 40.4]
+      ]
+    },
+    "rain-leaves-close": {
+      "file": "rain-leaves-close.mp3",
+      "kind": "texture",
+      "gainDb": 27.1,
+      "trim": [0.1, 52.7],
+      "segmentSeconds": [4, 9],
+      "crossfadeSeconds": 1.0
+    },
+    "rain-porch-plants": {
+      "file": "rain-porch-plants.mp3",
+      "kind": "texture",
+      "gainDb": 15.1,
+      "trim": [0.1, 58.4],
+      "segmentSeconds": [4, 9],
+      "crossfadeSeconds": 1.0
     },
     "river-babbling": {
       "file": "river-babbling.mp3",
@@ -105,7 +160,8 @@
       "file": "storm-downpour.mp3",
       "kind": "texture",
       "gainDb": 2.7,
-      "segmentSeconds": [5, 12],
+      "segmentSeconds": [8, 16],
+      "crossfadeSeconds": 2.0,
       "exclude": [
         [88.75, 95.25]
       ]
@@ -676,8 +732,12 @@
     "rain_light": {
       "beds": [
         {
-          "rec": "rain-forest",
+          "rec": "rain-porch-plants",
           "at": 0.0
+        },
+        {
+          "rec": "rain-forest",
+          "at": 0.5
         },
         {
           "rec": "rain-heavy",
@@ -694,7 +754,7 @@
           "map": {
             "param": "intensity",
             "input": [0, 1],
-            "output": [0.0, 0.7]
+            "output": [0.0, 0.8]
           }
         },
         {
@@ -729,6 +789,10 @@
             "input": [0, 1],
             "output": [0.0, 0.5]
           }
+        },
+        {
+          "control": "motionDb",
+          "value": 6.0
         }
       ]
     },
@@ -737,6 +801,10 @@
         {
           "rec": "rain-forest",
           "at": 0.0
+        },
+        {
+          "rec": "rain-leaves-close",
+          "at": 0.5
         },
         {
           "rec": "rain-heavy",
@@ -792,18 +860,22 @@
             "input": [0, 1],
             "output": [-0.15, 0.15]
           }
+        },
+        {
+          "control": "motionDb",
+          "value": 5.5
         }
       ]
     },
     "rain_heavy": {
       "beds": [
         {
-          "rec": "rain-forest",
+          "rec": "rain-heavy",
           "at": 0.0
         },
         {
-          "rec": "rain-heavy",
-          "at": 0.55
+          "rec": "rain-monsoon-muine",
+          "at": 0.75
         },
         {
           "rec": "storm-downpour",
@@ -816,7 +888,7 @@
           "map": {
             "param": "intensity",
             "input": [0, 1],
-            "output": [0.0, 1.0]
+            "output": [0.0, 0.95]
           }
         },
         {
@@ -850,6 +922,14 @@
             "param": "distance",
             "input": [0, 1],
             "output": [0.0, 0.5]
+          }
+        },
+        {
+          "control": "motionDb",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [3.5, 6.0]
           }
         }
       ]
@@ -898,6 +978,73 @@
             "output": [16000, 2000],
             "curve": "log"
           }
+        },
+        {
+          "control": "motionDb",
+          "value": 6.0
+        }
+      ]
+    },
+    "rain_tin_roof": {
+      "beds": [
+        {
+          "rec": "rain-tin-medium",
+          "at": 0.0
+        },
+        {
+          "rec": "rain-tin-tropical",
+          "at": 0.55
+        },
+        {
+          "rec": "rain-tin-heavy",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "intensity",
+            "input": [0, 1],
+            "output": [-4.4, 3.6]
+          }
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [0.6, -3.4]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [16000, 2500],
+            "curve": "log"
+          }
+        },
+        {
+          "control": "wet",
+          "map": {
+            "param": "distance",
+            "input": [0, 1],
+            "output": [0.0, 0.5]
+          }
+        },
+        {
+          "control": "motionDb",
+          "value": 5.0
         }
       ]
     },
