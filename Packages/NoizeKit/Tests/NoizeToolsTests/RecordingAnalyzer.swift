@@ -62,6 +62,18 @@ enum RecordingProfiles {
         "thunder-4": .init(kind: .oneshot),
         "thunder-5": .init(kind: .oneshot),
         "thunder-6": .init(kind: .oneshot),
+        // Wave 5 HOME (docs/progress/noize-w5-home.md). Steady motors: long segments and crossfades keep the hum free of seams;
+        // the washer's drum rhythm is a cycle (valley to valley); the clock is one tick per slice; typing is bursty, so no loudness/peak rules.
+        "home-fan-low": .init(kind: .texture, segmentSeconds: [5, 12], crossfadeSeconds: 2.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "home-fan-mid": .init(kind: .texture, segmentSeconds: [5, 12], crossfadeSeconds: 2.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "home-fan-high": .init(kind: .texture, segmentSeconds: [5, 12], crossfadeSeconds: 2.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "home-ac": .init(kind: .texture, segmentSeconds: [6, 14], crossfadeSeconds: 2.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "home-washer-slow": .init(kind: .cycles, crossfadeSeconds: 0.6, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false, cuts: .cycleValleys),
+        "home-washer-fast": .init(kind: .cycles, crossfadeSeconds: 0.6, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false, cuts: .cycleValleys),
+        "home-clock": .init(kind: .oneshot, cuts: .drips),
+        "home-typing-slow": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 0.4, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "home-typing-mid": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 0.4, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "home-typing-fast": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 0.4, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
     ]
 }
 
