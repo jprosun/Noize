@@ -70,7 +70,7 @@ Muốn thêm bản thu: chỉ nhận CC0 (hoặc CC-BY và ghi tên ở đây), 
 
 ## Bản thu nhóm NIGHT (đợt 5, "Đêm và sinh vật")
 
-Mười sáu file `night-*.mp3` thay bốn file cũ của dế và chim (`crickets-close`, `crickets-night`, `birds-dawn`, `birds-forest`: bản lọc bỏ tần thấp, một con dế đơn không nền) và thêm bản thu cho ve sầu, ếch nhái, cú, mèo gừ gừ. Bản gốc là bản nghe thử chất lượng cao của Freesound (`cdn.freesound.org/previews/.../*-hq.mp3`). Mỗi file là một đoạn cắt từ bản gốc (có loại bỏ chỗ có chuông nhà thờ, khỉ, va chạm), lọc nhẹ tần thấp để bỏ tiếng ù gió, rồi mã hóa lại MP3 64–96 kbps cho vừa ngân sách dung lượng. Giấy phép: mọi bản gốc là **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/), đã đối chiếu dòng giấy phép trên trang từng âm ngày 14/12/2026.
+Hai mươi file `night-*.mp3` thay bốn file cũ của dế và chim (`crickets-close`, `crickets-night`, `birds-dawn`, `birds-forest`: bản lọc bỏ tần thấp, một con dế đơn không nền) và thêm bản thu cho ve sầu, ếch nhái, cú, mèo gừ gừ. Bản gốc là bản nghe thử chất lượng cao của Freesound (`cdn.freesound.org/previews/.../*-hq.mp3`). Mỗi file là một đoạn cắt từ bản gốc (có loại bỏ chỗ có chuông nhà thờ, khỉ, va chạm), lọc nhẹ tần thấp để bỏ tiếng ù gió, rồi mã hóa lại MP3 64–96 kbps cho vừa ngân sách dung lượng. Giấy phép: mọi bản gốc là **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/), đã đối chiếu dòng giấy phép trên trang từng âm ngày 14/12/2026.
 
 | File | Bản gốc | Người thu | Đoạn dùng | Âm dùng |
 | --- | --- | --- | --- | --- |
@@ -82,9 +82,13 @@ Mười sáu file `night-*.mp3` thay bốn file cũ của dế và chim (`cricke
 | night-cicadas-pulse.mp3 | Cicadas — https://freesound.org/people/dethrok/sounds/272169/ | dethrok | 2–45 s | cicadas (nền) |
 | night-frogs-marsh.mp3 | Frogs at night — https://freesound.org/people/spiritvegetable/sounds/391437/ | spiritvegetable | 4–70 s | frogs (nền) |
 | night-frogs-paddy.mp3 | ambience ricefield at night — https://freesound.org/people/rakun_id123/sounds/770270/ | rakun_id123 | 1,5–58,9 s | frogs (nền) |
-| night-birds-dawn.mp3 | Dawn chorus.wav — https://freesound.org/people/Synge101/sounds/611453/ | Synge101 | 3–95 s | birds_morning, birds_forest (nền) |
-| night-birds-woods.mp3 | forest-birds3a.WAV — https://freesound.org/people/pborel/sounds/474342/ | pborel | 6–87 s | birds_morning, birds_forest (nền) |
-| night-birds-spring.mp3 | Spring Forest Birds [surround] — https://freesound.org/people/unfa/sounds/188838/ | unfa | 5–40, 52–100 s | birds_forest (nền) |
+| night-birds-bed-woods.mp3 | forest-birds3a.WAV — https://freesound.org/people/pborel/sounds/474342/ | pborel | 0–91 s đã **cắt bỏ mọi tiếng kêu nổi bật** (còn 31 s nền rừng dịu) | birds_morning, birds_forest (nền) |
+| night-birds-calls-woods.mp3 | forest-birds3a.WAV — https://freesound.org/people/pborel/sounds/474342/ | pborel | 14 tiếng chim kêu cắt rời từ chính bản trên | birds_forest, birds_morning (sự kiện) |
+| night-birds-bed-spring.mp3 | Spring Forest Birds [surround] — https://freesound.org/people/unfa/sounds/188838/ | unfa | 5–105 s đã cắt bỏ tiếng kêu nổi bật (còn 56 s nền) | birds_forest, birds_morning (nền) |
+| night-birds-calls-spring.mp3 | Spring Forest Birds [surround] — https://freesound.org/people/unfa/sounds/188838/ | unfa | 12 tiếng chim kêu cắt rời từ chính bản trên | birds_forest (sự kiện) |
+| night-birds-calls-dawn.mp3 | Dawn chorus.wav — https://freesound.org/people/Synge101/sounds/611453/ | Synge101 | 19 cụm chim hót nổi bật nhất | birds_morning (sự kiện) |
+| night-birds-calls-morning.mp3 | Birds in the morning — https://freesound.org/people/myrinvp/sounds/472708/ | myrinvp | 20 cụm chim hót | birds_morning (sự kiện) |
+| night-frogs-calls.mp3 | Wetlands Night - Frogs, toads, bird whistles — https://freesound.org/people/RealSquink/sounds/826445/ | RealSquink | 28 tiếng ếch kêu cắt rời | frogs (sự kiện) |
 | night-owl-calm.mp3 | TAWNY OWL in calm Environment-natural reverb_4-Channel_44kHz.wav — https://freesound.org/people/BlueDelta/sounds/367964/ | BlueDelta | 10 tiếng kêu (loại chuông nhà thờ 37–49 s) | owl (sự kiện) |
 | night-owl-tawny.mp3 | Tawny owl.wav — https://freesound.org/people/Elanor1995/sounds/688869/ | Elanor1995 | 4 tiếng kêu | owl (sự kiện) |
 | night-owl-castle.mp3 | Tawny owl hooting — https://freesound.org/people/Patrick_Corra/sounds/745208/ | Patrick_Corra | 6 đoạn, 7 tiếng kêu | owl (sự kiện) |

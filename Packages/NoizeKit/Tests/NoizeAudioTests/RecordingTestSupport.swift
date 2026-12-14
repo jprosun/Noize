@@ -50,8 +50,8 @@ enum RecordingFixture {
         "river-flowing": {"file": "river-flowing.mp3", "kind": "texture", "gainDb": 1.43},
         "waterfall": {"file": "waterfall.mp3", "kind": "texture", "gainDb": 1.90, "crossfadeSeconds": 0.4},
         "fire-crackling": {"file": "fire-crackling.mp3", "kind": "texture", "gainDb": 7.90},
-        "night-birds-dawn": {"file": "night-birds-dawn.mp3", "kind": "texture", "gainDb": 12.3},
-        "night-birds-woods": {"file": "night-birds-woods.mp3", "kind": "texture", "gainDb": 1.9},
+        "night-birds-bed-spring": {"file": "night-birds-bed-spring.mp3", "kind": "texture", "gainDb": 2.0},
+        "night-birds-bed-woods": {"file": "night-birds-bed-woods.mp3", "kind": "texture", "gainDb": 2.5},
         "bowl-1": {"file": "bowl-1.mp3", "kind": "oneshot", "gainDb": 0.78, "rootHz": 220},
         "bowl-2": {"file": "bowl-2.mp3", "kind": "oneshot", "gainDb": -1.53, "rootHz": 220}
       },
@@ -114,7 +114,7 @@ enum RecordingFixture {
           ]
         },
         "birds_morning": {
-          "beds": [{"rec": "night-birds-dawn", "at": 0}, {"rec": "night-birds-woods", "at": 1}],
+          "beds": [{"rec": "night-birds-bed-spring", "at": 0}, {"rec": "night-birds-bed-woods", "at": 1}],
           "controls": [
             {"control": "bedPosition", "map": {"param": "density", "input": [0, 1], "output": [1, 0]}},
             {"control": "gainDb", "map": {"param": "density", "input": [0.6, 1], "output": [0, 4]}},
