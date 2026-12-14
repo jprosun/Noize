@@ -25,6 +25,7 @@ Noize là app iOS gốc phát tiếng ồn màu và âm thiên nhiên (**bản t
 | `docs/07-KE-HOACH-AGENT.md` | Đội agent, đợt, thẻ việc, luật phối hợp | lead, tất cả |
 | `docs/08-KIEM-THU.md` | Chiến lược test, nghe thử, checklist trên iPhone | qa, lead |
 | `docs/10-BAN-THU.md` | Bản thu đóng gói, `recordings.json`, engine bản thu, ánh xạ tham số | engine, noize-sound-recorded, qa, lead |
+| `docs/11-GOP-Y-DOT-5.md` | Góp ý nghe thử của chủ nhân, 5 nhóm sửa, luật chung đợt 5 | 5 nhóm đợt 5, lead |
 | `docs/09-CAI-LEN-IPHONE.md` | Cài lên iPhone iOS 16.2 bằng Apple ID miễn phí | lead, chủ nhân |
 | `design/` | Mockup hướng giao diện, icon gốc | UI |
 
