@@ -1868,7 +1868,7 @@
    "tags": [
     "sleep"
    ],
-   "description": "Ngồi trong xe chạy đường dài ban đêm.",
+   "description": "Đường quê ban đêm, thỉnh thoảng có xe chạy qua.",
    "hiddenParams": null
   },
   {
@@ -1976,7 +1976,7 @@
    "tags": [
     "focus"
    ],
-   "description": "Tiếng người nói lao xao, ly tách va nhẹ (mô phỏng).",
+   "description": "Tiếng người nói chuyện lao xao trong quán, ly tách va nhẹ.",
    "hiddenParams": null
   },
   {
@@ -1997,7 +1997,7 @@
    "tags": [
     "focus"
    ],
-   "description": "Thì thầm rất nhỏ trong phòng đọc (mô phỏng).",
+   "description": "Phòng đọc yên, thỉnh thoảng tiếng thì thầm, lật trang.",
    "hiddenParams": null
   },
   {
@@ -2019,7 +2019,7 @@
     "mask",
     "focus"
    ],
-   "description": "Nhiều người nói chuyện ở xa, không nghe rõ chữ (mô phỏng).",
+   "description": "Nhiều người nói chuyện ở xa, không nghe rõ chữ.",
    "hiddenParams": null
   },
   {
