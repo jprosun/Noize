@@ -37,4 +37,41 @@ fire-crackling; các bản còn lại theo CREDITS.md của kho nguồn. CC0 kh�
 | bowl-2.mp3 | singing bell hit 2.wav — https://freesound.org/people/ryancacophony/sounds/202017/ | ryancacophony |
 | tanpura.mp3 | Tambura_Eb_fat.aiff — https://freesound.org/people/Kaczinski/sounds/506312/ | Kaczinski |
 
+## Dùng cho âm nào
+
+Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-recordings.sh` tạo; cách dùng từng bản thu nằm ở mục `sounds` của `recordings.json` (xem `docs/progress/noize-sound-recorded.md`).
+
+| File | Loại | Âm dùng |
+| --- | --- | --- |
+| birds-dawn.mp3 | texture | birds_morning (nền), birds_forest (nền) |
+| birds-forest.mp3 | texture | birds_morning (nền), birds_forest (nền) |
+| bowl-1.mp3 | oneshot | singing_bowl (sự kiện) |
+| bowl-2.mp3 | oneshot | singing_bowl (sự kiện) |
+| cave-echo.mp3 | oneshot | cave_drips (sự kiện) |
+| cave-natural.mp3 | oneshot | cave_drips (sự kiện) |
+| chimes.mp3 | texture | wind_chimes (nền) |
+| crickets-close.mp3 | texture | crickets (nền), night_insects (nền) |
+| crickets-night.mp3 | texture | crickets (nền), night_insects (nền) |
+| fire-crackling.mp3 | texture | campfire (nền), fireplace (nền) |
+| fire-forest.mp3 | texture | campfire (nền), fireplace (nền) |
+| ocean-gentle.mp3 | cycles | ocean_waves (nền), distant_surf (nền) |
+| ocean-waves.mp3 | cycles | ocean_waves (nền), distant_surf (nền) |
+| rain-forest.mp3 | texture | rain_light (nền), rain_leaves (nền), rain_heavy (nền) |
+| rain-heavy.mp3 | texture | rain_light (nền), rain_leaves (nền), rain_heavy (nền) |
+| rain-tent.mp3 | texture | rain_tent (nền) |
+| river-babbling.mp3 | texture | stream (nền), waterfall (nền) |
+| river-flowing.mp3 | texture | stream (nền) |
+| storm-downpour.mp3 | texture | rain_heavy (nền) |
+| storm-thunder.mp3 | texture | thunder_distant (nền) |
+| tanpura.mp3 | texture | tanpura (nền) |
+| thunder-1.mp3 | oneshot | thunder_distant (sự kiện) |
+| thunder-2.mp3 | oneshot | thunder_distant (sự kiện) |
+| thunder-3.mp3 | oneshot | thunder_distant (sự kiện) |
+| thunder-4.mp3 | oneshot | thunder_distant (sự kiện) |
+| thunder-5.mp3 | oneshot | thunder_distant (sự kiện) |
+| thunder-6.mp3 | oneshot | thunder_distant (sự kiện) |
+| waterfall.mp3 | texture | stream (nền), waterfall (nền) |
+| wind-howling.mp3 | texture | wind_soft (nền), wind_forest (nền), wind_strong (nền), wind_mountain (nền) |
+| wind-trees.mp3 | texture | wind_soft (nền), wind_forest (nền), wind_strong (nền), wind_mountain (nền) |
+
 Muốn thêm bản thu: chỉ nhận CC0 (hoặc CC-BY và ghi tên ở đây), đặt file vào thư mục này, thêm dòng vào bảng và vào `recordings.json`.
