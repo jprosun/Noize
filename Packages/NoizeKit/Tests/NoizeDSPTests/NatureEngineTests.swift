@@ -418,7 +418,7 @@ private func measuredLevel(_ id: String) -> (rms: Float, peak: Float, left: [Flo
     }
 
     /// A 2 s probe from second 1 never matches anywhere else in 120 s, checked on both channels. docs/04a asks
-    /// |r| < 0.2; for narrow-band sounds (brown, deep, underwater, lake, distant surf) the same probe searched in
+    /// |r| < 0.2; for narrow-band sounds (brown, deep, underwater) the same probe searched in
     /// an independent render (seed 43) already reaches 0.2 by chance, so the limit is max(0.2, chance + 0.05).
     /// A loop still reads near 1.
     @Test(arguments: Nature.continuousIDs)
@@ -1092,7 +1092,7 @@ extension NatureEngineTests {
                 case "fire":
                     layers = [("roar", 1), ("hiss", 2), ("clicks", 4), ("pops", 8), ("sizzle", 16)]
                 case "water":
-                    layers = [("bed", 1), ("bubbles", 2), ("splash", 4), ("roar", 8), ("jet", 16), ("droplets", 32)]
+                    layers = [("bed", 1), ("bubbles", 2), ("splash", 4), ("roar", 8)]
                 case "underwater":
                     layers = Nature.sound(id).variant == "deep" ? [("bed", 1), ("chains", 2)]
                         : [("hum", 1), ("fizz", 2), ("filter", 4), ("bubbles", 8), ("big", 16)]
@@ -1101,8 +1101,7 @@ extension NatureEngineTests {
                 case "thunder":
                     layers = [("rumble", 1), ("booms", 2)]
                 case "waves":
-                    layers = [("bed", 1), ("rise", 2), ("break", 4), ("wash", 8), ("gravel", 16), ("slap", 32),
-                              ("bubbles", 64)]
+                    layers = [("bed", 1), ("rise", 2), ("break", 4), ("wash", 8), ("gravel", 16)]
                 default:
                     layers = []
                 }

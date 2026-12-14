@@ -1,6 +1,7 @@
 // Owner: wave 5 WATER. Measures how much broadband hiss masks the pitched water content (owner feedback #12, docs/11).
 // Runs only with NOIZE_WATER_HISS=1 (plain `swift test` skips it). Numbers only, no audio files are written.
-//   NOIZE_WATER_ONLY=stream,fountain     only these sound ids (default: the 10 water sounds)
+//   NOIZE_WATER_ONLY=stream,waterfall    only these sound ids (default: the 7 water sounds; fountain, lake_lapping and
+//                                        distant_surf were removed in wave 6)
 //   NOIZE_WATER_FILES=/abs/a.mp3,/abs/b  also measure raw files (whole file + 5 s windows), e.g. candidate recordings
 //   NOIZE_WATER_SECONDS=60               render length per sound
 //   NOIZE_WATER_PARAMS=flow=0.2          overrides for every rendered sound (to measure a slider position)
@@ -219,8 +220,7 @@ private struct WaterRig {
 }
 
 @Suite(.serialized) struct WaterHissReport {
-    static let waterIDs = ["stream", "waterfall", "fountain", "ocean_waves", "lake_lapping", "distant_surf", "cave_drips",
-                           "after_rain", "underwater", "aquarium"]
+    static let waterIDs = ["stream", "waterfall", "ocean_waves", "cave_drips", "after_rain", "underwater", "aquarium"]
     static let rainIDs = ["rain_light", "rain_heavy", "rain_leaves", "rain_tent", "thunder_distant", "rain_tin_roof", "rain_window"]
 
     private static var env: [String: String] { ProcessInfo.processInfo.environment }
@@ -298,8 +298,6 @@ private struct WaterRig {
         let catalog = try CatalogLoader.loadBundled().catalog
         func f(_ v: Double, _ d: Int = 1) -> String { WaterHissMetrics.f(v, d) }
         let cases: [(String, [(String, Int)])] = [
-            ("fountain", [("all", 31), ("bed", 1), ("splash", 2), ("bubbles", 4), ("jet", 8), ("plop", 16)]),
-            ("lake_lapping", [("all", 0xFF), ("swash", 1), ("wash", 2), ("bed", 4), ("slap", 8), ("gurgle", 16), ("ripple", 32)]),
             ("after_rain", [("all", 31), ("drizzle", 1), ("sources", 2), ("stray", 4), ("far", 8), ("gutter", 16)]),
             ("aquarium", [("all", 31), ("hum", 1), ("fizz", 2), ("filter", 4), ("pops", 8), ("big", 16)]),
             ("underwater", [("all", 31), ("bed", 1), ("chains", 2)]),
@@ -311,8 +309,6 @@ private struct WaterRig {
                 let config = GeneratorConfig(sampleRate: hissFs, seed: fnv1a64(id), variant: sound.variant, params: params)
                 let generator: SoundGenerator
                 switch id {
-                case "fountain": let g = FountainEngine(config: config); g.debugLayers = mask; generator = g
-                case "lake_lapping": let g = LakeEngine(config: config); g.debugLayers = mask; generator = g
                 case "after_rain": let g = AfterRainEngine(config: config); g.debugLayers = mask; generator = g
                 default: let g = UnderwaterEngine(config: config); g.debugLayers = mask; generator = g
                 }
