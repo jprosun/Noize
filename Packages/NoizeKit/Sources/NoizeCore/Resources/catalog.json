@@ -1987,7 +1987,7 @@
    "variant": "singing_bowl",
    "params": {
     "rootHz": 165,
-    "interval": 18
+    "interval": 16
    },
    "defaultVolume": 0.45,
    "gainDb": 0,
@@ -2010,7 +2010,7 @@
    "variant": "temple",
    "params": {
     "rootHz": 82,
-    "interval": 40
+    "interval": 21
    },
    "defaultVolume": 0.45,
    "gainDb": 0,
@@ -2032,7 +2032,7 @@
    "variant": "gong",
    "params": {
     "rootHz": 70,
-    "interval": 45
+    "interval": 16
    },
    "defaultVolume": 0.4,
    "gainDb": 0,

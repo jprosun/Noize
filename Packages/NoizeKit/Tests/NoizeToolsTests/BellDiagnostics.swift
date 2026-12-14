@@ -2,7 +2,7 @@
 // singing bowl unpleasant (pitch spread between strikes, roughness, 2–5 kHz) and how wide/long the bells sound.
 // Numbers only, no audio files. Runs only with NOIZE_BELL_DIAG=1:
 //   NOIZE_BELL_DIAG=1 tools/swift-test.sh <name>-release -c release --filter NoizeToolsTests.BellDiagnostics
-//   NOIZE_BELL_DIAG_STAGES=recordings,candidates,bowl,space,stereo,repeat,roots,pitch,pitchlevel,bench   stages to run (default: all)
+//   NOIZE_BELL_DIAG_STAGES=recordings,candidates,bowl,space,ring,density,stereo,repeat,roots,pitch,pitchlevel,bench   stages to run (default: all)
 //   NOIZE_BELL_DIAG_DIR=<dir>          mp3 candidates for the `candidates` stage
 //   NOIZE_BELL_DIAG_ALGORITHMIC=1      `space` stage: the algorithmic engines even where a recording is planned
 import Foundation
@@ -156,10 +156,10 @@ struct BellRig {
                                                       seed: LayerSeed.make(soundID: id, slot: slot), sampleRate: fs, logStreams: true)
     }
 
-    func algorithmic(_ id: String, overrides: [String: Double] = [:]) throws -> SoundGenerator {
+    func algorithmic(_ id: String, overrides: [String: Double] = [:], slot: Int = 0) throws -> SoundGenerator {
         guard let sound = catalog.sound(id), let kind = EngineKind(rawValue: sound.engine) else { throw CocoaError(.featureUnsupported) }
         let params = catalog.resolvedParams(for: sound, overrides: overrides).mapValues { Float($0) }
-        return GeneratorFactory.make(kind, config: GeneratorConfig(sampleRate: fs, seed: LayerSeed.make(soundID: id, slot: 0),
+        return GeneratorFactory.make(kind, config: GeneratorConfig(sampleRate: fs, seed: LayerSeed.make(soundID: id, slot: slot),
                                                                     variant: sound.variant, params: params))
     }
 
@@ -426,6 +426,176 @@ extension BellRig {
             }
             print("diag repeat \(name): worst \(BellMeasure.f(Double(worst), 3)), adjacent \(BellMeasure.f(Double(worstAdjacent), 3)), "
                   + "apart \(BellMeasure.f(Double(worstApart), 3)) (\(apartOver)/\(apartPairs) apart pairs ≥ 0.9)")
+        }
+    }
+
+    /// Wave 6: how long one strike really rings at the catalog defaults (hall included): time from the strike until the
+    /// 100 ms RMS envelope last stays above peak − 20/30/40/50 dB, and the envelope every 5 s (NOIZE_BELL_DIAG_STAGES=ring).
+    /// NOIZE_BELL_RING_ROOTS=110,165,220 overrides `rootHz` of the bowl (recorded) and of every bell (algorithmic).
+    @Test(.enabled(if: stageOn("ring")))
+    func testDiagnoseRingTimes() throws {
+        let rig = try BellRig()
+        let seconds = 90.0                  // shorter than 0.8 × the longest interval used below (120 s), so no second strike
+        let window = Int(0.1 * fs)
+        func profile(_ label: String, _ out: (left: [Float], right: [Float]), strikeAt: Double?) {
+            let count = min(out.left.count, out.right.count) / window
+            var power = [Double](repeating: 0, count: count)
+            for w in 0..<count {
+                let l = out.left[(w * window)..<((w + 1) * window)], r = out.right[(w * window)..<((w + 1) * window)]
+                power[w] = pow(10, BellMeasure.rmsDb(l, r) / 10)
+            }
+            // 1 s sliding mean of the 100 ms powers (the bowl's partials beat by several dB, which makes a 100 ms envelope jump);
+            // the reference "peak" is the best 0.5 s.
+            func mean(_ from: Int, _ length: Int) -> Double {
+                let end = min(count, from + length)
+                guard end > from else { return 0 }
+                return power[from..<end].reduce(0, +) / Double(end - from)
+            }
+            var smooth = [Double](repeating: -150, count: count)
+            for w in 0..<count { smooth[w] = 10 * log10(max(mean(max(0, w - 5), 10), 1e-30)) }
+            var top = -Double.infinity, peakIndex = 0
+            for w in 0..<count { let v = 10 * log10(max(mean(w, 5), 1e-30)); if v > top { top = v; peakIndex = w } }
+            func ring(_ down: Double) -> Double {
+                var last = peakIndex
+                for w in peakIndex..<count where smooth[w] >= top - down { last = w }
+                return Double(last - peakIndex) * 0.1
+            }
+            func first(_ down: Double) -> Double {
+                for w in peakIndex..<count where smooth[w] < top - down { return Double(w - peakIndex) * 0.1 }
+                return Double(count - peakIndex) * 0.1
+            }
+            let floorDb = BellMeasure.rmsDb(out.left[Int((seconds - 10) * fs)...], out.right[Int((seconds - 10) * fs)...])
+            var curve = ""
+            for t in stride(from: 0, through: 60, by: 5) where peakIndex + t * 10 < count { curve += " \(Int(smooth[peakIndex + t * 10] - top))" }
+            print("diag ring \(label): strike \(strikeAt.map { BellMeasure.f($0) } ?? "?") s, best 0.5 s at \(BellMeasure.f(Double(peakIndex) * 0.1)) s (\(BellMeasure.f(top)) dB), time to −20/−30/−40/−50 dB: first \(BellMeasure.f(first(20)))/\(BellMeasure.f(first(30)))/\(BellMeasure.f(first(40)))/\(BellMeasure.f(first(50))) s, last \(BellMeasure.f(ring(20)))/\(BellMeasure.f(ring(30)))/\(BellMeasure.f(ring(40)))/\(BellMeasure.f(ring(50))) s, last 10 s \(BellMeasure.f(floorDb - top)) dB; curve every 5 s:\(curve)")
+        }
+        let roots = (ProcessInfo.processInfo.environment["NOIZE_BELL_RING_ROOTS"] ?? "").split(separator: ",").compactMap { Double($0) }
+        // Recorded bowl, one recording at a time (even spacing and the slowest rate so no second strike lands in the window).
+        guard let bowl = rig.manifest.sounds["singing_bowl"], let events = bowl.events else { return }
+        for root in roots.isEmpty ? [nil] : roots.map({ Optional($0) }) {
+            for rec in events.recs {
+                var manifest = rig.manifest
+                manifest.sounds["singing_bowl"]?.events?.recs = [rec]
+                manifest.sounds["singing_bowl"]?.events?.regularity = 1
+                var overrides: [String: Double] = ["interval": 120]
+                if let root { overrides["rootHz"] = root }
+                let generator = try rig.recorded("singing_bowl", manifest: manifest, overrides: overrides)
+                let out = rig.render(generator, seconds: seconds)
+                let first = generator.events?.eventLog?.first.map { Double($0) / (generator.events?.sampleRate ?? fs) / generator.controls.rate }
+                profile("singing_bowl recorded \(rec) rootHz \(root.map { BellMeasure.f($0, 0) } ?? "default")", out, strikeAt: first)
+            }
+        }
+        for id in ["singing_bowl", "temple_bell", "gong"] {
+            for root in roots.isEmpty ? [nil] : roots.map({ Optional($0) }) {
+                var overrides: [String: Double] = ["interval": 120]
+                if let root { overrides["rootHz"] = root }
+                let generator = try rig.algorithmic(id, overrides: overrides)
+                let out = rig.render(generator, seconds: seconds)
+                let first = (generator as? BellEngine)?.debugEvents().first.map { Double($0.sample) / fs }
+                profile("\(id) algorithmic rootHz \(root.map { BellMeasure.f($0, 0) } ?? "default")", out, strikeAt: first)
+            }
+        }
+    }
+
+    /// Wave 6: what a listener gets from a bell left running (NOIZE_BELL_DIAG_STAGES=density). Per case: strikes per minute,
+    /// how far below the new strike the previous tail still is when each strike lands (mean, loudest 10 %), the share of
+    /// 1 s windows that are "dead air" (more than 40 dB under the typical strike) and the levels (gated RMS, active RMS,
+    /// whole-run RMS, peak). Cases: NOIZE_BELL_CASES="singing_bowl:22:0.7,temple_bell:21,gong:16"
+    /// (id:interval[:regularity of the recorded bowl][:rootHz][:eventGainDb of the recorded bowl]; an empty field keeps the shipped value, e.g. \"singing_bowl:16:0.85::4.2\"), `a` before the id = the algorithmic engine, e.g. "a:singing_bowl:22".
+    /// NOIZE_BELL_SECONDS (default 600) and NOIZE_BELL_SEEDS (default 3) set the render length and the number of slots.
+    @Test(.enabled(if: stageOn("density")))
+    func testDiagnoseBellDensity() throws {
+        let rig = try BellRig()
+        let environment = ProcessInfo.processInfo.environment
+        let seconds = Double(environment["NOIZE_BELL_SECONDS"] ?? "") ?? 600
+        let seeds = Int(environment["NOIZE_BELL_SEEDS"] ?? "") ?? 3
+        let spec = environment["NOIZE_BELL_CASES"] ?? "singing_bowl,temple_bell,gong"
+        for item in spec.split(separator: ",") {
+            var parts = item.split(separator: ":", omittingEmptySubsequences: false).map(String.init)
+            let algorithmicOnly = parts.first == "a"
+            if algorithmicOnly { parts.removeFirst() }
+            guard let id = parts.first else { continue }
+            let interval = parts.count > 1 ? Double(parts[1]) : nil
+            let regularity = parts.count > 2 ? Double(parts[2]) : nil
+            let root = parts.count > 3 ? Double(parts[3]) : nil
+            let eventGainDb = parts.count > 4 ? Double(parts[4]) : nil
+            var manifest = rig.manifest
+            if let regularity { manifest.sounds[id]?.events?.regularity = regularity }
+            if let eventGainDb, let index = manifest.sounds[id]?.controls.firstIndex(where: { $0.control == .eventGainDb }) {
+                manifest.sounds[id]?.controls[index].value = eventGainDb
+            }
+            var overrides: [String: Double] = [:]
+            if let interval { overrides["interval"] = interval }
+            if let root { overrides["rootHz"] = root }
+            let recorded = rig.manifest.sounds[id] != nil && !algorithmicOnly
+            var rows: [String] = []
+            var meanTail: [Double] = [], loudTail: [Double] = [], dead: [Double] = [], gated: [Double] = [], active: [Double] = []
+            var full: [Double] = [], peaks: [Double] = [], rates: [Double] = [], gaps: [Double] = []
+            var worst: [(tail: Double, time: Double, gap: Double, peak: Double)] = []
+            for slot in 0..<seeds {
+                let generator: SoundGenerator = recorded ? try rig.recorded(id, manifest: manifest, overrides: overrides, slot: slot)
+                                                         : try rig.algorithmic(id, overrides: overrides, slot: slot)
+                let out = rig.render(generator, seconds: seconds)
+                var strikes: [Double] = []
+                if let g = generator as? RecordingGenerator {
+                    let rate = g.controls.rate
+                    strikes = (g.events?.eventLog ?? []).map { Double($0) / (g.events?.sampleRate ?? fs) / rate }
+                } else if let g = generator as? BellEngine {
+                    strikes = g.debugEvents().map { Double($0.sample) / fs }
+                }
+                let window = Int(fs)
+                let count = min(out.left.count, out.right.count) / window
+                var level = [Double](repeating: 0, count: count)
+                for w in 0..<count {
+                    level[w] = BellMeasure.rmsDb(out.left[(w * window)..<((w + 1) * window)], out.right[(w * window)..<((w + 1) * window)])
+                }
+                func best(_ t: Double, _ length: Double) -> Double {   // loudest 0.5 s window starting within `length` after t
+                    var top = -150.0
+                    var start = t
+                    while start < t + length {
+                        let a = Int(start * fs), b = min(a + Int(0.5 * fs), out.left.count)
+                        if b > a { top = max(top, BellMeasure.rmsDb(out.left[a..<b], out.right[a..<b])) }
+                        start += 0.25
+                    }
+                    return top
+                }
+                let usable = strikes.filter { $0 > 5 && $0 < seconds - 12 }
+                var tails: [Double] = [], strikePeaks: [Double] = []
+                for t in usable {
+                    let a = Int((t - 1.2) * fs), b = Int((t - 0.2) * fs)
+                    guard a >= 0 else { continue }
+                    let before = BellMeasure.rmsDb(out.left[a..<b], out.right[a..<b])
+                    let peak = best(t, 1)
+                    strikePeaks.append(peak)
+                    tails.append(before - peak)
+                    worst.append((tail: before - peak, time: t, gap: t - (strikes.last { $0 < t - 0.01 } ?? 0), peak: peak))
+                }
+                let typical = strikePeaks.sorted()[strikePeaks.count / 2]
+                dead.append(Double(level.filter { $0 < typical - 40 }.count) / Double(count) * 100)
+                meanTail.append(tails.reduce(0, +) / Double(max(tails.count, 1)))
+                loudTail.append(tails.sorted().last.map { _ in tails.sorted()[min(tails.count - 1, Int(Double(tails.count) * 0.9))] } ?? 0)
+                gated.append(Double(SignalStats.gatedRmsDb(left: out.left, right: out.right, sampleRate: fs)))
+                var sum = 0.0, n = 0
+                let win = Int(0.4 * fs)
+                var start = 0
+                while start + win <= out.left.count {
+                    let p = pow(10, BellMeasure.rmsDb(out.left[start..<(start + win)], out.right[start..<(start + win)]) / 10)
+                    if p > 1e-5 { sum += p; n += 1 }
+                    start += win
+                }
+                active.append(n > 0 ? 10 * log10(sum / Double(n)) : -150)
+                full.append(BellMeasure.rmsDb(out.left[Int(2 * fs)...], out.right[Int(2 * fs)...]))
+                peaks.append(BellMeasure.peakDb(out.left, out.right))
+                rates.append(Double(strikes.count) / seconds * 60)
+                gaps.append(contentsOf: zip(strikes.dropFirst(), strikes).map { $0 - $1 })
+                rows.append("")
+            }
+            let loudest = worst.sorted { $0.tail > $1.tail }.prefix(3).map { "t \(BellMeasure.f($0.time)) s gap \(BellMeasure.f($0.gap)) s tail \(BellMeasure.f($0.tail)) dB strike \(BellMeasure.f($0.peak)) dB" }
+            print("diag density worst tails \(item): \(loudest.joined(separator: "; "))")
+            func avg(_ v: [Double]) -> Double { v.reduce(0, +) / Double(max(v.count, 1)) }
+            let sortedGaps = gaps.sorted()
+            func pct(_ p: Double) -> Double { sortedGaps.isEmpty ? 0 : sortedGaps[min(sortedGaps.count - 1, Int(Double(sortedGaps.count) * p))] }
+            print("diag density \(recorded ? "recorded" : "algorithmic") \(item): \(BellMeasure.f(avg(rates), 2)) strikes/min, gaps min \(BellMeasure.f(sortedGaps.first ?? 0)) p10 \(BellMeasure.f(pct(0.1))) median \(BellMeasure.f(pct(0.5))) p90 \(BellMeasure.f(pct(0.9))) max \(BellMeasure.f(sortedGaps.last ?? 0)) s, previous tail at a strike: mean \(BellMeasure.f(avg(meanTail))) dB, loudest 10 % \(BellMeasure.f(avg(loudTail))) dB below the new strike, dead air \(BellMeasure.f(avg(dead))) %, gated RMS \(BellMeasure.f(avg(gated))) (\(gated.map { BellMeasure.f($0) }.joined(separator: " "))) active RMS \(BellMeasure.f(avg(active))) whole RMS \(BellMeasure.f(avg(full))) peak max \(BellMeasure.f(peaks.max() ?? 0)) dBFS")
         }
     }
 

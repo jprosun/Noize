@@ -336,7 +336,9 @@ public final class BellEngine: SoundGenerator {
     ]
     /// Gain that keeps the active RMS at −20 dBFS with the hall (measured with testPrintCalibration): the send is
     /// high-passed, so the low partials of the temple bell and the gong lose a little to the dry/wet balance.
-    static let hallGainCompensation: [Float] = [1.464, 1.572, 1.160]
+    /// The bowl entry is for its catalog default (165 Hz, wave 6: 1.464 → 1.111, which put the 165 Hz bowl at −17.6 dBFS);
+    /// temple and gong keep theirs at their wave 6 defaults (21 s and 16 s between strikes).
+    static let hallGainCompensation: [Float] = [1.111, 1.572, 1.160]
 
     private let sampleRate: Double
     private let kind: Int

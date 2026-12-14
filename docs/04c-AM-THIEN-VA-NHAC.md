@@ -91,9 +91,9 @@ Hiệu quả của binaural, isochronic và các tần số Solfeggio đối v�
 
 | id | Tên | variant | params |
 |---|---|---|---|
-| singing_bowl | Chuông xoay | singing_bowl | rootHz 220; interval 18 |
-| temple_bell | Chuông chùa | temple | rootHz 82; interval 40 |
-| gong | Cồng | gong | rootHz 70; interval 45 |
+| singing_bowl | Chuông xoay | singing_bowl | rootHz 165 (đợt 5; đặc tả đầu 220); interval 16 (đợt 6; đặc tả đầu 18) |
+| temple_bell | Chuông chùa | temple | rootHz 82; interval 21 (đợt 6; đặc tả đầu 40) |
+| gong | Cồng | gong | rootHz 70; interval 16 (đợt 6; đặc tả đầu 45) |
 
 ### 2. Mô tả nghe
 
@@ -118,6 +118,8 @@ singing_bowl: xoay stereo chậm (SineLFO 0,15 Hz, ±8%) ───────�
 |---|---|---|---|
 | rootHz | 50–800 Hz | nốt chính; mọi partial = rootHz × tỉ lệ trong bảng của variant | Áp dụng từ lần gõ kế; lần đang ngân giữ cao độ như chuông thật |
 | interval | 4–120 s | khoảng giữa hai lần gõ = interval × rng.range(0,8; 1,2) | Áp dụng từ lần gõ kế |
+
+Đợt 6: khoảng gõ mặc định bằng thời gian một nhát ngân hết (đỉnh xuống 40 dB, kể cả vang của sảnh): singing_bowl (thuật toán) 18 s, temple 20 s, gong 15 s; ±20% giữ nguyên (vẫn là biến thiên tự nhiên, hệ số biến thiên 0,115). Nhát sau đến khi nhát trước còn dưới −30 dB, không để quãng im dài (số đo ở `docs/progress/noize-w6-bells.md`). Thanh "Khoảng gõ" vẫn là khoảng giữa hai nhát: kéo xuống dưới thời gian ngân thì chuông chồng lên nhau, đó là lựa chọn của người nghe.
 
 ### 5. Thuật toán
 
@@ -182,8 +184,8 @@ Số dao động đang chạy: singing_bowl khoảng 18, temple khoảng 26, gon
 
 | Test | Ngưỡng |
 |---|---|
-| RMS hoạt động (180 s) | −20 ± 2 dBFS |
-| Số lần gõ (600 s) | singing_bowl interval 18 → 33 ± 20%; temple interval 40 → 15 ± 25%; gong interval 45 → 13 ± 25% |
+| RMS hoạt động (180 s) | −20 ± 1,5 dBFS (đợt 6; đặc tả đầu ± 2) |
+| Số lần gõ (600 s) | 600 / interval ± 15% (đợt 6: singing_bowl 16 → 37,5; temple 21 → 28,6; gong 16 → 37,5) |
 | Nhịp không đều | hệ số biến thiên khoảng gõ 0,08–0,15 (phân bố đều ±20% cho khoảng 0,115) |
 | Cao độ | phổ trung bình 10 giây đầu có đỉnh trong ±1% quanh rootHz (temple: quanh rootHz hoặc 0,5 × rootHz) |
 | Phách singing_bowl | đường bao của dải ±3 Hz quanh rootHz dao động ở 0,4–1,0 Hz |
