@@ -233,11 +233,17 @@ private func sineGain(_ x: ArraySlice<Float>, amplitude: Float) -> Float {
 
     @Test func testSeqlockNeverDeliversTornFade() async {
         let state = SharedEngineState(sampleRate: fs)
-        let writes = 200_000
+        // The writer runs until the reader is done, so the reader always overlaps it
+        // (in Release a fixed number of writes can finish before the reader starts).
+        let stop = SeqlockTestStopFlag()
         let writer = Thread {
-            for k in 1...writes {
-                let v = Float(k % 1000) / 1000
-                state.scheduleFade(from: v, to: v, startSample: Double(k), lengthSamples: Double(k) + 1)
+            var k = 0
+            while !stop.isStopped {
+                for _ in 0..<1_000 {
+                    k += 1
+                    let v = Float(k % 1000) / 1000
+                    state.scheduleFade(from: v, to: v, startSample: Double(k), lengthSamples: Double(k) + 1)
+                }
             }
         }
         writer.start()
@@ -255,10 +261,19 @@ private func sineGain(_ x: ArraySlice<Float>, amplitude: Float) -> Float {
                 distinct.insert(s.id)
             }
         }
+        stop.stop()
         while !writer.isFinished { await Task.yield() }
         #expect(torn == 0)
         #expect(distinct.count > 10)
     }
+}
+
+/// Test-only stop signal for the seqlock stress test (locks are fine outside the render path).
+private final class SeqlockTestStopFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stopped = false
+    var isStopped: Bool { lock.lock(); defer { lock.unlock() }; return stopped }
+    func stop() { lock.lock(); stopped = true; lock.unlock() }
 }
 
 // MARK: LayerChain
