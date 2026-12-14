@@ -33,7 +33,7 @@ Chủ nhân đã chọn giữ bản thu cho `cave_drips` (mức thấp hơn ~9 d
 1. **Chỉ CC0.** Nguồn: freesound.org (lọc `license:"Creative Commons 0"`, kiểm lại dòng giấy phép trên trang từng âm), hoặc kho GitHub ghi rõ CC0. Không dùng nguồn không rõ giấy phép (Facebook, YouTube, Pixabay, kho "royalty free" có điều khoản riêng): repo GitHub của chủ nhân đang public.
 2. **Tải về an toàn.** Bản preview HQ của Freesound (`cdn.freesound.org/previews/.../*-hq.mp3`) tải được không cần đăng nhập. Tải vào thư mục tạm riêng của session, kiểm bằng `afinfo` (định dạng, độ dài, kênh), nghe số đo bằng công cụ phân tích, rồi mới chép vào thư mục data. Không chạy file tải về.
 3. **Thư mục data duy nhất:** `Packages/NoizeKit/Sources/NoizeAudio/Resources/Recordings/`. Tên file mới có tiền tố nhóm: `home-…`, `travel-…`, `night-…`, `water-…`, `bell-…` (chữ thường, gạch nối, `.mp3`). Ghi nguồn từng file vào `CREDITS.md` (URL trang Freesound, tác giả, CC0).
-4. **Ngân sách dung lượng bản thu mới:** HOME ≤ 15 MB, TRAVEL ≤ 20 MB, NIGHT ≤ 12 MB, WATER ≤ 12 MB, BELLS ≤ 8 MB. Bản thu 30–180 s là đủ vì engine cắt đoạn và ghép ngẫu nhiên. Bản thu thay thế bản cũ thì xóa file cũ (và dòng CREDITS) nếu không còn âm nào dùng.
+4. **Ngân sách dung lượng bản thu mới:** HOME ≤ 22 MB, TRAVEL ≤ 20 MB, NIGHT ≤ 12 MB, WATER ≤ 12 MB, BELLS ≤ 8 MB. Bản thu 30–180 s là đủ vì engine cắt đoạn và ghép ngẫu nhiên. Bản thu thay thế bản cũ thì xóa file cũ (và dòng CREDITS) nếu không còn âm nào dùng.
 5. **recordings.json:** chỉ sửa mục `sounds` của âm thuộc nhóm mình và mục `recordings` của file mình thêm hoặc file chỉ nhóm mình dùng. Lead ghép các nhóm bằng script (gộp theo khóa).
 6. **Không đổi** `catalog.json`, `scenes.json`, các thư mục `Contracts/`, `project.yml`, `Package.swift`. Cần đổi thì ghi đề xuất vào `docs/CONTRACT-CHANGES.md`.
 7. **Engine NoizeAudio** (Recording*.swift): chỉ nhóm BELLS được sửa. Nhóm khác cần tính năng mới của engine thì ghi đề xuất cho lead.
@@ -46,7 +46,7 @@ Chủ nhân đã chọn giữ bản thu cho `cave_drips` (mức thấp hơn ~9 d
 
 | Nhóm | Nhánh / worktree | Âm | Model |
 |---|---|---|---|
-| HOME | `wave5/home` | fan, ac, washer, clock, typing, wind_soft | Sonnet |
+| HOME | `wave5/home` | fan, ac, washer, clock, typing, wind_soft; thêm ceiling_fan, fridge, vacuum, hair_dryer (chủ nhân quyết chuyển cả nhóm Trong nhà sang bản thu) | Sonnet |
 | TRAVEL | `wave5/travel` | airplane, car_ride, spaceship, train, city_distant, highway, cafe, library, crowd | Sonnet |
 | NIGHT | `wave5/night` | crickets, cicadas, night_insects, frogs, birds_morning, birds_forest, owl, cat_purr | Sonnet |
 | WATER | `wave5/water` | stream, waterfall, fountain, ocean_waves, lake_lapping, distant_surf, cave_drips, after_rain, underwater, aquarium | Opus |
