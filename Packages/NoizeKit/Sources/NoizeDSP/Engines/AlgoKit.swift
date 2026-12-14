@@ -1,8 +1,9 @@
 import Foundation
 import simd
 
-/// Tiện ích nội bộ dùng chung cho các engine do noize-sound-algo nâng độ thật (fountain, after_rain, mưa mái tôn,
-/// mưa cửa kính, dưới nước, bể cá, sóng hồ, tiếng người, ếch, ve, cú, phố, tàu). Không phải API công khai.
+/// Tiện ích nội bộ dùng chung cho các engine do noize-sound-algo nâng độ thật (after_rain, mưa mái tôn,
+/// mưa cửa kính, dưới nước, bể cá, tiếng người, ếch, ve, cú, phố, tàu). Không phải API công khai.
+/// Đợt 6 đã gỡ FountainEngine và LakeEngine; mọi thành phần ở đây vẫn có engine khác dùng.
 enum AlgoKit {
     /// Mẫu mỗi nhịp điều khiển, đếm theo chỉ số mẫu tuyệt đối từ lúc tạo.
     static let control = 32

@@ -9,8 +9,8 @@
 | NoiseEngine | NoiseEngine.swift | 9 | Thấp |
 | RainEngine | RainEngine.swift | 6 | Cao |
 | ThunderEngine | ThunderEngine.swift | 1 | Trung bình |
-| WaterEngine | WaterEngine.swift | 3 | Trung bình |
-| WavesEngine | WavesEngine.swift | 3 | Cao |
+| WaterEngine | WaterEngine.swift | 2 | Trung bình |
+| WavesEngine | WavesEngine.swift | 1 | Cao |
 | DripsEngine | DripsEngine.swift | 2 | Trung bình |
 | UnderwaterEngine | UnderwaterEngine.swift | 2 | Trung bình |
 | WindEngine | WindEngine.swift | 4 | Trung bình |
@@ -371,13 +371,13 @@ Dưới 0,02 giây cho 60 giây.
 |---|---|---|---|
 | stream | Suối | stream | flow 0,5; brightness 0,5 |
 | waterfall | Thác nước | waterfall | flow 0,9; brightness 0,5 |
-| fountain | Đài phun nước | fountain | flow 0,6; brightness 0,7 |
+
+**Đã gỡ ở đợt 6** (docs/12 mục 3, nhóm PRUNE): `fountain` (Đài phun nước) bị chủ nhân bỏ; variant `fountain`, `FountainEngine.swift` và mọi nhánh fountain trong `WaterEngine` đã xóa khỏi code và catalog. Phần dưới chỉ còn stream và waterfall. Hai âm này phát giống từng bit trước và sau khi gỡ.
 
 ### 2. Mô tả nghe
 
 - stream: róc rách: nhiều tiếng "lục bục" nhỏ có cao độ (bọt vỡ) trên nền nước chảy lổn nhổn, thay đổi liên tục, rộng hai bên.
 - waterfall: ào ào dày đặc, trầm hơn suối, có độ nặng ở dải thấp; đều nhưng vẫn có cuộn chậm.
-- fountain: tia nước xì nhẹ, giọt rơi lại xuống bể lách tách, nền lục bục nhẹ.
 - Không được có: nhịp lục bục đều; tiếng huýt (bọt có cao độ kéo dài quá 80 ms); nghe như ồn hồng thuần thiếu kết cấu; cảm giác lặp.
 
 ### 3. Sơ đồ tín hiệu
@@ -386,29 +386,27 @@ Dưới 0,02 giây cho 60 giây.
 PinkNoise L, R ─► HP 250 Hz ─► LP theo brightness ─► × đường bao lổn nhổn (RandomWalk 0,05–0,3 s) ─┐
 PoissonClock (λ bọt) ─► bể bọt [SineOsc quét lên × ExpDecay] ─► pan ─────────────────────────────────┤
 WhiteNoise ─► HP 6 kHz ─► × bắn tóe (RandomWalk nhanh, mũ 3) ───────────────────────────────────────┤─► × kGain ─► trần mềm
-waterfall: BrownNoise ─► LP 150 Hz; mọi thứ × cuộn chậm (RandomWalk 3–8 s) ────────────────────────┤
-fountain:  tia xì WhiteNoise ─► BP 4 kHz; giọt rơi lại (30% có bọt) ─────────────────────────────────┘
+waterfall: BrownNoise ─► LP 150 Hz; mọi thứ × cuộn chậm (RandomWalk 3–8 s) ────────────────────────┘
 ```
 
 ### 4. Tham số
 
 | Khóa | Phạm vi | Ánh xạ | Làm mượt |
 |---|---|---|---|
-| flow | 0…1 | λ bọt = 40 + 200 × flow bọt/giây (stream), × 2 ở fountain, × 3 ở waterfall; mức nền = 0,3 + 0,7 × flow (waterfall 0,6 + 0,4 × flow); tần số bọt trung bình f_mean = 1 400 − 700 × flow Hz | 800 ms |
+| flow | 0…1 | λ bọt = 40 + 200 × flow bọt/giây (stream), × 3 ở waterfall; mức nền = 0,3 + 0,7 × flow (waterfall 0,6 + 0,4 × flow); tần số bọt trung bình f_mean = 1 400 − 700 × flow Hz | 800 ms |
 | brightness | 0…1, không nhãn | LP nền fc = 3 000 × 4,7^brightness Hz (0 → 3 kHz; 0,5 → 6,5 kHz; 1 → 14 kHz); mức bắn tóe × (0,5 + brightness) | 500 ms |
 
 ### 5. Thuật toán
 
 1. **Nền**: PinkNoise độc lập L, R → Biquad highpass 250 Hz Q 0,707 → Biquad lowpass fc(brightness) Q 0,707 → nhân e(t) = 0,6 + 0,4 × RandomWalk(min 0,05; max 0,3 s). L và R dùng hai RandomWalk khác seed.
 2. **Bọt**: khi PoissonClock kích (đếm vào `debugEventCount`): f0 = clamp(rng.gaussian() × 250 + f_mean; 300; 2 500) Hz; τ = rng.range(10; 40) ms; tần số tức thời f(t) = f0 × (1 + 0,5 × min(t/τ; 2)) (cao độ tăng như bọt nổi lên); biên độ 0,25 × rng.range(0,3; 1)²; pan rng.range(−0,7; 0,7); bao hình ExpDecay(attack 1 ms, decay τ). 20% bọt kéo theo chuỗi 1–3 bọt nữa cách nhau rng.range(15; 40) ms, mỗi bọt sau cao hơn 10% (bọt chuỗi không đếm vào `debugEventCount`).
-3. **Bắn tóe**: WhiteNoise → highpass 6 kHz → nhân RandomWalk(min 0,02; max 0,1 s)³ (nhọn); mức 0,08 (stream), 0,15 (waterfall), 0,12 (fountain).
+3. **Bắn tóe**: WhiteNoise → highpass 6 kHz → nhân RandomWalk(min 0,02; max 0,1 s)³ (nhọn); mức 0,08 (stream), 0,15 (waterfall).
 4. **waterfall**: thêm ầm BrownNoise → lowpass 150 Hz, mức 0,5; toàn bộ nhân cuộn chậm c(t) = 0,85 + 0,15 × RandomWalk(min 3; max 8 s); biên độ bọt × 0,4 (bị nền che).
-5. **fountain**: thêm tia xì WhiteNoise → bandpass 4 kHz Q 0,6, mức 0,2 × (0,9 + 0,1 × RandomWalk 0,5–2 s). Giọt rơi lại: PoissonClock riêng 80 + 150 × flow lần/giây; mỗi giọt = WhiteNoise × ExpDecay(0,3 ms; 3 ms) → bandpass rng.range(2 500; 7 000) Hz Q 2, biên độ rng.range(0,15; 0,4); 30% giọt kèm bọt như bước 2 với f0 trong 1 500–3 500 Hz.
-6. Trộn → × kGain → trần mềm. `kGain` khởi đầu: stream 1,4; waterfall 0,8; fountain 1,1.
+5. Trộn → × kGain → trần mềm. `kGain` khởi đầu: stream 1,4; waterfall 0,8.
 
 ### 6. Bộ nhớ cấp phát sẵn
 
-Bể bọt 32 giọng (stream), 48 (waterfall, fountain); fountain thêm bể 24 giọt; hàng chờ bọt chuỗi 16 ô.
+Bể bọt 32 giọng (stream), 48 (waterfall); hàng chờ bọt chuỗi 16 ô.
 
 ### 7. Ngân sách CPU
 
@@ -420,7 +418,7 @@ Khoảng 0,03 đến 0,06 giây cho 60 giây.
 |---|---|
 | RMS từng âm | −20 ± 1,5 dBFS |
 | Mật độ bọt chính (60 s) | stream flow 0,5 → 140 ± 12% bọt/giây |
-| Trọng tâm phổ (Hz) | stream 900–2 800; waterfall 700–2 200; fountain 2 000–5 500 |
+| Trọng tâm phổ (Hz) | stream 900–2 800; waterfall 700–2 200 |
 | Kết cấu: độ lệch chuẩn đường bao 20 ms | stream ít nhất 1,5 dB; waterfall 0,5–2 dB |
 | Không huýt | trên các khung 50 ms liên tiếp, không có đỉnh phổ hẹp cao hơn nền 15 dB kéo dài quá 80 ms |
 | Không lặp, xác định, reset, không bụp | theo Test chung (đổi flow) |
@@ -440,15 +438,13 @@ Khoảng 0,03 đến 0,06 giây cho 60 giây.
 | id | Tên | variant | params |
 |---|---|---|---|
 | ocean_waves | Sóng biển | ocean | period 10; size 0,7; distance 0,2 |
-| lake_lapping | Sóng hồ | lake | period 4; size 0,25; distance 0,2 |
-| distant_surf | Biển xa | distant_surf | period 12; size 0,5; distance 0,8 |
+
+**Đã gỡ ở đợt 6** (docs/12 mục 3, nhóm PRUNE): `lake_lapping` (Sóng hồ) và `distant_surf` (Biển xa) bị chủ nhân bỏ; các variant `lake`, `distant_surf`, `LakeEngine.swift` và mọi nhánh của chúng trong `WavesEngine` đã xóa khỏi code và catalog. Phần dưới chỉ còn ocean (`ocean_waves`), phát giống từng bit trước và sau khi gỡ. Tham số `distance` vẫn còn ở `ocean_waves`.
 
 ### 2. Mô tả nghe
 
 - ocean: sóng dâng ì ầm, vỡ "ào" sáng, rồi rút "xào xạc" có tiếng sỏi lạo xạo. Con sau bắt đầu khi con trước chưa rút hết; cứ vài con lại có một con lớn hơn; mỗi con đến từ vị trí hơi khác.
-- lake: những cú vỗ nhỏ "óc ách" vào mạn thuyền, nhanh, nhẹ, không có tiếng vỡ lớn.
-- distant_surf: tiếng biển vọng từ xa, đục, liền mạch, nhịp sóng lờ mờ.
-- Không được có: nhịp đều như máy; khoảng lặng hoàn toàn giữa hai con sóng; tiếng vỡ chói ở biển xa; cảm giác vòng lặp.
+- Không được có: nhịp đều như máy; khoảng lặng hoàn toàn giữa hai con sóng; tiếng vỡ chói; cảm giác vòng lặp.
 
 ### 3. Sơ đồ tín hiệu
 
@@ -479,14 +475,12 @@ Mỗi con sóng dùng thời gian tương đối u = t / P (`debugEventCount` t�
 3. **Rút** (u từ 0,45 đến 1,1, chồng sang con sau): a3 = 0,45 × biên độ vỡ × e^(−(u − 0,45)/0,3), vào mượt 0,2 s; WhiteNoise → highpass 1,5 kHz → lowpass 9 kHz. Sỏi: PoissonClock tốc độ = mật độ sỏi × (a3 / giá trị đỉnh của a3); mỗi click = WhiteNoise × ExpDecay(0,1 ms; 1 ms) → bandpass rng.range(2 000; 6 000) Hz Q 1,5, biên độ rng.range(0,05; 0,2), pan = pan con sóng ± rng.range(0; 0,3).
 4. **Pan**: tâm mỗi con rng.range(−0,4; 0,4); trong lúc vỡ trôi thêm rng.range(−0,2; 0,2) tuyến tính.
 5. Con sau bắt đầu khi con trước tới u = 1, chồng lên phần rút.
-6. **lake**: bỏ pha vỡ lớn. Thay bằng cú vỗ = WhiteNoise → bandpass rng.range(300; 1 200) Hz Q 1,5 × ExpDecay(2 ms; 80 ms), cộng "óc" thân thuyền = xung kích Biquad bandpass 150 Hz Q 3 (tắt khoảng 0,25 s); pha rút ngắn (hằng số 0,15 × P); mỗi con thêm 2–6 bọt nhỏ như WaterEngine (f0 500–1 500 Hz). Với period 4, chu kỳ thực 3–5 giây.
-7. **distant_surf**: như ocean với distance 0,8: LP khoảng cách 2,2 kHz, bao hình nén, nền mạnh hơn; tiếng sỏi gần như mất sau LP.
-8. **Nền**: PinkNoise → lowpass 600 Hz, mức 0,25 × biên độ vỡ trung bình × (1 + 2 × distance), để không bao giờ im.
-9. `kGain` khởi đầu: ocean 1,2; lake 2,2; distant_surf 1,4.
+6. **Nền**: PinkNoise → lowpass 600 Hz, mức 0,25 × biên độ vỡ trung bình × (1 + 2 × distance), để không bao giờ im.
+7. `kGain` khởi đầu: ocean 1,2.
 
 ### 6. Bộ nhớ cấp phát sẵn
 
-Bể 3 con sóng (mỗi con 3 SVF, 3 nguồn ồn); bể 32 click sỏi; lake thêm 8 bọt và 3 bộ "óc".
+Bể 3 con sóng (mỗi con 3 SVF, 3 nguồn ồn); bể 32 click sỏi.
 
 ### 7. Ngân sách CPU
 
@@ -497,11 +491,10 @@ Khoảng 0,03 đến 0,05 giây cho 60 giây.
 | Test | Ngưỡng |
 |---|---|
 | RMS từng âm (120 s) | −20 ± 1,5 dBFS |
-| Số con sóng (debugEventCount, 120 s) | period 10 → 9–15; period 4 (lake) → 24–40 |
+| Số con sóng (debugEventCount, 120 s) | period 10 → 9–15 |
 | Không đều | hệ số biến thiên các khoảng giữa hai con ít nhất 0,15 |
 | Không im | đường bao 200 ms không cửa sổ nào dưới −42 dBFS |
 | Có nhịp nhưng không máy móc | tự tương quan đường bao 200 ms có đỉnh rộng trong period ± 30%, giá trị đỉnh dưới 0,8 |
-| distant_surf | năng lượng trên 4 kHz thấp hơn ocean ít nhất 10 dB |
 | Không lặp, xác định, reset, không bụp | theo Test chung (đổi size; period áp dụng từ con kế nên bỏ mục (c)) |
 
 ### 9. Lỗi hay gặp

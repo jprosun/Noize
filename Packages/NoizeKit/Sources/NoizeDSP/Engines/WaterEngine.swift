@@ -2,18 +2,17 @@ import Foundation
 import simd
 
 /// Engine "water". Owner: noize-sound-nature. Spec: docs/04a-AM-THIEN-NHIEN.md §4.
-/// Variants: stream, waterfall, fountain. A lumpy band-limited pink wash, Poisson bubbles (rising sines,
-/// some in short chains), spiky high splashes; waterfall adds a low roar and slow surges, fountain adds a
-/// hissing jet and droplets falling back into the basin. Voices run eight at a time in SIMD lanes and start
-/// at their exact sample, so the output never depends on the host block size.
+/// Variants: stream, waterfall. A lumpy band-limited pink wash, Poisson bubbles (rising sines,
+/// some in short chains), spiky high splashes; waterfall adds a low roar and slow surges. Voices run eight at a
+/// time in SIMD lanes and start at their exact sample, so the output never depends on the host block size.
+/// The fountain variant (hissing jet and droplets) was removed in wave 6 (docs/12 §3 PRUNE).
 public final class WaterEngine: SoundGenerator {
     private enum Variant {
-        case stream, waterfall, fountain
+        case stream, waterfall
 
         init(name: String) {
             switch name {
             case "waterfall": self = .waterfall
-            case "fountain": self = .fountain
             default: self = .stream
             }
         }
@@ -23,7 +22,6 @@ public final class WaterEngine: SoundGenerator {
             switch self {
             case .stream: return 2.142
             case .waterfall: return 1.618
-            case .fountain: return 1.561
             }
         }
 
@@ -31,7 +29,6 @@ public final class WaterEngine: SoundGenerator {
             switch self {
             case .stream: return 1
             case .waterfall: return 3
-            case .fountain: return 2
             }
         }
 
@@ -39,131 +36,28 @@ public final class WaterEngine: SoundGenerator {
             switch self {
             case .stream: return 0.08
             case .waterfall: return 0.15
-            case .fountain: return 0.12
             }
         }
 
-        /// Bubble lanes in groups of eight: 32 (stream), 48 (waterfall, fountain).
+        /// Bubble lanes in groups of eight: 32 (stream), 48 (waterfall).
         var bubbleGroups: Int { self == .stream ? 4 : 6 }
 
         /// Level of each layer relative to its spec amplitude, balanced against the bed by measurement
         /// (docs/progress/noize-sound-nature.md, "Hiệu chỉnh nước"). The spec levels assume unit-RMS noise sources;
-        /// the primitives' noises are 0.1 RMS, which leaves splash and jet 15–25 dB too quiet.
-        var mix: (bubbles: Float, splash: Float, roar: Float, jet: Float, droplets: Float) {
+        /// the primitives' noises are 0.1 RMS, which leaves the splash 15–25 dB too quiet.
+        var mix: (bubbles: Float, splash: Float, roar: Float) {
             switch self {
-            case .stream: return (0.80, 4.62, 1, 1, 1)
-            case .waterfall: return (0.747, 3.94, 0.873, 1, 1)
-            case .fountain: return (0.349, 4.30, 1, 3.126, 1.334)
+            case .stream: return (0.80, 4.62, 1)
+            case .waterfall: return (0.747, 3.94, 0.873)
             }
         }
     }
 
     // MARK: SIMD voice lanes
 
-    /// Eight band-passed bursts side by side: (noise × noiseGain + pulseGain) × envelope → band-pass → pan.
-    /// Envelope = min(ramp, decay): a linear attack to the peak, then a T60 decay, sample for sample like ExpDecay.
-    /// Band-pass: RBJ 0 dB peak in direct form I, b0 folded into the input gains (b1 = 0, b2 = −b0) and the
-    /// feedback coefficients stored negated, so the loop is all fused multiply-adds.
-    private struct BurstLanes {
-        var noise = SIMD8<UInt32>(repeating: 1)
-        var noiseGain = SIMD8<Float>()
-        var pulseGain = SIMD8<Float>()
-        var ramp = SIMD8<Float>()
-        var step = SIMD8<Float>()
-        var decay = SIMD8<Float>()
-        var factor = SIMD8<Float>()
-        var na1 = SIMD8<Float>()
-        var na2 = SIMD8<Float>()
-        var x1 = SIMD8<Float>()
-        var x2 = SIMD8<Float>()
-        var y1 = SIMD8<Float>()
-        var y2 = SIMD8<Float>()
-        var gl = SIMD8<Float>()
-        var gr = SIMD8<Float>()
-
-        mutating func start(_ t: BurstTrigger) {
-            let l = t.lane & 7
-            noise[l] = t.seed
-            noiseGain[l] = t.noiseGain
-            pulseGain[l] = t.pulseGain
-            ramp[l] = 0
-            step[l] = t.step
-            decay[l] = t.decay
-            factor[l] = t.factor
-            na1[l] = -t.a1
-            na2[l] = -t.a2
-            x1[l] = 0
-            x2[l] = 0
-            y1[l] = 0
-            y2[l] = 0
-            gl[l] = t.gl
-            gr[l] = t.gr
-        }
-
-        mutating func silence(_ l: Int) {
-            noiseGain[l] = 0
-            pulseGain[l] = 0
-            ramp[l] = 0
-            step[l] = 0
-            decay[l] = 0
-            x1[l] = 0
-            x2[l] = 0
-            y1[l] = 0
-            y2[l] = 0
-        }
-
-        /// Adds samples [from, to) to the SIMD buses.
-        @inline(__always)
-        mutating func run(_ busL: UnsafeMutablePointer<SIMD8<Float>>, _ busR: UnsafeMutablePointer<SIMD8<Float>>,
-                          from: Int, to: Int) {
-            guard to > from else { return }
-            var noise = self.noise, ramp = self.ramp, decay = self.decay
-            var x1 = self.x1, x2 = self.x2, y1 = self.y1, y2 = self.y2
-            let nGain = noiseGain, pGain = pulseGain, step = self.step, factor = self.factor
-            let na1 = self.na1, na2 = self.na2, gl = self.gl, gr = self.gr
-            let tiny = SIMD8<Float>(repeating: 1e-20)
-            for k in from..<to {
-                noise = noise &* 1_664_525 &+ 1_013_904_223
-                let w = unsafeBitCast((noise &>> 9) | 0x4000_0000, to: SIMD8<Float>.self) - 3
-                ramp += step
-                decay = tiny.addingProduct(decay, factor)
-                let x = simd_min(ramp, decay) * pGain.addingProduct(w, nGain)
-                let y = (x - x2).addingProduct(na2, y2).addingProduct(na1, y1)
-                x2 = x1
-                x1 = x
-                y2 = y1
-                y1 = y
-                busL[k] = busL[k].addingProduct(y, gl)
-                busR[k] = busR[k].addingProduct(y, gr)
-            }
-            self.noise = noise
-            self.ramp = ramp
-            self.decay = decay
-            self.x1 = x1
-            self.x2 = x2
-            self.y1 = y1
-            self.y2 = y2
-        }
-    }
-
-    /// A burst queued for its exact sample in the current segment.
-    private struct BurstTrigger {
-        var offset = 0
-        var lane = 0
-        var seed: UInt32 = 1
-        var noiseGain: Float = 0
-        var pulseGain: Float = 0
-        var step: Float = 0
-        var decay: Float = 0
-        var factor: Float = 0
-        var a1: Float = 0
-        var a2: Float = 0
-        var gl: Float = 0
-        var gr: Float = 0
-    }
-
     /// Eight swept sines side by side: a complex rotor z ← z·r, r ← r·d gives a linear frequency sweep;
-    /// × the same envelope as BurstLanes → pan. Magnitudes are renormalised at every control tick.
+    /// × envelope → pan. Envelope = min(ramp, decay): a linear attack to the peak, then a T60 decay, sample for sample
+    /// like ExpDecay. Magnitudes are renormalised at every control tick.
     private struct ToneLanes {
         var re = SIMD8<Float>(repeating: 1)
         var im = SIMD8<Float>()
@@ -263,7 +157,7 @@ public final class WaterEngine: SoundGenerator {
         var gr: Float = 0
     }
 
-    /// Lane bookkeeping shared by the burst and tone banks: lanes are claimed in event order at their exact
+    /// Lane bookkeeping of the tone bank: lanes are claimed in event order at their exact
     /// sample; a lane is free once its life has ended, otherwise the lane closest to its end is stolen.
     /// Expired lanes are silenced at control ticks (absolute time), so nothing depends on the block size.
     private struct LaneBook {
@@ -329,68 +223,6 @@ public final class WaterEngine: SoundGenerator {
                     }
                 }
             }
-        }
-    }
-
-    private struct BurstBank {
-        let groups: UnsafeMutablePointer<BurstLanes>
-        let pending: UnsafeMutablePointer<BurstTrigger>
-        let pendingCount: UnsafeMutablePointer<Int>
-        let book: LaneBook
-        let groupCount: Int
-        let pendingCapacity: Int
-
-        init(groups count: Int, pendingCapacity: Int) {
-            groupCount = count
-            self.pendingCapacity = pendingCapacity
-            groups = .allocate(capacity: count)
-            groups.initialize(repeating: BurstLanes(), count: count)
-            pending = .allocate(capacity: pendingCapacity)
-            pending.initialize(repeating: BurstTrigger(), count: pendingCapacity)
-            pendingCount = .allocate(capacity: 1)
-            pendingCount.initialize(to: 0)
-            book = LaneBook(groups: count)
-        }
-
-        func free() {
-            groups.deinitialize(count: groupCount)
-            groups.deallocate()
-            pending.deallocate()
-            pendingCount.deallocate()
-            book.free()
-        }
-
-        func clear() {
-            for g in 0..<groupCount { groups[g] = BurstLanes() }
-            pendingCount[0] = 0
-            book.clear()
-        }
-
-        func add(_ trigger: BurstTrigger, time: Int, life: Int) {
-            guard pendingCount[0] < pendingCapacity else { return }
-            var t = trigger
-            t.lane = book.claim(time: time, life: life)
-            pending[pendingCount[0]] = t
-            pendingCount[0] += 1
-        }
-
-        func retire(now: Int) {
-            let groups = self.groups
-            book.retire(now: now) { lane in groups[lane >> 3].silence(lane & 7) }
-        }
-
-        func render(_ busL: UnsafeMutablePointer<SIMD8<Float>>, _ busR: UnsafeMutablePointer<SIMD8<Float>>, _ n: Int) {
-            let count = pendingCount[0]
-            for g in 0..<groupCount where book.liveInGroup[g] > 0 {
-                var from = 0
-                for i in 0..<count where pending[i].lane >> 3 == g {
-                    groups[g].run(busL, busR, from: from, to: pending[i].offset)
-                    groups[g].start(pending[i])
-                    from = pending[i].offset
-                }
-                groups[g].run(busL, busR, from: from, to: n)
-            }
-            pendingCount[0] = 0
         }
     }
 
@@ -549,11 +381,6 @@ public final class WaterEngine: SoundGenerator {
             assign((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + alpha, -2 * c, 1 - alpha)
         }
 
-        mutating func setBandpass(_ hz: Float, q: Float, sampleRate: Double) {
-            let (c, alpha) = StereoBiquad.prepare(hz, q, sampleRate)
-            assign(alpha, 0, -alpha, 1 + alpha, -2 * c, 1 - alpha)
-        }
-
         @inline(__always)
         mutating func process(_ x: SIMD2<Float>) -> SIMD2<Float> {
             let y = x * b0 + z1
@@ -636,17 +463,11 @@ public final class WaterEngine: SoundGenerator {
         var roarLP = StereoBiquad()
         var surgeWalk: RandomWalk
         var surge = Ramp(1)
-        var jet: StereoWhite
-        var jetBP = StereoBiquad()
-        var jetWalk: RandomWalk
-        var jetGain = Ramp(0)
 
         var bubbleClock: PoissonClock
-        var dropletClock: PoissonClock
         var rng: Rng
-        /// Offsets of the next events from the start of the current segment.
+        /// Offset of the next bubble from the start of the current segment.
         var bubbleDue = 0
-        var dropletDue = Int.max
         var meanHz: Float = 1000
         var eventCount = 0
 
@@ -664,25 +485,22 @@ public final class WaterEngine: SoundGenerator {
             splashWalk = RandomWalk(seed: seeder.next(), sampleRate: controlRate, minPeriodS: 0.02, maxPeriodS: 0.1)
             roar = StereoBrown(seed: seeder.next(), sampleRate: sampleRate)
             surgeWalk = RandomWalk(seed: seeder.next(), sampleRate: controlRate, minPeriodS: 3, maxPeriodS: 8)
-            jet = StereoWhite(seed: seeder.next())
-            jetWalk = RandomWalk(seed: seeder.next(), sampleRate: controlRate, minPeriodS: 0.5, maxPeriodS: 2)
+            // The fountain jet, its walk and the droplet clock (removed in wave 6) took two draws before bubbleClock and
+            // one before rng. They are still drawn and dropped, so bubbleClock and rng keep the seeds stream and
+            // waterfall were tuned and fingerprinted with.
+            _ = seeder.next()
+            _ = seeder.next()
             bubbleClock = PoissonClock(seed: seeder.next(), sampleRate: sampleRate)
-            dropletClock = PoissonClock(seed: seeder.next(), sampleRate: sampleRate)
+            _ = seeder.next()
             rng = Rng(seed: seeder.next())
             washHP.setHighpass(250, q: 0.707, sampleRate: sampleRate)
             splashHP.setHighpass(6000, q: 0.707, sampleRate: sampleRate)
             roarLP.setLowpass(150, q: 0.707, sampleRate: sampleRate)
-            jetBP.setBandpass(4000, q: 0.6, sampleRate: sampleRate)
             washGain = StereoRamp(WaterEngine.washLevel(variant: variant, flow: flow) * 0.8)
             splashGain = Ramp(variant.splashLevel * (0.5 + brightness) * 0.125)
-            jetGain = Ramp(0.2 * 0.95)
             // Rates as the first control tick sets them.
             bubbleClock.setRate(WaterEngine.bubbleRate(variant: variant, flow: flow))
             bubbleDue = bubbleClock.nextIntervalSamples() - 1
-            if variant == .fountain {
-                dropletClock.setRate(80 + 150 * flow)
-                dropletDue = dropletClock.nextIntervalSamples() - 1
-            }
         }
     }
 
@@ -701,30 +519,24 @@ public final class WaterEngine: SoundGenerator {
     /// [0] flow, [1] brightness.
     private let targets: UnsafeMutablePointer<Float>
     private let bubbles: ToneBank
-    private let droplets: BurstBank
     private let pending: UnsafeMutablePointer<Pending>
     private let busL: UnsafeMutablePointer<SIMD8<Float>>
     private let busR: UnsafeMutablePointer<SIMD8<Float>>
     private var state: State
 
-    /// Main bubbles started since init or reset (chained bubbles and droplets are not counted).
-    /// Variant đã nâng độ thật (noize-sound-algo) chạy ở engine riêng; nil với các variant giữ nguyên.
-    private let algo: AlgoDelegate?
-
-    internal var debugEventCount: Int { algo?.debugEventCount ?? state.eventCount }
+    /// Main bubbles started since init or reset (chained bubbles are not counted).
+    internal var debugEventCount: Int { state.eventCount }
 
     public init(config: GeneratorConfig) {
         sampleRate = config.sampleRate
         fs = Float(config.sampleRate)
         seed = config.seed
         variant = Variant(name: config.variant)
-        algo = variant == .fountain ? FountainEngine(config: config) : nil
         kGain = variant.gain
         targets = .allocate(capacity: 2)
         targets[0] = min(max(config.value("flow", 0.5), 0), 1)
         targets[1] = min(max(config.value("brightness", 0.5), 0), 1)
         bubbles = ToneBank(groups: variant.bubbleGroups, pendingCapacity: 96)
-        droplets = BurstBank(groups: 3, pendingCapacity: 48)
         pending = .allocate(capacity: WaterEngine.pendingCapacity)
         pending.initialize(repeating: Pending(), count: WaterEngine.pendingCapacity)
         busL = .allocate(capacity: WaterEngine.controlPeriod)
@@ -738,7 +550,6 @@ public final class WaterEngine: SoundGenerator {
     deinit {
         targets.deallocate()
         bubbles.free()
-        droplets.free()
         pending.deinitialize(count: WaterEngine.pendingCapacity)
         pending.deallocate()
         busL.deallocate()
@@ -746,7 +557,6 @@ public final class WaterEngine: SoundGenerator {
     }
 
     public func setParameter(_ key: String, value: Float) {
-        if let a = algo { a.setParameter(key, value: value); return }
         guard value.isFinite else { return }
         switch key {
         case "flow": targets[0] = min(max(value, 0), 1)
@@ -756,7 +566,6 @@ public final class WaterEngine: SoundGenerator {
     }
 
     public func render(left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frameCount: Int) {
-        if let a = algo { a.render(left: left, right: right, frameCount: frameCount); return }
         var s = state
         defer { state = s }
         var offset = 0
@@ -771,23 +580,20 @@ public final class WaterEngine: SoundGenerator {
     }
 
     public func reset() {
-        if let a = algo { a.reset(); return }
         bubbles.clear()
-        droplets.clear()
         for i in 0..<WaterEngine.pendingCapacity { pending[i] = Pending() }
         state = State(seed: seed, sampleRate: sampleRate, variant: variant, flow: targets[0], brightness: targets[1])
     }
 
     /// Current smoothed value of a parameter (tests only).
-    /// Bit mask of layers rendered (tests and tuning): 1 bed, 2 bubbles, 4 splash, 8 waterfall roar, 16 fountain jet,
-    /// 32 fountain droplets (with their bubbles). Muted voices still take their lanes.
-    internal var debugLayers = 63
+    /// Bit mask of layers rendered (tests and tuning): 1 bed, 2 bubbles, 4 splash, 8 waterfall roar.
+    /// Muted voices still take their lanes.
+    internal var debugLayers = 15
 
     @inline(__always)
     private func layer(_ bit: Int) -> Float { debugLayers & bit != 0 ? 1 : 0 }
 
     internal func debugSmoothed(_ key: String) -> Float {
-        if let a = algo { return a.debugSmoothed(key) }
         switch key {
         case "flow": return state.flow
         case "brightness": return state.brightness
@@ -807,7 +613,6 @@ public final class WaterEngine: SoundGenerator {
 
     private func updateControl(_ s: inout State) {
         bubbles.retire(now: s.now)
-        if variant == .fountain { droplets.retire(now: s.now) }
         s.flow = s.flowSmoother.next(targets[0])
         s.brightness = s.brightnessSmoother.next(targets[1])
         if abs(s.brightness - s.appliedBrightness) > 1e-5 {
@@ -821,9 +626,6 @@ public final class WaterEngine: SoundGenerator {
         switch variant {
         case .waterfall:
             s.surge.aim(0.85 + 0.15 * s.surgeWalk.next())
-        case .fountain:
-            s.jetGain.aim(0.2 * variant.mix.jet * (0.9 + 0.1 * s.jetWalk.next()))
-            s.dropletClock.setRate(80 + 150 * s.flow)
         case .stream:
             break
         }
@@ -835,7 +637,7 @@ public final class WaterEngine: SoundGenerator {
 
     private func renderSegment(_ s: inout State, _ left: UnsafeMutablePointer<Float>,
                                _ right: UnsafeMutablePointer<Float>, _ n: Int) {
-        // 1. Events in time order: bubbles, droplets, chained bubbles (lanes are claimed in that order).
+        // 1. Events in time order: bubbles, chained bubbles (lanes are claimed in that order).
         while true {
             var chained = Int.max
             var chainedIndex = -1
@@ -846,15 +648,12 @@ public final class WaterEngine: SoundGenerator {
                     chainedIndex = p
                 }
             }
-            let next = min(s.bubbleDue, s.dropletDue, chained)
+            let next = min(s.bubbleDue, chained)
             if next >= n { break }
             if s.bubbleDue == next {
                 s.eventCount += 1
                 triggerBubble(&s, at: next)
                 s.bubbleDue = next + s.bubbleClock.nextIntervalSamples()
-            } else if s.dropletDue == next {
-                triggerDroplet(&s, at: next)
-                s.dropletDue = next + s.dropletClock.nextIntervalSamples()
             } else {
                 let p = pending[chainedIndex]
                 pending[chainedIndex].used = false
@@ -862,15 +661,13 @@ public final class WaterEngine: SoundGenerator {
             }
         }
         s.bubbleDue -= n
-        if variant == .fountain { s.dropletDue -= n }
 
         // 2. Voices into the SIMD buses.
         bubbles.render(busL, busR, n)
-        if variant == .fountain { droplets.render(busL, busR, n) }
 
         // 3. Beds + voices → gain (× surge) → soft ceiling, in one pass.
         let gain = kGain
-        let washMute = layer(1), splashMute = layer(4), roarMute = layer(8) * 0.5 * variant.mix.roar, jetMute = layer(16)
+        let washMute = layer(1), splashMute = layer(4), roarMute = layer(8) * 0.5 * variant.mix.roar
         for k in 0..<n {
             var x = s.washLP.process(s.washHP.process(s.wash.next())) * (s.washGain.next() * washMute)
             x += s.splashHP.process(s.splash.next()) * (s.splashGain.next() * splashMute)
@@ -879,8 +676,6 @@ public final class WaterEngine: SoundGenerator {
             case .waterfall:
                 x += s.roarLP.process(s.roar.next()) * roarMute
                 g *= s.surge.next()
-            case .fountain:
-                x += s.jetBP.process(s.jet.next()) * (s.jetGain.next() * jetMute)
             case .stream:
                 break
             }
@@ -903,16 +698,6 @@ public final class WaterEngine: SoundGenerator {
     }
 
     // MARK: Voice design
-
-    /// RBJ band-pass (0 dB peak) as (b0, a1, a2) with b1 = 0 and b2 = −b0.
-    @inline(__always)
-    private static func bandpass(_ hz: Float, _ q: Float, _ fs: Float) -> (b0: Float, a1: Float, a2: Float) {
-        let f = min(max(hz, 10), 0.49 * fs)
-        let w = 2 * Float.pi * f / fs
-        let alpha = sinf(w) / (2 * max(q, 1e-3))
-        let inv = 1 / (1 + alpha)
-        return (alpha * inv, -2 * cosf(w) * inv, (1 - alpha) * inv)
-    }
 
     /// ExpDecay as lane values: linear attack to `peak` in `attackMs`, then T60 `t60` seconds; life ends 72 dB down.
     @inline(__always)
@@ -972,36 +757,5 @@ public final class WaterEngine: SoundGenerator {
         t.gl = gains.left
         t.gr = gains.right
         bubbles.add(t, time: time, life: env.life)
-    }
-
-    private func triggerDroplet(_ s: inout State, at offset: Int) {
-        var rng = s.rng
-        defer { s.rng = rng }
-        let centre = rng.range(2500, 7000)
-        let amplitude = rng.range(0.15, 0.4) * variant.mix.droplets * layer(32)
-        let pan = rng.range(-0.7, 0.7)
-        let seedValue = rng.next()
-        let gains = Panner.gains(pan: pan)
-        let env = WaterEngine.envelope(attackMs: 0.3, t60: 0.003, peak: amplitude, fs: fs)
-        let bp = WaterEngine.bandpass(centre, 2, fs)
-        var t = BurstTrigger()
-        t.offset = offset
-        t.seed = UInt32(truncatingIfNeeded: seedValue >> 32) | 1
-        t.noiseGain = bp.b0
-        t.step = env.step
-        t.decay = env.decay
-        t.factor = env.factor
-        t.a1 = bp.a1
-        t.a2 = bp.a2
-        t.gl = gains.left
-        t.gr = gains.right
-        droplets.add(t, time: s.now + offset, life: env.life)
-        if rng.chance(0.3) {
-            let f0 = rng.range(1500, 3500)
-            let tau = rng.range(0.010, 0.040)
-            let x = rng.range(0.3, 1)
-            startBubble(time: s.now + offset, offset: offset, f0: f0, tau: tau, amplitude: 0.25 * x * x * variant.mix.droplets * layer(32),
-                        pan: pan)
-        }
     }
 }

@@ -59,7 +59,7 @@ Cùng một loại xuất hiện nhiều lần: các loại dB cộng dồn, lo�
 | rain_tent | rain-tent | intensity → gainDb, overlay; distance → lowpassHz |
 | thunder_distant | events thunder-1…6 (+ nền storm-thunder nhỏ) | interval → eventsPerMinute; intensity → eventGainDb, lowpassHz |
 | stream, waterfall | river-babbling, river-flowing, waterfall | flow → bedPosition, gainDb |
-| ocean_waves, distant_surf | ocean-gentle, ocean-waves (cycles) | size → bedPosition, gainDb; period → cycleSeconds; distant_surf thêm lowpass, wet |
+| ocean_waves | ocean-gentle, ocean-waves (cycles) | size → bedPosition, gainDb; period → cycleSeconds (distant_surf đã bỏ ở đợt 6) |
 | cave_drips | cave-natural, cave-echo (có thể cắt thành oneshot) | rate → eventsPerMinute; space → wet, bedPosition |
 | wind_soft, wind_forest, wind_strong, wind_mountain | wind-trees, wind-howling | strength → bedPosition, gainDb; gustiness → motionDb |
 | campfire, fireplace | fire-forest, fire-crackling | crackle → overlayDb (tiếng nổ thuật toán), tilt |
