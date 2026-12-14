@@ -84,8 +84,8 @@ Số đo (`gainDb`, `trim`, `exclude`, `cuts`, `rootHz`) do `scripts/analyze-rec
 | chimes.mp3 | texture | wind_chimes (nền) |
 | fire-crackling.mp3 | texture | campfire (nền), fireplace (nền) |
 | fire-forest.mp3 | texture | campfire (nền), fireplace (nền) |
-| ocean-gentle.mp3 | cycles | ocean_waves (nền), distant_surf (nền) |
-| ocean-waves.mp3 | cycles | ocean_waves (nền), distant_surf (nền) |
+| ocean-gentle.mp3 | cycles | ocean_waves (nền) |
+| ocean-waves.mp3 | cycles | ocean_waves (nền) |
 | rain-forest.mp3 | texture | rain_leaves (nền, mưa nhẹ) |
 | rain-heavy.mp3 | texture | rain_leaves (nền, mưa to), rain_heavy (nền, mưa nhẹ hơn) |
 | rain-leaves-close.mp3 | texture | rain_leaves (nền chính) |

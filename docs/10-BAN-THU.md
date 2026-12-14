@@ -71,7 +71,7 @@ Cùng một loại xuất hiện nhiều lần: các loại dB cộng dồn, lo�
 | singing_bowl | events bell-bowl-1…3 (đợt 5: ba nhát của một chuông, `speedSpread` 0,0015) | interval → eventsPerMinute; rootHz → rate, highpassHz; width 0,8; space 0,45; `regularity` 0,85 và `eventGainDb` 3,4 từ đợt 6 (nhát cách nhau ít nhất 0,85 × khoảng gõ, không chồng lên đuôi còn to) |
 | tanpura | tanpura | rootHz → rate; tempo: overlay hoặc giữ thuật toán |
 
-Sau đợt 5 (docs/11), 45 âm phát từ bản thu (đợt 6, docs/12, bỏ distant_surf nên còn 44); ánh xạ chi tiết từng nhóm ở `docs/progress/noize-w5-*.md` và `recordings.json`. Âm còn lại giữ thuật toán: ồn màu (9), toàn bộ nhóm Tần số (16), rain_window, after_rain, underwater, aquarium, spaceship, temple_bell, gong, bamboo_chimes, các drone (om, warm, space, deep), kalimba, music_box, shush, heartbeat, womb.
+Sau đợt 5 (docs/11), 45 âm phát từ bản thu (đợt 6, docs/12: bỏ distant_surf, thêm rain_ending, vẫn 45); ánh xạ chi tiết từng nhóm ở `docs/progress/noize-w5-*.md` và `recordings.json`. Âm còn lại giữ thuật toán: ồn màu (9), toàn bộ nhóm Tần số (16), rain_window, after_rain, underwater, aquarium, spaceship, temple_bell, gong, bamboo_chimes, các drone (om, warm, space, deep), kalimba, music_box, shush, heartbeat, womb.
 
 ## 6. Tiêu chí nghiệm thu
 
