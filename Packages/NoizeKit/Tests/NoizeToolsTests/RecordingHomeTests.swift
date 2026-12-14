@@ -95,6 +95,7 @@ private struct HomeRig {
         // id → (target RMS dBFS at default params, tolerance). The clock is judged by gated RMS and is a short click: see the report.
         let expected: [(String, Double, Double)] = [
             ("fan", -20, 1.5), ("washer", -20, 1.5), ("ac", -23, 1.5), ("typing", -25, 2.0), ("wind_soft", -27.5, 1.5),
+            ("ceiling_fan", -20.5, 1.5), ("fridge", -23, 1.5), ("vacuum", -20, 1.5), ("hair_dryer", -20, 1.5),
         ]
         for (id, target, tolerance) in expected {
             let generator = try rig.generator(id)
@@ -147,5 +148,49 @@ private struct HomeRig {
         let fan = try steadiness("fan"), gusty = try steadiness("wind_strong")
         #expect(fan < 1.5, "fan level swings \(fan) dB (std) over 0.5 s windows")
         #expect(fan < gusty, "fan (\(fan)) must be steadier than wind_strong (\(gusty))")
+    }
+
+    /// Ceiling fan: slower, deeper and wider than the desk fan.
+    @Test(.enabled(if: homeTestsEnabled))
+    func testCeilingFanIsDarkerAndWiderThanTheDeskFan() throws {
+        let rig = try HomeRig()
+        func measure(_ id: String) throws -> (centroid: Double, sideDb: Double) {
+            let out = try rig.render(rig.generator(id), seconds: 30)
+            let from = Int(2 * fs)
+            let mid = zip(out.left[from...], out.right[from...]).map { 0.5 * ($0 + $1) }
+            var sideEnergy = 0.0, midEnergy = 0.0
+            for (l, r) in zip(out.left[from...], out.right[from...]) {
+                let side = Double(l - r) / 2, m = Double(l + r) / 2
+                sideEnergy += side * side
+                midEnergy += m * m
+            }
+            return (Double(SpectrumAnalyzer.centroidHz(mid, sampleRate: fs)), 10 * log10(max(sideEnergy / max(midEnergy, 1e-30), 1e-30)))
+        }
+        let ceiling = try measure("ceiling_fan"), desk = try measure("fan")
+        print("ceiling_fan centroid \(ceiling.centroid) side/mid \(ceiling.sideDb) dB; fan centroid \(desk.centroid) side/mid \(desk.sideDb) dB")
+        #expect(ceiling.centroid < desk.centroid * 0.85, "ceiling fan \(ceiling.centroid) Hz vs desk fan \(desk.centroid) Hz")
+        #expect(ceiling.sideDb > desk.sideDb + 1.5, "ceiling fan side/mid \(ceiling.sideDb) dB vs desk fan \(desk.sideDb) dB")
+    }
+
+    /// Vacuum and hair dryer run steadily: no off/on, no surges (owner brief). Level in 0.5 s windows stays within a few dB of its median.
+    @Test(.enabled(if: homeTestsEnabled))
+    func testVacuumHairDryerAndFridgeNeverSwitchOffOrSurge() throws {
+        let rig = try HomeRig()
+        for id in ["vacuum", "hair_dryer", "fridge"] {
+            let out = try rig.render(rig.generator(id), seconds: 90)
+            let window = Int(0.5 * fs)
+            var levels: [Double] = []
+            var start = Int(2 * fs)
+            while start + window <= out.left.count {
+                var sum = 0.0
+                for i in start..<(start + window) { sum += Double(out.left[i]) * Double(out.left[i]) + Double(out.right[i]) * Double(out.right[i]) }
+                levels.append(10 * log10(max(sum / Double(2 * window), 1e-30)))
+                start += window
+            }
+            let sorted = levels.sorted()
+            let median = sorted[sorted.count / 2]
+            #expect(sorted.first! >= median - 4, "\(id): quietest 0.5 s window is \(median - sorted.first!) dB under the median")
+            #expect(sorted.last! <= median + 4, "\(id): loudest 0.5 s window is \(sorted.last! - median) dB over the median")
+        }
     }
 }

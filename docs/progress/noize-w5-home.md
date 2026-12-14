@@ -1,14 +1,14 @@
 # noize-w5-home (đợt 5, nhóm HOME)
 
-Sửa theo góp ý nghe thử của chủ nhân (docs/11-GOP-Y-DOT-5.md, hàng 2–7): `fan`, `wind_soft`, `ac`, `washer`, `clock`, `typing`. Nhánh `wave5/home`.
+Sửa theo góp ý nghe thử của chủ nhân (docs/11-GOP-Y-DOT-5.md, hàng 2–7): `fan`, `wind_soft`, `ac`, `washer`, `clock`, `typing`. Nhánh `wave5/home`. Sau đó chủ nhân quyết chuyển **toàn bộ nhóm "Trong nhà" sang bản thu**, nên làm thêm `ceiling_fan`, `fridge`, `vacuum`, `hair_dryer` (mục cuối từng âm bên dưới; ngân sách HOME 22 MB).
 
 ## Tóm tắt
 
-- **Cả 5 âm đồ gia dụng chuyển sang bản thu CC0** (10 file `home-….mp3`, 12,49 MB trên ngân sách 15 MB, nguồn ở `CREDITS.md`). Không còn âm nào phải sửa engine thuật toán; engine cũ (MotorEngine, TicksEngine, TypingEngine) vẫn là đường dự phòng khi thiếu file (test sẵn có chạy xanh).
+- **Cả 9 âm đồ gia dụng chuyển sang bản thu CC0** (15 file `home-….mp3`, 17,27 MB trên ngân sách 22 MB, nguồn ở `CREDITS.md`): fan, ac, washer, clock, typing (đợt đầu) và ceiling_fan, fridge, vacuum, hair_dryer (đợt hai). Không âm nào phải giữ thuật toán; engine cũ (MotorEngine, TicksEngine, TypingEngine) vẫn là đường dự phòng khi thiếu file (test sẵn có chạy xanh).
 - **`wind_soft`** không thêm file: dùng lại wind-trees/wind-howling với lowpass mềm, mức thấp hơn, cơn giật nhỏ hơn.
 - Id âm, `engine`/`variant`, tham số trong `catalog.json` giữ nguyên; mọi tham số có nhãn vẫn đổi được tiếng (kiểm bằng engine bản thu thật).
 - **Chưa nghe bằng tai.** Mọi kết luận dưới đây là số đo. Mục "Chủ nhân nghe giúp" ở từng âm là điểm cần nghe.
-- Kiểm xong: `scripts/audit-recordings.sh` (6 âm, đủ 4 giai đoạn), `RecordingManifestTests`, `RecordingHomeTests` (mới), toàn bộ test Recording*, và **toàn gói Release một lần: 503 test xanh** (bốn lượt `swift test`: 28 + 268 + 120 + 87) (`tools/swift-test.sh w5-home-release -c release`).
+- Kiểm xong: `scripts/audit-recordings.sh` (10 âm, đủ 4 giai đoạn), `RecordingManifestTests`, `RecordingHomeTests` (mới), toàn bộ test Recording*, và toàn gói Release (`tools/swift-test.sh w5-home-release -c release`; số test ở mục cuối).
 
 ## Bảng số đo (engine bản thu thật, tham số mặc định)
 
@@ -20,8 +20,12 @@ Sửa theo góp ý nghe thử của chủ nhân (docs/11-GOP-Y-DOT-5.md, hàng 2
 | clock | −33,9 | **−27,4** | −24,0 | −1,5 | 0 | 0,225 | (sự kiện, không có nền) |
 | typing | **−25,3** | −24,4 | −19,7 | −1,0 | 0,6 dB | 0,792 | đạt |
 | wind_soft | **−27,6** | −27,6 | −24,5 | −11,5 | 0 | 0,561 | đạt |
+| ceiling_fan | −20,5 | −20,5 | −23,4 | −1,2 | 0 | 0,845 | đạt; sâu nhất 4,1 dB do nhịp cánh (xem ceiling_fan) |
+| fridge | **−23,2** | −23,2 | −23,6 | −8,0 | 0 | 0,572 | đạt (sâu nhất 2,5) |
+| vacuum | −20,2 | −20,2 | −15,7 | −5,2 | 0 | 0,581 | đạt (sâu nhất 1,4) |
+| hair_dryer | −19,8 | −19,9 | −15,3 | −4,2 | 0 | 0,479 | đạt (sâu nhất 1,2) |
 
-In đậm = **cố ý lệch khỏi −20 ± 1,5**, lý do ở từng âm. Không có underrun. Đỉnh ≤ −1 dBFS ở cả 6 âm. Thanh chỉnh: 10/10 tham số có nhãn đạt §6 (bảng ở cuối).
+In đậm = **cố ý lệch khỏi −20 ± 1,5**, lý do ở từng âm. Không có underrun. Đỉnh ≤ −1 dBFS ở cả 10 âm. Thanh chỉnh: 18/18 tham số có nhãn đạt §6 (bảng ở cuối).
 
 ## fan · Quạt bàn
 
@@ -76,6 +80,42 @@ In đậm = **cố ý lệch khỏi −20 ± 1,5**, lý do ở từng âm. Khôn
 - **Cố ý nhỏ hơn chuẩn** (RMS −27,6): đúng lõi góp ý. Muốn gần chuẩn hơn thì tăng hằng `gainDb` (−3,5).
 - **Chủ nhân nghe giúp:** gió nhẹ đã "nhẹ" chưa; còn phân biệt rõ với gió mạnh và gió qua rừng; `lowpassHz` 1940 có làm tiếng bí không (nếu có, nâng khoảng 2400…3600).
 
+## ceiling_fan · Quạt trần (đợt hai)
+
+- **Trước:** MotorEngine/ceiling_fan thuật toán.
+- **Sau:** hai bản thu quạt trần, đều CC0: `home-ceilingfan-slow` = "Ceiling Fan " của zmadyun (Freesound 343793, 30,8 s) và `home-ceilingfan-fast` = "ceiling fan high speed smooth" của kyles (Freesound 455671, 42,4 s). Dùng bản xem trước bitrate thấp (66 kbps, 24 kHz): bed trầm và tối, phổ khớp bản HQ tới 8 kHz (theo ghi chú TRAVEL), file chỉ 0,25 và 0,35 MB.
+- **Điểm nhận dạng:** bản chậm có tiếng cánh quay đều rất rõ (điều biến mức 5,2 Hz và họa âm 10,4 Hz, nổi 14–19 dB trên nền), tông ù 120 Hz, trọng tâm 268 Hz; bản nhanh trơn hơn, điều biến 11 Hz, trọng tâm 440 Hz. Bản chậm có vài tông 1,0–1,2 kHz (có thể là "lách cách" nhẹ của cánh); `lowpassHz` 1800 giữ chúng ở mức rất nhỏ.
+- **Khác quạt bàn:** ở mặc định trọng tâm 193 Hz (quạt bàn 505 Hz), bên/giữa +2,9 dB (quạt bàn −4,2 dB; `width` 1,6), chạy chậm hơn 17% và trầm hơn (`rate` mặc định 0,83 theo `humHz` 50, nhịp cánh khoảng 4,3 Hz). Test mới `testCeilingFanIsDarkerAndWiderThanTheDeskFan` giữ điều này.
+- **Ánh xạ:** `speed` → `bedPosition` (0,4…0,9 → bản chậm … bản nhanh; mặc định 0,4 là thuần bản chậm) và `gainDb` −2,5…+2,5; `humHz` 30…400 → `rate` 0,8…1,6 (log); `motionDb` 0,8.
+- **Số đo:** RMS −20,5, đỉnh −1,2 (trần chạm 0,01% mẫu). `speed` min→max: ΔRMS 5,8 dB, trọng tâm +88%; `humHz`: trọng tâm +59%. Tương quan 10 phút 0,845 (nguồn chỉ 31–42 s, đoạn 3–7 s). Chỗ nối: sâu nhất 4,1 dB nhưng không sâu hơn nhịp cánh của chính bản thu (trung vị nội dung 0,58 dB), audit ĐẠT.
+- **Chủ nhân nghe giúp:** nhịp cánh có "đều, chậm, vù vù" không; có nghe ra tiếng lách cách nhẹ; rộng/trầm đủ khác quạt bàn chưa; hai bản (chậm/nhanh) là hai quạt khác nhau nên giữa 0,4–0,9 nghe trộn hai quạt.
+
+## fridge · Tủ lạnh (đợt hai)
+
+- **Trước:** MotorEngine/fridge thuật toán.
+- **Sau:** `home-fridge` = "Refrigerator compressor" của beckmen (Freesound 784615, 119,8 s, bản xem trước 66 kbps): ù máy nén 59 Hz (nổi 26 dB) và 120 Hz (21 dB), trọng tâm 171 Hz, mức đều ±0,5 dB suốt 2 phút.
+- **Nhỏ có chủ ý:** RMS −23,2 (thấp hơn chuẩn ~3 dB, hằng `gainDb` −2,3 và −0,7 theo `speed` mặc định), `lowpassHz` 1000…3500 theo `speed` (mặc định 1750). Muốn về −20 chỉ cần sửa hằng −2,3 thành +0,7.
+- **Ánh xạ:** `speed` → `gainDb` −2,5…+3,5 và `lowpassHz`; `humHz` 30…400 → `rate` 0,97…1,7 (log, 1,0 ở 50 Hz); `motionDb` 0,3.
+- **Số đo:** `speed` min→max: ΔRMS 6,1 dB, trọng tâm +13%; `humHz`: trọng tâm +50%. Chỗ nối đạt (sâu nhất 2,5), tương quan 0,572. Đoạn 3–7 s: đoạn dài hơn làm chỗ nối tụt do tông 59 Hz lệch pha (đã thử 4–9 s: FAIL), hoặc tương quan lên 0,885 (8–16 s).
+- **Chưa làm:** tiếng tách khi máy nén bật/tắt (lead: "có thể"). Không thêm: bản thu có tiếng tách thật (ví dụ kyles 635559, dài 38 phút) trộn lẫn đoạn máy nén dừng hẳn, nên không cắt thành sự kiện sạch trong thời gian này; chủ nhân nghe xong có muốn thì làm tiếp.
+- **Chủ nhân nghe giúp:** tiếng ù có "tủ lạnh" chưa (hoặc quá trầm, như tiếng quạt xa); mức nhỏ −23 vừa hay còn lớn.
+
+## vacuum · Máy hút bụi (đợt hai)
+
+- **Trước:** MotorEngine/vacuum thuật toán.
+- **Sau:** `home-vacuum` = "Vacuum Cleaner (4 minutes)" của Angiris (Freesound 565710), cắt đoạn 8–103 s ở bản xem trước HQ (95 s, 2,19 MB). Chọn vì đây là bản thu **đều nhất** trong 8 ứng viên: cả 4 phút mức chỉ dao động ±0,5 dB (1 s: −25,4/−24,5), không bật/tắt, không đẩy qua lại; tông động cơ 393/601 Hz, trọng tâm 2,4 kHz, đủ dải cao đến 22 kHz.
+- **Ánh xạ:** `speed` → `gainDb` −3…+3 (hằng −1,2 giữ mặc định 0,7 đúng chuẩn) và `lowpassHz` 3000…14000; `humHz` 30…400 → `rate` 0,75…1,53 (log, 1,0 ở 180 Hz). Không `motionDb` (không cơn giật).
+- **Số đo:** RMS −20,2, đỉnh −5,2. `speed` min→max: ΔRMS 7,6 dB, trọng tâm +96%; `humHz`: trọng tâm +72%. Tương quan 0,581; chỗ nối sâu nhất 1,4 dB. Test mới `testVacuumHairDryerAndFridgeNeverSwitchOffOrSurge`: mọi cửa sổ 0,5 s trong 90 s nằm trong ±4 dB của trung vị.
+- **Chủ nhân nghe giúp:** có hơi chói (dải 2–5 kHz mạnh) hay đã dễ chịu; nếu chói thì hạ `lowpassHz` mặc định.
+
+## hair_dryer · Máy sấy tóc (đợt hai)
+
+- **Trước:** MotorEngine/hair_dryer thuật toán.
+- **Sau:** `home-hairdryer` = "Blow Dryer" của msalvado (Freesound 512373, 52 s, bản HQ 0,99 MB): quạt và gió nóng đều, không bật/tắt (1 s: −24,9/−21,0), trọng tâm 2,4 kHz, tông nhẹ 221 Hz và 1,55 kHz.
+- **Ánh xạ:** như vacuum: `speed` → `gainDb` −3…+3 (hằng −1,2) và `lowpassHz` 3000…14000; `humHz` 30…400 → `rate` 0,75…1,313 (log, 1,0 ở 220 Hz).
+- **Số đo:** RMS −19,8, đỉnh −4,2. `speed` min→max: ΔRMS 7,2 dB, trọng tâm +73%; `humHz`: trọng tâm +52%. Tương quan 0,479; chỗ nối sâu nhất 1,2 dB.
+- **Chủ nhân nghe giúp:** (1) đủ "ù, êm" cho bé hay còn rít; (2) nguồn chỉ 52 s nên nghe lâu có nhận ra lặp không (tương quan 10 phút 0,479, thấp).
+
 ## Thanh chỉnh (§6): 20 s ở min và max
 
 | âm | tham số | ΔRMS (dB) | Δ trọng tâm (%) | Δ sự kiện (%) | Δ dao động (dB) | đạt |
@@ -90,26 +130,38 @@ In đậm = **cố ý lệch khỏi −20 ± 1,5**, lý do ở từng âm. Khôn
 | typing | pace | 8,3 | 37 | 0 | 7,9 | có |
 | wind_soft | strength | 8,7 | 53 | 0 | 0,5 | có |
 | wind_soft | gustiness | 2,1 | 1 | 0 | 0,4 | có |
+| ceiling_fan | speed | 5,8 | 88 | 0 | 0,4 | có |
+| ceiling_fan | humHz | 0,3 | 59 | 0 | 0,4 | có |
+| fridge | speed | 6,1 | 13 | 0 | 0,0 | có |
+| fridge | humHz | 0,3 | 50 | 0 | 0,4 | có |
+| vacuum | speed | 7,6 | 96 | 0 | 0,0 | có |
+| vacuum | humHz | 0,3 | 72 | 0 | 0,8 | có |
+| hair_dryer | speed | 7,2 | 73 | 0 | 0,1 | có |
+| hair_dryer | humHz | 0,6 | 52 | 0 | 0,3 | có |
 
 ## Thay đổi ngoài dữ liệu
 
-- `recordings.json`: thêm 10 mục `recordings` (`home-…`), 5 mục `sounds` mới (fan, ac, washer, clock, typing) và sửa `wind_soft`.
+- `recordings.json`: thêm 15 mục `recordings` (`home-…`), 9 mục `sounds` mới (fan, ac, washer, clock, typing, ceiling_fan, fridge, vacuum, hair_dryer) và sửa `wind_soft`.
 - `CREDITS.md`: mục "Đợt 5 · nhóm HOME" ở cuối file (nguồn, người thu, đoạn cắt, âm dùng). Lead gộp với các nhóm khác: mỗi nhóm thêm mục riêng ở cuối.
-- `Tests/NoizeToolsTests/RecordingAnalyzer.swift`: 10 dòng hồ sơ phân tích cho file mới (`RecordingProfiles.table`), khối cuối bảng.
-- `Tests/NoizeToolsTests/RecordingManifestTests.swift`: `recordings.count == 30` thành `>= 30`. **Cả 5 nhóm sẽ đụng dòng này**: khi gộp chỉ cần giữ `>= 30`.
-- `Tests/NoizeToolsTests/RecordingHomeTests.swift` (mới, Release hoặc `NOIZE_FULL_TESTS=1`): nhịp đồng hồ, mức/đỉnh/không dự phòng của 6 âm, gió nhẹ nhỏ hơn gió mạnh, quạt đều hơn gió.
+- `Tests/NoizeToolsTests/RecordingAnalyzer.swift`: 15 dòng hồ sơ phân tích cho file mới (`RecordingProfiles.table`), khối cuối bảng.
+- `Tests/NoizeToolsTests/RecordingManifestTests.swift`: `recordings.count == 30` thành `>= 30`, và giới hạn `gainDb` mỗi bản thu ±12 thành ±36 (tủ lạnh cần +12,8; TRAVEL đã nới cùng giới hạn). **Các nhóm đều đụng hai dòng này**: khi gộp giữ `>= 30` và ±36.
+- `Tests/NoizeToolsTests/RecordingHomeTests.swift` (mới, Release hoặc `NOIZE_FULL_TESTS=1`, 6 test): nhịp đồng hồ, mức/đỉnh/không dự phòng của 9 âm, gió nhẹ nhỏ hơn gió mạnh, quạt đều hơn gió, quạt trần trầm và rộng hơn quạt bàn, máy hút bụi/máy sấy/tủ lạnh không bật tắt.
 - Không sửa `catalog.json`, `scenes.json`, Contracts, `project.yml`, `Package.swift`, engine NoizeAudio, engine NoizeDSP.
 
 ## Cách cắt file
 
-Bản preview HQ của Freesound (mp3, VBR có tiêu đề Xing/LAME) được cắt **đúng ranh giới khung mp3, không mã hóa lại** bằng một script nhỏ (kèm ghi lại số khung và độ dài trong tiêu đề Xing); AVAudioFile đọc đúng độ dài. Ba khung đầu của mỗi file cắt giữ lại để bộ giải mã dựng "bit reservoir", nên `trim` của mọi file bắt đầu từ 0,2 s. Script nằm ngoài repo; chỉ file kết quả có trong kho.
+Bản preview HQ của Freesound (mp3, VBR có tiêu đề Xing/LAME) được cắt **đúng ranh giới khung mp3, không mã hóa lại** bằng một script nhỏ (kèm ghi lại số khung và độ dài trong tiêu đề Xing); AVAudioFile đọc đúng độ dài. Ba khung đầu của mỗi file cắt giữ lại để bộ giải mã dựng "bit reservoir", nên `trim` của mọi file bắt đầu từ 0,2 s. Script nằm ngoài repo; chỉ file kết quả có trong kho. Đợt hai: ceiling_fan×2 và fridge dùng nguyên bản xem trước bitrate thấp (66 kbps/24 kHz, tải cả file); vacuum và hair_dryer dùng bản HQ (vacuum tải đúng đoạn 8–103 s bằng HTTP Range, căn theo khung).
 
 ## Đề xuất cho lead (không làm ở nhóm này)
 
 1. **Engine bản thu, crossfade có căn pha cho bản thu nhiều tông** (quạt, máy lạnh, máy giặt): chọn điểm bắt đầu của đoạn kế sao cho tương quan với đoạn đang phát cao nhất trong cửa sổ crossfade (tối đa ±vài chục ms). Bỏ được các chỗ tụt 1–3 dB của `fan` mà vẫn giữ đoạn ngắn (không lặp). Thuộc nhóm engine, không phải nhóm HOME.
 2. **Engine sự kiện:** `speedSpread` ±3% và ±3 dB cố định cho mọi sự kiện; với `clock` có thể muốn nhỏ hơn (ví dụ ±0,5 dB, ±0,5%) để nhịp "cơ khí" hơn. Cần một trường trong `EventSpec` (hợp đồng, lead sở hữu) nếu muốn đổi.
-3. `docs/10-BAN-THU.md` §5, dòng cuối ("Âm còn lại … nhóm nhà và đi đường …") còn ghi nhóm nhà giữ thuật toán: cần bỏ fan, ac, washer, clock, typing khỏi dòng đó.
+3. `docs/10-BAN-THU.md` §5, dòng cuối ("Âm còn lại … nhóm nhà và đi đường …") còn ghi nhóm nhà giữ thuật toán: cần bỏ fan, ceiling_fan, ac, fridge, vacuum, hair_dryer, washer, clock, typing khỏi dòng đó (cả nhóm "Trong nhà" nay phát từ bản thu).
 4. Lúc gộp: `recordings.json` mỗi nhóm thêm `recordings` mới và `sounds` mới ở cuối từng đối tượng; riêng `wind_soft` (nhóm HOME) sửa tại chỗ.
+
+## Đợt hai: nguồn đã xét
+
+Tìm ứng viên bằng `fs.py`/`fetch.py` của TRAVEL (bản LQ để sàng, HQ khi cần dải cao) và `screen.swift` của HOME (RMS, đỉnh, mức theo giây, điều biến, tông). Đã loại: quạt trần có giọng người và tiếng cửa hàng (felix.blume 705480), bản có cả đoạn im tuyệt đối (LanDub 209148, tủ lạnh), máy hút bụi có đoạn bật/tắt và đẩy (J3TTF, hadescolossus, craigsmith), máy sấy có đoạn khởi động dài (aliceemily 262455).
 
 ## Cách chạy lại
 

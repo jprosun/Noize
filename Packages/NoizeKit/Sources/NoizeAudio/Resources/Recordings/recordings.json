@@ -288,6 +288,46 @@
       "trim": [0.2, 89.9],
       "segmentSeconds": [4, 10],
       "crossfadeSeconds": 0.4
+    },
+    "home-ceilingfan-slow": {
+      "file": "home-ceilingfan-slow.mp3",
+      "kind": "texture",
+      "gainDb": 5.6,
+      "trim": [0.2, 30.7],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75
+    },
+    "home-ceilingfan-fast": {
+      "file": "home-ceilingfan-fast.mp3",
+      "kind": "texture",
+      "gainDb": 6.7,
+      "trim": [0.2, 42.3],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75
+    },
+    "home-fridge": {
+      "file": "home-fridge.mp3",
+      "kind": "texture",
+      "gainDb": 12.8,
+      "trim": [0.2, 119.6],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75
+    },
+    "home-vacuum": {
+      "file": "home-vacuum.mp3",
+      "kind": "texture",
+      "gainDb": 4.6,
+      "trim": [0.2, 94.6],
+      "segmentSeconds": [4, 9],
+      "crossfadeSeconds": 1.0
+    },
+    "home-hairdryer": {
+      "file": "home-hairdryer.mp3",
+      "kind": "texture",
+      "gainDb": 2.8,
+      "trim": [0.2, 51.8],
+      "segmentSeconds": [3, 7],
+      "crossfadeSeconds": 0.75
     }
   },
   "sounds": {
@@ -1537,6 +1577,182 @@
         {
           "control": "gainDb",
           "value": 2.0
+        }
+      ]
+    },
+    "ceiling_fan": {
+      "beds": [
+        {
+          "rec": "home-ceilingfan-slow",
+          "at": 0.0
+        },
+        {
+          "rec": "home-ceilingfan-fast",
+          "at": 1.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "bedPosition",
+          "map": {
+            "param": "speed",
+            "input": [0.4, 0.9],
+            "output": [0.0, 1.0]
+          }
+        },
+        {
+          "control": "gainDb",
+          "value": -1.1
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [-2.5, 2.5]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "value": 1800
+        },
+        {
+          "control": "width",
+          "value": 1.6
+        },
+        {
+          "control": "motionDb",
+          "value": 0.8
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "humHz",
+            "input": [30, 400],
+            "output": [0.8, 1.6],
+            "curve": "log"
+          }
+        }
+      ]
+    },
+    "fridge": {
+      "beds": [
+        {
+          "rec": "home-fridge",
+          "at": 0.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": -2.3
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [-2.5, 3.5]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [1000, 3500]
+          }
+        },
+        {
+          "control": "motionDb",
+          "value": 0.3
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "humHz",
+            "input": [30, 400],
+            "output": [0.97, 1.7],
+            "curve": "log"
+          }
+        }
+      ]
+    },
+    "vacuum": {
+      "beds": [
+        {
+          "rec": "home-vacuum",
+          "at": 0.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": -1.2
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [-3, 3]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [3000, 14000]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "humHz",
+            "input": [30, 400],
+            "output": [0.75, 1.53],
+            "curve": "log"
+          }
+        }
+      ]
+    },
+    "hair_dryer": {
+      "beds": [
+        {
+          "rec": "home-hairdryer",
+          "at": 0.0
+        }
+      ],
+      "controls": [
+        {
+          "control": "gainDb",
+          "value": -1.2
+        },
+        {
+          "control": "gainDb",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [-3, 3]
+          }
+        },
+        {
+          "control": "lowpassHz",
+          "map": {
+            "param": "speed",
+            "input": [0, 1],
+            "output": [3000, 14000]
+          }
+        },
+        {
+          "control": "rate",
+          "map": {
+            "param": "humHz",
+            "input": [30, 400],
+            "output": [0.75, 1.313],
+            "curve": "log"
+          }
         }
       ]
     }

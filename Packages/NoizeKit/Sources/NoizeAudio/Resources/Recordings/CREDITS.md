@@ -78,7 +78,7 @@ Muốn thêm bản thu: chỉ nhận CC0 (hoặc CC-BY và ghi tên ở đây), 
 
 ## Đợt 5 · nhóm HOME (home-…)
 
-Bản thu thay âm thuật toán của fan, ac, washer, clock, typing. Nguồn là bản nghe thử HQ (mp3) của Freesound; giấy phép **CC0 1.0** đã đối chiếu trên trang từng âm ngày 14/12/2026. Mỗi file được cắt đúng khung mp3 (không mã hóa lại) từ bản gốc để gọn dung lượng; khoảng đã cắt ghi ở cột "Đoạn".
+Bản thu thay âm thuật toán của fan, ceiling_fan, ac, fridge, vacuum, hair_dryer, washer, clock, typing. Nguồn là bản nghe thử HQ (mp3) của Freesound; giấy phép **CC0 1.0** đã đối chiếu trên trang từng âm ngày 14/12/2026. Mỗi file được cắt đúng khung mp3 (không mã hóa lại) từ bản gốc để gọn dung lượng; khoảng đã cắt ghi ở cột "Đoạn".
 
 | File | Bản gốc | Người thu | Đoạn (s của bản gốc) | Dùng cho âm |
 | --- | --- | --- | --- | --- |
@@ -92,5 +92,10 @@ Bản thu thay âm thuật toán của fan, ac, washer, clock, typing. Nguồn l
 | home-typing-slow.mp3 | Computer Keyboard - typing sounds.wav — https://freesound.org/people/yottasounds/sounds/380135/ | yottasounds | 26–66 (gõ thưa) | typing (nền) |
 | home-typing-mid.mp3 | Mechanical Keyboard Typing Sound — https://freesound.org/people/olehenriksen/sounds/771251/ | olehenriksen | 0–58 | typing (nền) |
 | home-typing-fast.mp3 | Keyboard Typing 10 (WhiteFox, Mechanical) — https://freesound.org/people/grcekh/sounds/546167/ | grcekh | 2–92 (gõ dồn) | typing (nền) |
+| home-ceilingfan-slow.mp3 | Ceiling Fan .wav — https://freesound.org/people/zmadyun/sounds/343793/ | zmadyun | cả file (30,8 s; bản xem trước 66 kbps/24 kHz) | ceiling_fan (nền, tốc độ thấp) |
+| home-ceilingfan-fast.mp3 | ceiling fan high speed smooth.flac — https://freesound.org/people/kyles/sounds/455671/ | kyles | cả file (42,4 s; 66 kbps/24 kHz) | ceiling_fan (nền, tốc độ cao) |
+| home-fridge.mp3 | Refrigerator compressor — https://freesound.org/people/beckmen/sounds/784615/ | beckmen | cả file (119,8 s; 66 kbps/24 kHz) | fridge (nền) |
+| home-vacuum.mp3 | Vacuum Cleaner (4 minutes) — https://freesound.org/people/Angiris/sounds/565710/ | Angiris | 8–103 | vacuum (nền) |
+| home-hairdryer.mp3 | Blow Dryer — https://freesound.org/people/msalvado/sounds/512373/ | msalvado | cả file (52 s) | hair_dryer (nền) |
 
 `wind_soft` không thêm file: dùng lại wind-trees và wind-howling với lowpass, mức và độ giật mới (xem `docs/progress/noize-w5-home.md`).

@@ -74,6 +74,12 @@ enum RecordingProfiles {
         "home-typing-slow": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 0.4, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
         "home-typing-mid": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 0.4, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
         "home-typing-fast": .init(kind: .texture, segmentSeconds: [4, 10], crossfadeSeconds: 0.4, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        // Wave 5 HOME, second batch: motors that run steadily (no gusts, no on/off), so no loudness/peak rules.
+        "home-ceilingfan-slow": .init(kind: .texture, segmentSeconds: [3, 7], crossfadeSeconds: 0.75, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "home-ceilingfan-fast": .init(kind: .texture, segmentSeconds: [3, 7], crossfadeSeconds: 0.75, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "home-fridge": .init(kind: .texture, segmentSeconds: [4, 9], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "home-vacuum": .init(kind: .texture, segmentSeconds: [4, 9], crossfadeSeconds: 1.0, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
+        "home-hairdryer": .init(kind: .texture, segmentSeconds: [3, 7], crossfadeSeconds: 0.75, excludeRiseDb: nil, intrusionRiseDb: nil, peakExclusion: false),
     ]
 }
 
