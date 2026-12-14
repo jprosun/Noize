@@ -234,19 +234,24 @@ private func sineGain(_ x: ArraySlice<Float>, amplitude: Float) -> Float {
     @Test func testSeqlockNeverDeliversTornFade() async {
         let state = SharedEngineState(sampleRate: fs)
         // The writer runs until the reader is done, so the reader always overlaps it
-        // (in Release a fixed number of writes can finish before the reader starts).
+        // (in Release a fixed number of writes can finish before the reader starts). It writes in
+        // short bursts with a pause between them: bursts race the reader (torn reads must be rejected),
+        // pauses leave stable windows so the reader sees many fades even on a loaded machine.
         let stop = SeqlockTestStopFlag()
         let writer = Thread {
+            stop.markStarted()
             var k = 0
             while !stop.isStopped {
-                for _ in 0..<1_000 {
+                for _ in 0..<100 {
                     k += 1
                     let v = Float(k % 1000) / 1000
                     state.scheduleFade(from: v, to: v, startSample: Double(k), lengthSamples: Double(k) + 1)
                 }
+                usleep(20)
             }
         }
         writer.start()
+        while !stop.hasStarted { await Task.yield() }
         var raw = 0.0
         var torn = 0
         var distinct = Set<Int64>()
@@ -272,8 +277,11 @@ private func sineGain(_ x: ArraySlice<Float>, amplitude: Float) -> Float {
 private final class SeqlockTestStopFlag: @unchecked Sendable {
     private let lock = NSLock()
     private var stopped = false
+    private var started = false
     var isStopped: Bool { lock.lock(); defer { lock.unlock() }; return stopped }
+    var hasStarted: Bool { lock.lock(); defer { lock.unlock() }; return started }
     func stop() { lock.lock(); stopped = true; lock.unlock() }
+    func markStarted() { lock.lock(); started = true; lock.unlock() }
 }
 
 // MARK: LayerChain
