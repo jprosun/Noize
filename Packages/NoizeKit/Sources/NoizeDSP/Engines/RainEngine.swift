@@ -771,7 +771,10 @@ public final class RainEngine: SoundGenerator {
     private var state: State
 
     /// Drops started since init or reset.
-    internal var debugEventCount: Int { state.eventCount }
+    /// Variant đã nâng độ thật (noize-sound-algo) chạy ở engine riêng; nil với các variant giữ nguyên.
+    private let algo: AlgoDelegate?
+
+    internal var debugEventCount: Int { algo?.debugEventCount ?? state.eventCount }
     /// Bit mask of layers rendered (tests and tuning): 1 wash and rumble, 2 drop bursts, 4 rivulets, 8 bubbles,
     /// 16 tin modes, 32 glass taps, 64 accents (thumps, "bộp", fabric rings, leaf drips). Voices of a muted layer
     /// still take their lanes, so the other layers render exactly as in the full mix.
@@ -785,6 +788,7 @@ public final class RainEngine: SoundGenerator {
         fs = Float(config.sampleRate)
         seed = config.seed
         variant = Variant(name: config.variant)
+        algo = variant == .tinRoof || variant == .window ? RainSurfaceEngine(config: config) : nil
         kGain = variant.gain
         targets = .allocate(capacity: 3)
         targets[0] = min(max(config.value("intensity", 0.5), 0), 1)
@@ -830,6 +834,7 @@ public final class RainEngine: SoundGenerator {
     }
 
     public func setParameter(_ key: String, value: Float) {
+        if let a = algo { a.setParameter(key, value: value); return }
         guard value.isFinite else { return }
         switch key {
         case "intensity": targets[0] = min(max(value, 0), 1)
@@ -840,6 +845,7 @@ public final class RainEngine: SoundGenerator {
     }
 
     public func render(left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>, frameCount: Int) {
+        if let a = algo { a.render(left: left, right: right, frameCount: frameCount); return }
         var s = state
         defer { state = s }
         var offset = 0
@@ -854,6 +860,7 @@ public final class RainEngine: SoundGenerator {
     }
 
     public func reset() {
+        if let a = algo { a.reset(); return }
         bursts.clear()
         tones.clear()
         taps.clear()
@@ -867,6 +874,7 @@ public final class RainEngine: SoundGenerator {
 
     /// Current smoothed value of a parameter (tests only).
     internal func debugSmoothed(_ key: String) -> Float {
+        if let a = algo { return a.debugSmoothed(key) }
         switch key {
         case "intensity": return state.intensity
         case "distance": return state.distance

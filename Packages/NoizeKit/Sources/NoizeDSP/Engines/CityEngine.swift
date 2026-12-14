@@ -1,28 +1,43 @@
 import Foundation
+import simd
 
 /// Engine "city": phố xa qua cửa sổ tầng cao (distant) và dòng xe cao tốc xa (highway). Nền ù trầm của thành phố cộng các xe
-/// chạy ngang từ bên này sang bên kia (docs/04b mục 11).
+/// chạy ngang từ bên này sang bên kia (docs/04b mục 11, nâng độ thật ở noize-sound-algo).
 ///
-/// Mỗi xe là một đường cong độ to (tăng `(t/p)²`, giảm `((1−t)/(1−p))^1,6`), tâm phổ quét `f_hi → f_lo` và pan quét `±0,9`.
-/// Để rẻ CPU, mọi xe dùng chung một dàn lọc bandpass 4 dải (và một nguồn nhiễu tiếng lốp): ở khối điều khiển, mỗi xe đóng góp
-/// độ lợi vào các dải (nội suy theo tần số tâm) và vào hai kênh (theo pan); mỗi mẫu chỉ còn nhân độ lợi tổng với 5 tín hiệu.
+/// Mỗi xe đi trên một đường thẳng cách người nghe `d` mét với vận tốc riêng (xe máy, ô tô, xe tải/buýt): mức theo khoảng
+/// cách thật (≈ 1/r), pan theo góc nhìn, Doppler làm tiếng lốp và nhịp nổ máy cao lên khi tới gần rồi trầm xuống khi đi qua
+/// ("vèooo"), xa thì tối hơn. Tiếng lốp là ồn qua cộng hưởng rộng; máy là ồn đó điều biên theo tần số nổ (không thành vạch
+/// có cao độ). Xe chạy ở nửa tần số lấy mẫu (đã lọc dưới 4 kHz) trong nhóm SIMD8: distant 8 xe, highway 16 xe cùng lúc.
 public final class CityEngine: SoundGenerator {
     private static let variantNames = ["distant", "highway"]
-    private static let bandCenters: [Float] = [300, 550, 1000, 1800]
     private static let poolSize = 16
     private static let logSize = 128
+    private static let soundSpeed: Float = 343
 
     private struct Vehicle {
         var active = false
         var elapsed: Float = 0
         var duration: Float = 3
-        var peak: Float = 0.5
         var dir: Float = 1
-        var fHi: Float = 1200, fLo: Float = 600
+        var speed: Float = 12
+        var lateral: Float = 15
+        var half: Float = 30
         var gain: Float = 0.3
-        var tire: Float = 1
-        var amHz: Float = 0
-        var amPhase: Float = 0
+        var tireHz: Float = 900
+        var q: Float = 0.7
+        var fireHz: Float = 60
+        var depth: Float = 0.2
+    }
+
+    /// Tám xe trong một làn SIMD: nguồn ồn, cộng hưởng lốp (cực phức), điều biên máy, lọc xa, pan.
+    private struct Lanes {
+        var noise = SIMD8<UInt32>(repeating: 1)
+        var zr = SIMD8<Float>(), zi = SIMD8<Float>(), pr = SIMD8<Float>(), pi = SIMD8<Float>()
+        var drive = SIMD8<Float>()
+        var phase = SIMD8<UInt32>(), inc = SIMD8<UInt32>(), depth = SIMD8<Float>()
+        var lp = SIMD8<Float>(), kLP = SIMD8<Float>(repeating: 0.3)
+        var amp = SIMD8<Float>(), ampStep = SIMD8<Float>()
+        var gl = SIMD8<Float>(), gr = SIMD8<Float>()
     }
 
     private struct LogEntry {
@@ -40,18 +55,15 @@ public final class CityEngine: SoundGenerator {
         var lpL = Biquad(), lpR = Biquad()
         var pink: PinkNoise
         var midBp = Biquad()
-        var bank0 = Biquad(), bank1 = Biquad(), bank2 = Biquad(), bank3 = Biquad()
-        var bankNoise: PinkNoise
-        var tireNoise: BrownNoise
-        var tireLp = OnePole()
         var traffic: Smoother
         var walk: RandomWalk
         var gBase = LifeRamp(), gMid = LifeRamp()
-        var gL0 = LifeRamp(), gL1 = LifeRamp(), gL2 = LifeRamp(), gL3 = LifeRamp(), gLT = LifeRamp()
-        var gR0 = LifeRamp(), gR1 = LifeRamp(), gR2 = LifeRamp(), gR3 = LifeRamp(), gRT = LifeRamp()
         var nextVehicle: Float = 1
         var count = 0
         var logPos = 0
+        var parity = 0
+        var prevCars = SIMD2<Float>()
+        var curCars = SIMD2<Float>()
     }
 
     private let sr: Float
@@ -60,15 +72,17 @@ public final class CityEngine: SoundGenerator {
     private let variant: Int
     private let targets: UnsafeMutablePointer<Float>      // 0 traffic
     private let vehicles: UnsafeMutablePointer<Vehicle>
+    private let lanes: UnsafeMutablePointer<Lanes>
     private let log: UnsafeMutablePointer<LogEntry>
     private let s: UnsafeMutablePointer<State>
     private let outputGain: Float
     private let rhoCross: Float = 0.8                      // √(1 − 0,6²)
+    private let pool: Int
+    private let half: Float
 
     /// Số xe đã xuất hiện.
     var debugVehicleCount: Int { s.pointee.count }
     var debugEventCount: Int { s.pointee.count }
-
     /// (mẫu bắt đầu, độ dài mẫu, hướng ±1) của tối đa 128 xe gần nhất, theo thứ tự thời gian.
     var debugVehicleLog: [(start: Int64, duration: Int, dir: Int)] {
         let n = min(s.pointee.count, CityEngine.logSize)
@@ -85,15 +99,20 @@ public final class CityEngine: SoundGenerator {
         seed = config.seed
         let index = CityEngine.variantNames.firstIndex(of: config.variant) ?? 0
         variant = index
-        outputGain = index == 0 ? 1.03 : 0.71
+        outputGain = index == 0 ? 0.81 : 0.32
+        pool = index == 0 ? 8 : CityEngine.poolSize
+        half = Float(config.sampleRate) * 0.5
         targets = .allocate(capacity: 1)
         targets[0] = LifeMath.clamp(config.value("traffic", index == 0 ? 0.4 : 0.8), 0, 1)
         vehicles = .allocate(capacity: CityEngine.poolSize)
         vehicles.initialize(repeating: Vehicle(), count: CityEngine.poolSize)
+        lanes = .allocate(capacity: 2)
+        lanes.initialize(repeating: Lanes(), count: 2)
         log = .allocate(capacity: CityEngine.logSize)
         log.initialize(repeating: LogEntry(), count: CityEngine.logSize)
         s = .allocate(capacity: 1)
         s.initialize(to: CityEngine.makeState(seed: seed, sampleRate: sampleRate, variant: index, targets: targets))
+        seedLanes()
     }
 
     deinit {
@@ -101,6 +120,8 @@ public final class CityEngine: SoundGenerator {
         s.deallocate()
         vehicles.deinitialize(count: CityEngine.poolSize)
         vehicles.deallocate()
+        lanes.deinitialize(count: 2)
+        lanes.deallocate()
         log.deinitialize(count: CityEngine.logSize)
         log.deallocate()
         targets.deallocate()
@@ -114,10 +135,19 @@ public final class CityEngine: SoundGenerator {
     public func reset() {
         s.pointee = CityEngine.makeState(seed: seed, sampleRate: sampleRate, variant: variant, targets: targets)
         vehicles.update(repeating: Vehicle(), count: CityEngine.poolSize)
+        lanes.update(repeating: Lanes(), count: 2)
         log.update(repeating: LogEntry(), count: CityEngine.logSize)
+        seedLanes()
     }
 
     func debugSmoothed(_ key: String) -> Float { key == "traffic" ? s.pointee.traffic.current : 0 }
+
+    private func seedLanes() {
+        var rng = Rng(seed: Rng.derive(seed, 7))
+        for g in 0..<2 {
+            for l in 0..<8 { lanes[g].noise[l] = UInt32(truncatingIfNeeded: rng.next() >> 17) | 1 }
+        }
+    }
 
     private static func makeState(seed: UInt64, sampleRate: Double, variant: Int, targets: UnsafeMutablePointer<Float>) -> State {
         let cr = sampleRate / Double(LifeConst.controlBlock)
@@ -127,19 +157,12 @@ public final class CityEngine: SoundGenerator {
             brownL: BrownNoise(seed: Rng.derive(seed, 1), sampleRate: sampleRate),
             brownR: BrownNoise(seed: Rng.derive(seed, 2), sampleRate: sampleRate),
             pink: PinkNoise(seed: Rng.derive(seed, 3)),
-            bankNoise: PinkNoise(seed: Rng.derive(seed, 4)),
-            tireNoise: BrownNoise(seed: Rng.derive(seed, 5), sampleRate: sampleRate),
             traffic: Smoother(timeMs: 2000, sampleRate: cr, initial: targets[0]),
             walk: RandomWalk(seed: Rng.derive(seed, 6), sampleRate: cr, minPeriodS: 10, maxPeriodS: 30))
         let lp: Float = variant == 0 ? 400 : 800
         st.lpL.setLowpass(lp, q: 0.707, sampleRate: sampleRate)
         st.lpR.setLowpass(lp, q: 0.707, sampleRate: sampleRate)
         st.midBp.setBandpass(630, q: 0.45, sampleRate: sampleRate)
-        st.bank0.setBandpass(CityEngine.bandCenters[0], q: 1, sampleRate: sampleRate)
-        st.bank1.setBandpass(CityEngine.bandCenters[1], q: 1, sampleRate: sampleRate)
-        st.bank2.setBandpass(CityEngine.bandCenters[2], q: 1, sampleRate: sampleRate)
-        st.bank3.setBandpass(CityEngine.bandCenters[3], q: 1, sampleRate: sampleRate)
-        st.tireLp.setLowpass(cutoffHz: 200, sampleRate: sampleRate)
         st.nextVehicle = rng.exponential(mean: 1 / CityEngine.rate(variant, targets[0]))
         st.rng = rng
         return st
@@ -166,29 +189,52 @@ public final class CityEngine: SoundGenerator {
     private func spawn() {
         let st = s
         var slot = -1
-        for i in 0..<CityEngine.poolSize where !vehicles[i].active { slot = i; break }
+        for i in 0..<pool where !vehicles[i].active { slot = i; break }
         // Bể đầy thì bỏ qua xe mới (highway lúc đông vẫn liền mạch nhờ nhiều xe chồng nhau)
         let pick = st.pointee.rng.uniform()
-        var kind = 1      // 0 xe máy, 1 ô tô, 2 xe tải
+        var kind = 1      // 0 xe máy, 1 ô tô, 2 xe tải/buýt
         if variant == 0 { kind = pick < 0.5 ? 0 : (pick < 0.85 ? 1 : 2) } else { kind = pick < 0.7 ? 1 : 2 }
         let dir: Float = st.pointee.rng.chance(0.5) ? 1 : -1
         var v = Vehicle()
         v.active = true
         v.dir = dir
-        v.peak = st.pointee.rng.range(0.4, 0.6)
+        let highway = variant == 1
         switch kind {
-        case 0: v.fHi = 1500; v.fLo = 900; v.duration = st.pointee.rng.range(2, 4); v.tire = 0.6
-            v.amHz = st.pointee.rng.range(35, 50); v.amPhase = st.pointee.rng.uniform()
-        case 1: v.fHi = 1200; v.fLo = 600; v.duration = st.pointee.rng.range(3, 6); v.tire = 1.0
-        default: v.fHi = 700; v.fLo = 350; v.duration = st.pointee.rng.range(5, 8); v.tire = 1.6
+        case 0:
+            v.speed = st.pointee.rng.range(9, 13)
+            v.tireHz = st.pointee.rng.range(1100, 1500)
+            v.q = 0.9
+            v.fireHz = st.pointee.rng.range(38, 55)
+            v.depth = 0.55
+            v.gain = 0.55
+        case 1:
+            v.speed = highway ? st.pointee.rng.range(25, 33) : st.pointee.rng.range(10, 15)
+            v.tireHz = st.pointee.rng.range(750, 1000)
+            v.q = 0.7
+            v.fireHz = st.pointee.rng.range(50, 80)
+            v.depth = 0.2
+            v.gain = 1
+        default:
+            v.speed = highway ? st.pointee.rng.range(20, 25) : st.pointee.rng.range(8, 12)
+            v.tireHz = st.pointee.rng.range(420, 600)
+            v.q = 0.6
+            v.fireHz = st.pointee.rng.range(25, 40)
+            v.depth = 0.35
+            v.gain = 1.6
         }
-        v.gain = variant == 0 ? st.pointee.rng.range(0.15, 0.5) : st.pointee.rng.range(0.2, 0.6)
+        v.lateral = highway ? st.pointee.rng.range(35, 70) : st.pointee.rng.range(10, 22)
+        v.half = 2.2 * v.lateral
+        v.duration = 2 * v.half / v.speed
+        v.gain *= highway ? st.pointee.rng.range(0.2, 0.6) : st.pointee.rng.range(0.15, 0.5)
         if slot >= 0 {
             vehicles[slot] = v
             log[st.pointee.logPos % CityEngine.logSize] = LogEntry(start: st.pointee.index,
                                                                     duration: Int(v.duration * sr), dir: Int(dir))
             st.pointee.logPos += 1
             st.pointee.count += 1
+            let (gl, gr) = FastMath.pan(-0.9 * dir)
+            lanes[slot >> 3].gl[slot & 7] = gl
+            lanes[slot >> 3].gr[slot & 7] = gr
         }
         st.pointee.nextVehicle = st.pointee.rng.exponential(mean: 1 / CityEngine.rate(variant, targets[0]))
     }
@@ -200,54 +246,81 @@ public final class CityEngine: SoundGenerator {
         let wander = LifeMath.db((2 * st.pointee.walk.next() - 1) * 2)           // ±2 dB, chu kỳ 10–30 s
         st.pointee.nextVehicle -= dt
         if st.pointee.nextVehicle <= 0 { spawn() }
-
-        var gL: (Float, Float, Float, Float, Float) = (0, 0, 0, 0, 0)
-        var gR: (Float, Float, Float, Float, Float) = (0, 0, 0, 0, 0)
-        for i in 0..<CityEngine.poolSize where vehicles[i].active {
-            vehicles[i].elapsed += dt
-            let t = vehicles[i].elapsed / vehicles[i].duration
-            if t >= 1 { vehicles[i].active = false; continue }
-            let p = vehicles[i].peak
-            let envelope = t < p ? (t / p) * (t / p) : powf((1 - t) / (1 - p), 1.6)
-            var amp = vehicles[i].gain * envelope
-            if vehicles[i].amHz > 0 {
-                vehicles[i].amPhase += vehicles[i].amHz * dt
-                vehicles[i].amPhase -= vehicles[i].amPhase.rounded(.down)
-                amp *= 0.75 + 0.25 * sinf(2 * Float.pi * vehicles[i].amPhase)
+        let k = 2 / Float(LifeConst.controlBlock)
+        let darkBase: Float = variant == 0 ? 2500 : 4000
+        for i in 0..<pool {
+            let g = i >> 3, l = i & 7
+            var v = vehicles[i]
+            var target: Float = 0
+            if v.active {
+                v.elapsed += dt
+                if v.elapsed >= v.duration {
+                    v.active = false
+                } else {
+                    let p = -v.half + v.speed * v.elapsed                    // vị trí dọc đường, âm = đang tới
+                    let r = sqrtf(p * p + v.lateral * v.lateral)
+                    let closeness = v.lateral / r
+                    let t = v.elapsed / v.duration
+                    let edge = min(1, min(t, 1 - t) / 0.08)                    // vào ra mượt ở hai đầu
+                    target = v.gain * powf(closeness, 1.3) * edge * edge
+                    let doppler = CityEngine.soundSpeed / (CityEngine.soundSpeed + v.speed * p / r)
+                    let fc = v.tireHz * doppler
+                    let w = 2 * Float.pi * fc / half
+                    let radius = expf(-Float.pi * fc / (v.q * half))
+                    let (c, sn) = FastMath.unitRotor(w)
+                    lanes[g].pr[l] = radius * c
+                    lanes[g].pi[l] = radius * sn
+                    lanes[g].drive[l] = 1 - radius
+                    lanes[g].inc[l] = UInt32(min(v.fireHz * doppler / half, 0.49) * 4_294_967_296)
+                    lanes[g].depth[l] = v.depth
+                    let cutoff = darkBase * (0.55 + 0.45 * closeness)
+                    lanes[g].kLP[l] = min(1, 2 * Float.pi * cutoff / half)
+                    let (gl, gr) = FastMath.pan(0.9 * v.dir * p / r)
+                    lanes[g].gl[l] = gl
+                    lanes[g].gr[l] = gr
+                }
+                vehicles[i] = v
             }
-            // tâm phổ quét f_hi → f_lo, đưa về trọng số của 4 dải theo thang log
-            let f = vehicles[i].fHi * powf(vehicles[i].fLo / vehicles[i].fHi, t)
-            let u = min(max(logf(f / 300) / logf(1800.0 / 300.0) * 3, 0), 3)
-            let k = min(Int(u), 2)
-            let frac = u - Float(k)
-            let pan = vehicles[i].dir * (-0.9 + 1.8 * t)
-            let gains = Panner.gains(pan: pan)
-            let a = amp * 1.414, tire = amp * vehicles[i].tire * 0.5
-            let w0 = a * (1 - frac), w1 = a * frac
-            switch k {
-            case 0:
-                gL.0 += w0 * gains.left; gL.1 += w1 * gains.left; gR.0 += w0 * gains.right; gR.1 += w1 * gains.right
-            case 1:
-                gL.1 += w0 * gains.left; gL.2 += w1 * gains.left; gR.1 += w0 * gains.right; gR.2 += w1 * gains.right
-            default:
-                gL.2 += w0 * gains.left; gL.3 += w1 * gains.left; gR.2 += w0 * gains.right; gR.3 += w1 * gains.right
-            }
-            gL.4 += tire * gains.left
-            gR.4 += tire * gains.right
+            lanes[g].ampStep[l] = (target - lanes[g].amp[l]) * k
         }
         let n = LifeConst.controlBlock
-        st.pointee.gL0.set(gL.0, over: n); st.pointee.gL1.set(gL.1, over: n); st.pointee.gL2.set(gL.2, over: n)
-        st.pointee.gL3.set(gL.3, over: n); st.pointee.gLT.set(gL.4, over: n)
-        st.pointee.gR0.set(gR.0, over: n); st.pointee.gR1.set(gR.1, over: n); st.pointee.gR2.set(gR.2, over: n)
-        st.pointee.gR3.set(gR.3, over: n); st.pointee.gRT.set(gR.4, over: n)
         let level = (0.7 + 0.6 * traffic) * wander
         st.pointee.gBase.set(level, over: n)
         st.pointee.gMid.set(0.25 * level, over: n)
         st.pointee.tick &+= 1
     }
 
+    @inline(__always)
+    private static func renderLanes(_ g: inout Lanes) -> SIMD2<Float> {
+        var x = g.noise
+        x ^= x &<< 13
+        x ^= x &>> 17
+        x ^= x &<< 5
+        g.noise = x
+        // bit ngẫu nhiên → số thực [1, 2) bằng cách gắn số mũ (không cần đổi kiểu từng phần tử)
+        let mant = SIMD8<UInt32>(repeating: 0x3F80_0000)
+        let wn = (unsafeBitCast((x &>> 9) | mant, to: SIMD8<Float>.self) - 1.5) * 3.4
+        g.phase &+= g.inc                                                      // pha số nguyên tự quay vòng
+        let q = (unsafeBitCast((g.phase &>> 9) | mant, to: SIMD8<Float>.self) - 1.5) * 2
+        let one = SIMD8<Float>(repeating: 1)
+        let wave = 4 * q * (one - simd_abs(q))                                 // ≈ sin(π q)
+        let a = g.zr * g.pr - g.zi * g.pi + wn * g.drive + 1e-20
+        let b = g.zr * g.pi + g.zi * g.pr
+        g.zr = a
+        g.zi = b
+        g.amp += g.ampStep
+        let engine = one + g.depth * wave
+        let y = b * engine * g.amp
+        g.lp += (y - g.lp) * g.kLP
+        let l = g.lp * g.gl, r = g.lp * g.gr
+        let hl = l.lowHalf + l.highHalf, hr = r.lowHalf + r.highHalf
+        return SIMD2(hl.sum(), hr.sum())
+    }
+
     private func process(_ left: UnsafeMutablePointer<Float>, _ right: UnsafeMutablePointer<Float>, _ n: Int) {
         let st = s
+        var la = lanes[0], lb = lanes[1]
+        let two = pool > 8
         for i in 0..<n {
             let gb = st.pointee.gBase.next(), gm = st.pointee.gMid.next()
             let b1 = st.pointee.brownL.next(), b2 = st.pointee.brownR.next()
@@ -257,18 +330,25 @@ public final class CityEngine: SoundGenerator {
             let mid = st.pointee.midBp.process(st.pointee.pink.next()) * gm
             l += mid
             r += mid
-            // xe: dàn bandpass dùng chung + nhiễu lốp
-            let x = st.pointee.bankNoise.next()
-            let y0 = st.pointee.bank0.process(x), y1 = st.pointee.bank1.process(x)
-            let y2 = st.pointee.bank2.process(x), y3 = st.pointee.bank3.process(x)
-            let tire = st.pointee.tireLp.process(st.pointee.tireNoise.next())
-            l += y0 * st.pointee.gL0.next() + y1 * st.pointee.gL1.next() + y2 * st.pointee.gL2.next()
-                + y3 * st.pointee.gL3.next() + tire * st.pointee.gLT.next()
-            r += y0 * st.pointee.gR0.next() + y1 * st.pointee.gR1.next() + y2 * st.pointee.gR2.next()
-                + y3 * st.pointee.gR3.next() + tire * st.pointee.gRT.next()
+            // xe ở nửa tần số lấy mẫu, nội suy tuyến tính (trễ 2 mẫu); chẵn lẻ theo mẫu tuyệt đối
+            var cars: SIMD2<Float>
+            if st.pointee.parity == 0 {
+                var c = CityEngine.renderLanes(&la)
+                if two { c += CityEngine.renderLanes(&lb) }
+                st.pointee.prevCars = st.pointee.curCars
+                st.pointee.curCars = c
+                cars = st.pointee.prevCars
+            } else {
+                cars = 0.5 * (st.pointee.prevCars + st.pointee.curCars)
+            }
+            st.pointee.parity ^= 1
+            l += 2.6 * cars.x
+            r += 2.6 * cars.y
             st.pointee.index += 1
             left[i] = LifePeak.limit(l * outputGain)
             right[i] = LifePeak.limit(r * outputGain)
         }
+        lanes[0] = la
+        lanes[1] = lb
     }
 }
