@@ -215,9 +215,15 @@ private func evaluate(_ sound: RecordedSoundSpec, params: [String: Double]) -> [
             let spec = try #require(manifest.recordings[id])
             #expect((spec.rootHz ?? 0) > 40, "\(id): rootHz missing")
         }
-        // Pitched oneshots (bowls, bells) overlap: their speed spread must stay ≤ ±0.3 % (≈ 5 cents), wave 5.
-        for (id, spec) in manifest.recordings where spec.kind == .oneshot && spec.rootHz != nil {
-            #expect((spec.speedSpread ?? 0.03) <= 0.003, "\(id): pitched oneshot with speed spread \(spec.speedSpread ?? 0.03)")
+        // Oneshots of tonal sounds (bowls, bells) overlap: their speed spread must stay ≤ ±0.3 % (≈ 5 cents), wave 5.
+        // Creature calls (owl) may declare rootHz for pitch mapping and keep the natural ±3 % spread.
+        let (catalog, _) = try CatalogLoader.loadBundled()
+        let tonal = Set(catalog.sounds.filter(\.isTonal).map(\.id))
+        for (soundID, sound) in manifest.sounds where tonal.contains(soundID) {
+            for id in sound.events?.recs ?? [] {
+                let spec = try #require(manifest.recordings[id])
+                #expect((spec.speedSpread ?? 0.03) <= 0.003, "\(soundID)/\(id): tonal oneshot with speed spread \(spec.speedSpread ?? 0.03)")
+            }
         }
     }
 }

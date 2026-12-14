@@ -700,7 +700,7 @@ private func countAllocations(_ body: () -> Void) -> Int? {
         @Test func testSingingBowlBeatsSlowly() {
             // Mix the 220 Hz region down to DC, keep ±3 Hz, and read how fast the envelope breathes. Measured dry: the
             // hall (wave 5) smears the envelope of one partial pair with its own slow fluctuations.
-            let g = sound("singing_bowl").make(overrides: ["interval": 120])
+            let g = sound("singing_bowl").make(overrides: ["interval": 120, "rootHz": 220])   // catalog default is 165 Hz since wave 5
             (g as? BellEngine)?.debugSetHallMix(0)
             let x = render(g, seconds: 22).left
             let events = debugEvents(g)
@@ -754,7 +754,7 @@ private func countAllocations(_ body: () -> Void) -> Int? {
         }
 
         @Test func testChangingRootKeepsTheRingingNoteAndRetunesTheNextStrike() {
-            let g = sound("singing_bowl").make(overrides: ["interval": 4])
+            let g = sound("singing_bowl").make(overrides: ["interval": 4, "rootHz": 220])   // catalog default is 165 Hz since wave 5
             let changeAt = 3.0
             let changeBlock = Int(changeAt * fs / 512)
             let r = render(g, seconds: 16) { block in
