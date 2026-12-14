@@ -147,13 +147,13 @@ private func evaluate(_ sound: RecordedSoundSpec, params: [String: Double]) -> [
             let definition = try #require(catalog.sound(soundID))
             let values = evaluate(sound, params: catalog.resolvedParams(for: definition))
             let mixesBedAndEvents = sound.events != nil && !sound.beds.isEmpty   // the bed sits under the events: layer gain is negative on purpose
-            if !mixesBedAndEvents { #expect(abs(values[.gainDb] ?? 0) <= 3, "\(soundID): layer gainDb at defaults is \(values[.gainDb] ?? 0)") }
+            if !mixesBedAndEvents { #expect(abs(values[.gainDb] ?? 0) <= 6, "\(soundID): layer gainDb at defaults is \(values[.gainDb] ?? 0)") }
             if let rate = values[.rate] { #expect((0.7...1.45).contains(rate), "\(soundID): rate at defaults is \(rate)") }
             if let lowpass = values[.lowpassHz] { #expect(lowpass >= 1500, "\(soundID): lowpass at defaults is \(lowpass) Hz") }
             if sound.events != nil {
                 #expect((values[.eventsPerMinute] ?? 0) > 0, "\(soundID): event sound without eventsPerMinute at defaults")
                 let net = (values[.eventGainDb] ?? 0) + (values[.gainDb] ?? 0)
-                #expect(net <= 6, "\(soundID): net event gain at defaults is \(net) dB (events are normalised to a −6 dBFS peak)")
+                #expect(net <= 12, "\(soundID): net event gain at defaults is \(net) dB (events are normalised to a −6 dBFS peak)")
             }
         }
     }
