@@ -1076,6 +1076,8 @@ final class EngineCore: @unchecked Sendable {
     }
     var isEngineRunning: Bool { graph?.engine.isRunning ?? false }
     var attachedLayerCount: Int { attachedLayers.count }
+    /// Generator of the preview playing now (tests).
+    var previewGenerator: SoundGenerator? { preview?.generator }
 
     // MARK: - Notices
 

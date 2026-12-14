@@ -11,7 +11,8 @@ final class PreviewPlayer: @unchecked Sendable {
     let soundID: String
     let graphGeneration: Int
     let generator: SoundGenerator
-    let importedGenerator: FileLoopGenerator?
+    /// Imported and recorded generators: fed by `ImportedFeeder`, started after the prefill.
+    let feederClient: FeederClient?
     let node: AVAudioSourceNode
     // [0] master gain target (control queue), [1] stop fade length in frames, 0 = none (control queue),
     // [2] finished flag (render), [3] smoothed master gain (render)
@@ -24,7 +25,7 @@ final class PreviewPlayer: @unchecked Sendable {
         self.soundID = soundID
         graphGeneration = context.generation
         self.generator = generator
-        importedGenerator = generator as? FileLoopGenerator
+        feederClient = generator as? FeederClient
         let cells = UnsafeMutablePointer<Float>.allocate(capacity: 4)
         cells.initialize(repeating: 0, count: 4)
         cells[0] = masterGain

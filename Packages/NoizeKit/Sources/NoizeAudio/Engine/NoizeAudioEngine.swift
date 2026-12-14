@@ -45,6 +45,7 @@ public final class NoizeAudioEngine: AudioEngineControlling {
     private let library: ImportedLibrary
     private let feeder: ImportedFeeder
     private let generatorOverride: ((String, GeneratorConfig) -> SoundGenerator?)?
+    private let recordings: RecordingLibrary?
     private let traceClocks: Bool
 
     private var catalog: Catalog?
@@ -62,6 +63,9 @@ public final class NoizeAudioEngine: AudioEngineControlling {
     private let recordsEvents: Bool
     /// Offline tests only: every emitted event with the clock time it was emitted.
     private(set) var recordedEvents: [(event: EngineEvent, time: Date)] = []
+    /// Offline tests only: thread CPU seconds spent rendering blocks, and pumping control and feeder work.
+    private(set) var offlineRenderCPUSeconds = 0.0
+    private(set) var offlineControlCPUSeconds = 0.0
     #if os(iOS)
     private let nowPlaying = NowPlayingController()
     #endif
@@ -74,6 +78,7 @@ public final class NoizeAudioEngine: AudioEngineControlling {
                   feeder: QueueScheduler(label: "noize.engine.feeder", qos: .utility),
                   manualScheduler: nil,
                   generatorOverride: nil,
+                  recordings: RecordingLibrary.bundled,
                   bellVoiceFactory: { rate in BellVoice(sampleRate: rate) },
                   traceClocks: false)
     }
@@ -81,7 +86,7 @@ public final class NoizeAudioEngine: AudioEngineControlling {
     /// Offline engine for tests: control work runs inline, timers fire from `pumpControl`, time comes from `clock`.
     convenience init(testMode: EngineTestMode, clock: TestClock,
                      generatorOverride: ((String, GeneratorConfig) -> SoundGenerator?)? = nil,
-                     bellVoice: BellVoicing? = nil, traceClocks: Bool = false) {
+                     bellVoice: BellVoicing? = nil, traceClocks: Bool = false, recordings: RecordingLibrary? = nil) {
         let manual = ManualScheduler(clock: clock)
         let factory: (Double) -> BellVoicing
         if let bellVoice {
@@ -93,13 +98,13 @@ public final class NoizeAudioEngine: AudioEngineControlling {
         case .offline(let sampleRate, let blockSize):
             self.init(mode: .offline(sampleRate: sampleRate, blockSize: max(1, blockSize)), clock: clock, control: manual,
                       feeder: manual, manualScheduler: manual, generatorOverride: generatorOverride,
-                      bellVoiceFactory: factory, traceClocks: traceClocks)
+                      recordings: recordings, bellVoiceFactory: factory, traceClocks: traceClocks)
         }
     }
 
     private init(mode: EngineMode, clock: EngineClock, control: ControlScheduler, feeder: ControlScheduler,
                  manualScheduler: ManualScheduler?, generatorOverride: ((String, GeneratorConfig) -> SoundGenerator?)?,
-                 bellVoiceFactory: @escaping (Double) -> BellVoicing, traceClocks: Bool) {
+                 recordings: RecordingLibrary?, bellVoiceFactory: @escaping (Double) -> BellVoicing, traceClocks: Bool) {
         let (stream, continuation) = AsyncStream.makeStream(of: EngineEvent.self, bufferingPolicy: .bufferingNewest(32))
         events = stream
         self.continuation = continuation
@@ -108,6 +113,7 @@ public final class NoizeAudioEngine: AudioEngineControlling {
         self.control = control
         self.manualScheduler = manualScheduler
         self.generatorOverride = generatorOverride
+        self.recordings = recordings
         self.traceClocks = traceClocks
         recordsEvents = manualScheduler != nil
         let mailbox = NoticeMailbox()
@@ -382,8 +388,8 @@ public final class NoizeAudioEngine: AudioEngineControlling {
                                    context: context, masterGain: master)
         let core = self.core
         let control = self.control
-        if let imported = player.importedGenerator {
-            feeder.start(imported) {
+        if let client = player.feederClient {
+            feeder.start(client) {
                 control.async { core.startPreview(player) }
             }
         } else {
@@ -439,8 +445,8 @@ public final class NoizeAudioEngine: AudioEngineControlling {
         layers[layer.id] = runtime
         let core = self.core
         let control = self.control
-        if let imported = runtime.importedGenerator {
-            feeder.start(imported) {
+        if let client = runtime.feederClient {
+            feeder.start(client) {
                 control.async { core.attachLayer(runtime) }
             }
         } else {
@@ -493,10 +499,32 @@ public final class NoizeAudioEngine: AudioEngineControlling {
         let resolved = catalog.resolvedParams(for: sound, overrides: overrides)
         let config = GeneratorConfig(sampleRate: context.sampleRate, seed: seed, variant: sound.variant,
                                      params: resolved.mapValues { Float($0) })
-        let generator = generatorOverride?(soundID, config) ?? GeneratorFactory.make(kind, config: config)
+        let generator: SoundGenerator
+        if let override = generatorOverride?(soundID, config) {
+            generator = override
+        } else if let plan = recordings?.plan(for: soundID) {
+            generator = Self.makeRecordedGenerator(plan: plan, kind: kind, variant: sound.variant, resolved: resolved,
+                                                   seed: seed, sampleRate: context.sampleRate)
+        } else {
+            generator = GeneratorFactory.make(kind, config: config)
+        }
         let tunable = Set(catalog.engines[sound.engine]?.params.keys.map { $0 } ?? [])
         return BuiltGenerator(generator: generator, seed: seed, calibrationDb: Float(sound.gainDb),
                               defaultVolume: Self.clamp(sound.defaultVolume, 0, 1), resolvedParams: resolved, tunableKeys: tunable)
+    }
+
+    /// A sound from bundled recordings (docs/10 §3), with its algorithmic overlay and fallback.
+    nonisolated static func makeRecordedGenerator(plan: RecordedSoundPlan, kind: EngineKind, variant: String, resolved: [String: Double],
+                                      seed: UInt64, sampleRate: Double, logStreams: Bool = false) -> RecordingGenerator {
+        let algorithmic: ([String: Double]) -> SoundGenerator = { params in
+            GeneratorFactory.make(kind, config: GeneratorConfig(sampleRate: sampleRate, seed: seed, variant: variant,
+                                                                params: params.mapValues { Float($0) }))
+        }
+        let overlay = plan.overlay.map { overrides in
+            algorithmic(resolved.merging(overrides) { _, override in override })
+        }
+        return RecordingGenerator(plan: plan, sampleRate: sampleRate, seed: seed, params: resolved, overlay: overlay,
+                                  fallbackFactory: algorithmic, logStreams: logStreams)
     }
 
     private func pushGains() {
@@ -600,8 +628,13 @@ public final class NoizeAudioEngine: AudioEngineControlling {
         right.reserveCapacity(remaining)
         while remaining > 0 {
             let frames = min(blockSize, remaining)
+            let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
             core.renderOfflineBlock(frames: frames, left: &left, right: &right)
+            let rendered = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
             pumpControl(advance: Double(frames) / (context?.sampleRate ?? rate))
+            let pumped = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+            offlineRenderCPUSeconds += Double(rendered - start) * 1e-9
+            offlineControlCPUSeconds += Double(pumped - rendered) * 1e-9
             remaining -= frames
         }
         return (left, right)
@@ -630,4 +663,5 @@ public final class NoizeAudioEngine: AudioEngineControlling {
     var graphContext: GraphContext? { context }
     var retiringLayerCount: Int { retiring.count }
     func layerRuntime(for id: UUID) -> LayerRuntime? { layers[id] }
+    var previewGenerator: SoundGenerator? { core.previewGenerator }
 }

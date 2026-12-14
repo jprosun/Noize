@@ -1,16 +1,17 @@
 import AVFoundation
 import Foundation
 
-/// Keeps the rings of live `FileLoopGenerator`s filled from disk on the `noize.engine.feeder` queue
-/// (docs/03 mục 16): every 100 ms, read 0.5 s when at least 0.5 s is free (1 s after an underrun).
-/// Also measures the K-weighted loudness of newly registered files.
+/// Keeps the rings of live feeder clients filled from disk on the `noize.engine.feeder` queue: imported sounds
+/// (`FileLoopGenerator`, docs/03 mục 16: every 100 ms, read 0.5 s when at least 0.5 s is free, 1 s after an
+/// underrun) and recorded sounds (`RecordingGenerator`, docs/10 §3). Also measures the K-weighted loudness of
+/// newly registered imported files.
 final class ImportedFeeder: @unchecked Sendable {
     static let tickInterval = 0.1
     static let measureSeconds = 60.0
     static let targetLoudnessDb: Float = -20
 
     private struct LiveGenerator {
-        weak var generator: FileLoopGenerator?
+        weak var generator: FeederClient?
         var lastUnderruns: Int
         var boosted: Bool
     }
@@ -26,11 +27,10 @@ final class ImportedFeeder: @unchecked Sendable {
         self.library = library
     }
 
-    /// Any thread. Prefills 1 s on the feeder queue, starts feeding, then runs `completion` (on the feeder queue).
-    func start(_ generator: FileLoopGenerator, completion: @escaping () -> Void) {
+    /// Any thread. Prefills on the feeder queue, starts feeding, then runs `completion` (on the feeder queue).
+    func start(_ generator: FeederClient, completion: @escaping () -> Void) {
         scheduler.async { [self] in
-            _ = generator.fillOneChunk()
-            _ = generator.fillOneChunk()
+            generator.prefill()
             live.append(LiveGenerator(generator: generator, lastUnderruns: generator.underrunCount, boosted: false))
             if timer == nil {
                 timer = scheduler.repeating(every: Self.tickInterval, leeway: 0.02) { [weak self] in
@@ -47,7 +47,7 @@ final class ImportedFeeder: @unchecked Sendable {
             let gainDb = Self.measureGain(url: url)
             guard library.setGain(gainDb, for: id, url: url) else { return }
             for item in live {
-                if let generator = item.generator, generator.importedID == id {
+                if let generator = item.generator as? FileLoopGenerator, generator.importedID == id {
                     generator.setGainDb(gainDb)
                 }
             }
@@ -88,14 +88,10 @@ final class ImportedFeeder: @unchecked Sendable {
             let underruns = generator.underrunCount
             if underruns > live[index].lastUnderruns {
                 live[index].boosted = true
-                EngineLog.imported.notice("Imported sound ran short of data; reading 1 s per tick")
+                EngineLog.imported.notice("A streamed sound ran short of data; feeding more per tick")
             }
             live[index].lastUnderruns = underruns
-            var chunks = live[index].boosted ? 2 : 1
-            while chunks > 0, generator.ring.availableToWrite >= generator.chunkFrames {
-                if !generator.fillOneChunk() { break }
-                chunks -= 1
-            }
+            generator.feed(boosted: live[index].boosted)
         }
         if live.isEmpty {
             timer?.cancel()
