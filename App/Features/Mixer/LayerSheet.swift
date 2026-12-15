@@ -12,6 +12,8 @@ struct LayerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var hint: SoundHint?
     @State private var throttle = UpdateThrottle()
+    /// Giá trị đang kéo của khối "Nhịp lặp" (hiện ngay khi kéo, trước khi model nhận lệnh).
+    @State private var rhythmDrag: Double?
 
     init(layerID: UUID) {
         self.layerID = layerID
@@ -52,12 +54,15 @@ struct LayerSheet: View {
                 .padding(.top, NoizeSpacing.xs)
                 header(layer: layer, sound: sound, look: look)
                 volumeCard(layer: layer, sound: sound, tint: tint)
+                if let sound, let rhythm = rhythmParam(for: sound) {
+                    rhythmCard(layer: layer, sound: sound, key: rhythm.key, spec: rhythm.spec, tint: tint)
+                }
                 if !(sound?.needsHeadphones ?? false) {
                     panCard(layer: layer, tint: tint)
                 }
                 cutCard(layer: layer, tint: tint)
                 animateCard(layer: layer, tint: tint)
-                if let sound, !model.catalog.exposedParams(for: sound).isEmpty {
+                if let sound, !otherParams(for: sound).isEmpty {
                     parameterCard(layer: layer, sound: sound, tint: tint)
                 }
                 notes(sound: sound)
@@ -200,7 +205,7 @@ struct LayerSheet: View {
 
     private func parameterCard(layer: LayerState, sound: SoundDefinition, tint: Color) -> some View {
         let resolved = model.catalog.resolvedParams(for: sound, overrides: layer.params)
-        let specs = model.catalog.exposedParams(for: sound)
+        let specs = otherParams(for: sound)
         return card("Thông số riêng") {
             ForEach(specs, id: \.key) { item in
                 let current = resolved[item.key] ?? item.spec.defaultValue
@@ -218,6 +223,87 @@ struct LayerSheet: View {
                 }
             }
         }
+    }
+
+    // MARK: Nhịp lặp (chuông, cồng, chuông gió)
+
+    /// Tham số quyết định chuông kêu thưa hay dày: `interval` của engine bell (Chuông xoay, Chuông chùa, Cồng),
+    /// `wind` của engine chimes (Chuông gió, Chuông tre). Hiện riêng trong khối "Nhịp lặp" ngay dưới Âm lượng.
+    private func rhythmParam(for sound: SoundDefinition) -> (key: String, spec: ParamSpec)? {
+        let key: String
+        switch sound.engine {
+        case "bell": key = "interval"
+        case "chimes": key = "wind"
+        default: return nil
+        }
+        return model.catalog.exposedParams(for: sound).first { $0.key == key }
+    }
+
+    /// Các tham số còn lại cho khối "Thông số riêng".
+    private func otherParams(for sound: SoundDefinition) -> [(key: String, spec: ParamSpec)] {
+        let rhythmKey = rhythmParam(for: sound)?.key
+        return model.catalog.exposedParams(for: sound).filter { $0.key != rhythmKey }
+    }
+
+    @ViewBuilder
+    private func rhythmCard(layer: LayerState, sound: SoundDefinition, key: String, spec: ParamSpec, tint: Color) -> some View {
+        let resolved = model.catalog.resolvedParams(for: sound, overrides: layer.params)
+        let current = rhythmDrag ?? resolved[key] ?? spec.defaultValue
+        let submit: (Double) -> Void = { newValue in
+            throttle.submit { model.setLayerParameter(id: layerID, key: key, value: newValue) }
+        }
+        if key == "interval" {
+            card("Nhịp lặp", value: Self.perMinuteText(seconds: current)) {
+                HzStepper(value: Binding(get: { current }, set: { newValue in
+                              submit(newValue)
+                              throttle.flush()
+                          }),
+                          range: spec.min...spec.max,
+                          step: spec.step ?? 0.5,
+                          onClamp: { model.toast = $0 },
+                          unit: "giây",
+                          title: "Lặp lại mỗi",
+                          spokenUnit: "giây",
+                          maxRepeatStep: 5)
+                NoizeSlider(value: Binding(get: { current }, set: { newValue in
+                                rhythmDrag = newValue
+                                submit(newValue)
+                            }),
+                            range: spec.min...spec.max,
+                            step: spec.step,
+                            scale: .logarithmic,
+                            tint: tint,
+                            isCompact: true,
+                            onEditingChanged: { editing in
+                                if !editing {
+                                    rhythmDrag = nil
+                                    throttle.flush()
+                                }
+                            },
+                            accessibilityLabel: "Lặp lại mỗi",
+                            valueText: { "\(NoizeFormat.hzNumber($0)) giây" })
+                Text("Thời gian giữa hai lần gõ, mỗi lần lệch nhẹ cho tự nhiên. Mặc định gõ lại khi tiếng ngân vừa tắt.")
+                    .noizeFont(.caption).foregroundStyle(NoizeColor.textSecondary)
+            }
+        } else {
+            card("Nhịp chuông") {
+                LayerParameterRow(key: key, spec: spec, value: resolved[key] ?? spec.defaultValue, tint: tint,
+                                  onChange: { submit($0) },
+                                  onEditingEnded: { throttle.flush() },
+                                  onClamp: { model.toast = $0 })
+                Text("Gió càng mạnh, chuông kêu càng dày; gió nhẹ thì thỉnh thoảng mới ngân.")
+                    .noizeFont(.caption).foregroundStyle(NoizeColor.textSecondary)
+            }
+        }
+    }
+
+    /// "≈ 3,1 lần/phút" (dưới 60 giây) hoặc "≈ 1 lần/1,5 phút".
+    static func perMinuteText(seconds: Double) -> String {
+        guard seconds > 0 else { return "" }
+        if seconds <= 60 {
+            return "≈ \(NoizeFormat.hzNumber((600 / seconds).rounded() / 10)) lần/phút"
+        }
+        return "≈ 1 lần/\(NoizeFormat.hzNumber((seconds / 6).rounded() / 10)) phút"
     }
 
     /// Ghi một tham số; với engine `tone` giữ nhịp không lớn hơn nửa tần số nền (R-F06 biên) và nhắc khi vượt 8 000 Hz.

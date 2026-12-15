@@ -1,4 +1,5 @@
 // HzStepper (docs/02 mục 4.15): số Hz lớn + hai nút − và +, giữ để lặp tăng tốc, chạm số để nhập.
+// Đơn vị đổi được (`unit`, `title`, `spokenUnit`): khối "Nhịp lặp" của chuông dùng nó với đơn vị giây.
 
 import SwiftUI
 
@@ -11,6 +12,12 @@ struct HzStepper: View {
     var step: Double?
     /// Gọi khi giá trị nhập bị kẹp; nơi dùng đặt `model.toast` bằng chuỗi này.
     var onClamp: ((String) -> Void)?
+    /// Đơn vị hiện cạnh số, tên đọc cho VoiceOver và tiêu đề hộp nhập (mặc định là tần số Hz).
+    var unit: String = "Hz"
+    var title: String = "Tần số"
+    var spokenUnit: String = "héc"
+    /// Bước lớn nhất khi giữ nút (nil = ×10 sau 1 giây, ×100 sau 2,5 giây như cũ).
+    var maxRepeatStep: Double?
 
     @State private var isEditing = false
     @State private var text = ""
@@ -28,7 +35,7 @@ struct HzStepper: View {
                         .foregroundStyle(NoizeColor.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                    Text("Hz")
+                    Text(unit)
                         .noizeFont(.bodyStrong)
                         .foregroundStyle(NoizeColor.textSecondary)
                 }
@@ -40,14 +47,14 @@ struct HzStepper: View {
             stepButton("−", direction: -1)
             stepButton("+", direction: 1)
         }
-        .alert("Nhập tần số", isPresented: $isEditing) {
-            TextField("Hz", text: $text).keyboardType(.decimalPad)
+        .alert("Nhập \(title.lowercased())", isPresented: $isEditing) {
+            TextField(unit, text: $text).keyboardType(.decimalPad)
             Button("Xong") { commit() }
             Button("Hủy", role: .cancel) {}
         }
         .accessibilityElement()
-        .accessibilityLabel("Tần số")
-        .accessibilityValue("\(NoizeFormat.hzNumber(value)) héc")
+        .accessibilityLabel(title)
+        .accessibilityValue("\(NoizeFormat.hzNumber(value)) \(spokenUnit)")
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: apply(step: tapStep, direction: 1)
@@ -77,7 +84,7 @@ struct HzStepper: View {
         let clamped = min(range.upperBound, max(range.lowerBound, parsed))
         value = (clamped * 10).rounded() / 10
         if clamped != parsed {
-            onClamp?("Đã chỉnh về khoảng \(NoizeFormat.integerGrouped(range.lowerBound))–\(NoizeFormat.integerGrouped(range.upperBound)) Hz")
+            onClamp?("Đã chỉnh về khoảng \(NoizeFormat.integerGrouped(range.lowerBound))–\(NoizeFormat.integerGrouped(range.upperBound)) \(unit)")
         }
     }
 
@@ -97,6 +104,7 @@ struct HzStepper: View {
                     if elapsed >= 2.5 { repeatStep = 100 } else if elapsed >= 1.0 { repeatStep = 10 }
                     if value < 100 { repeatStep = min(repeatStep, 10) }
                 }
+                if let maxRepeatStep { repeatStep = min(repeatStep, maxRepeatStep) }
                 apply(step: repeatStep, direction: direction)
                 try? await Task.sleep(nanoseconds: 80_000_000)
             }
