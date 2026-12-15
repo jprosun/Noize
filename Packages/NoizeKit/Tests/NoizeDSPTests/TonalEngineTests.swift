@@ -653,9 +653,9 @@ private func countAllocations(_ body: () -> Void) -> Int? {
         }
 
         @Test(.enabled(if: runLongTests)) func testStrikeCountsFollowTheInterval() {
-            // Wave 6: the strikes come about every `interval` s (16, 21 and 16 s: the time a strike takes to ring out), so 600 s hold
-            // 600 / interval strikes (37.5, 28.6, 37.5).
-            let expected: [(String, Double, Double)] = [("singing_bowl", 600 / 16, 0.15), ("temple_bell", 600 / 21, 0.15), ("gong", 600 / 16, 0.15)]
+            // Wave 6: the strikes come about every `interval` s (16, 19.5 and 16 s: about the time a strike takes to ring out; the
+            // owner asked for the temple bell 1.5 s sooner than 21), so 600 s hold 600 / interval strikes (37.5, 30.8, 37.5).
+            let expected: [(String, Double, Double)] = [("singing_bowl", 600 / 16, 0.15), ("temple_bell", 600 / 19.5, 0.15), ("gong", 600 / 16, 0.15)]
             for (id, count, tolerance) in expected {
                 #expect(sound(id).params["interval"] == Float(600 / count), "\(id): catalog interval changed, update this test")
                 let g = sound(id).make()

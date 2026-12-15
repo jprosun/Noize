@@ -92,7 +92,7 @@ Hiệu quả của binaural, isochronic và các tần số Solfeggio đối v�
 | id | Tên | variant | params |
 |---|---|---|---|
 | singing_bowl | Chuông xoay | singing_bowl | rootHz 165 (đợt 5; đặc tả đầu 220); interval 16 (đợt 6; đặc tả đầu 18) |
-| temple_bell | Chuông chùa | temple | rootHz 82; interval 21 (đợt 6; đặc tả đầu 40) |
+| temple_bell | Chuông chùa | temple | rootHz 82; interval 19,5 (chủ nhân 15/12: nhanh hơn 1,5 s so với 21 của đợt 6; đặc tả đầu 40) |
 | gong | Cồng | gong | rootHz 70; interval 16 (đợt 6; đặc tả đầu 45) |
 
 ### 2. Mô tả nghe
@@ -185,7 +185,7 @@ Số dao động đang chạy: singing_bowl khoảng 18, temple khoảng 26, gon
 | Test | Ngưỡng |
 |---|---|
 | RMS hoạt động (180 s) | −20 ± 1,5 dBFS (đợt 6; đặc tả đầu ± 2) |
-| Số lần gõ (600 s) | 600 / interval ± 15% (đợt 6: singing_bowl 16 → 37,5; temple 21 → 28,6; gong 16 → 37,5) |
+| Số lần gõ (600 s) | 600 / interval ± 15% (đợt 6: singing_bowl 16 → 37,5; temple 19,5 → 30,8; gong 16 → 37,5) |
 | Nhịp không đều | hệ số biến thiên khoảng gõ 0,08–0,15 (phân bố đều ±20% cho khoảng 0,115) |
 | Cao độ | phổ trung bình 10 giây đầu có đỉnh trong ±1% quanh rootHz (temple: quanh rootHz hoặc 0,5 × rootHz) |
 | Phách singing_bowl | đường bao của dải ±3 Hz quanh rootHz dao động ở 0,4–1,0 Hz |

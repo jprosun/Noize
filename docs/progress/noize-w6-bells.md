@@ -114,3 +114,8 @@ Cân mức:
 3. **Chuông xoay mỗi 14–24 s**, đều hơn (không còn hai nhát liền nhau cách 7 s, không còn quãng 50 s im). Quy tắc "nhát sau đến khi nhát trước hết vang" **chưa áp** cho bát (sẽ 35 s). Nghe thử xem 16 s đã đủ "hết vang rồi gõ" chưa; nếu muốn thưa lại thì 20–24 s (bảng mục 1).
 4. **Bát ở cao độ thấp** (kéo `rootHz` xuống dưới ~110 Hz): bản thu ngân lâu hơn nên nhát mới chồng lên đuôi còn to (bảng mục 1). Kéo "Khoảng gõ" lên bù được. Làm tự động cần đề xuất `followRate` ở `docs/CONTRACT-CHANGES.md`.
 5. Thanh "Khoảng gõ" hạ dưới thời gian ngân (4–10 s) thì chuông chồng lên nhau: đó là lựa chọn của người nghe, không chặn.
+
+## Sau khi chủ nhân nghe (15/12, lead)
+
+- **Chuông chùa nhanh hơn 1,5 s:** `temple_bell.params.interval` 21 → **19,5 s** (ngân −40 dB 20,5 s, tỉ lệ 0,95, im 2%). Bước thanh "Khoảng gõ" của engine bell 1 → 0,5 s để mặc định nằm đúng nấc.
+- **Cồng vang xa hơn:** hall của gong trong `BellEngine.hallSettings` (5,0 s, 3 800 Hz, 28 ms, mix 0,42) → (**8,0 s, 3 200 Hz, 45 ms, mix 0,55**): đuôi vang dài hơn, phản xạ đầu đến muộn hơn (gian rộng hơn), tối hơn và nhiều vang hơn so với tiếng gốc nên nghe xa hơn. `hallGainCompensation[2]` 1,160 → 1,040 để giữ mức: active RMS −19,9 dBFS, đỉnh −1,0. Khoảng gõ vẫn 16 s.
